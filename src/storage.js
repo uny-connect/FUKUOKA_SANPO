@@ -1,7 +1,7 @@
 // localStorage 래퍼. 막혀 있어도 게임이 동작하도록 메모리에 폴백합니다.
 window.Store = (function () {
   const KEY = 'fukuoka8bit.v1';
-  let state = { visited: [], checkins: [], lang: 'ko', sound: true, coupons: [], deviceId: '' };
+  let state = { visited: [], checkins: [], secrets: [], lang: 'ko', sound: true, coupons: [], deviceId: '' };
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) state = Object.assign(state, JSON.parse(raw));
@@ -24,6 +24,8 @@ window.Store = (function () {
     get: () => state,
     has: (id) => state.visited.includes(id),
     visit(id) { if (!state.visited.includes(id)) { state.visited.push(id); save(); return true; } return false; },
+    hasSecret: (id) => (state.secrets || []).includes(id),
+    secret(id) { state.secrets = state.secrets || []; if (!state.secrets.includes(id)) { state.secrets.push(id); save(); return true; } return false; },
     hasCheckin: (id) => state.checkins.includes(id),
     checkin(id) { if (!state.visited.includes(id)) state.visited.push(id); if (!state.checkins.includes(id)) { state.checkins.push(id); save(); return true; } save(); return false; },
     coupons: () => state.coupons,
@@ -44,6 +46,6 @@ window.Store = (function () {
       state.coupons = state.coupons.filter((x) => x.id !== id); state.coupons.push({ id, got: t, exp, used: 0 }); save(); return true;
     },
     set(k, v) { state[k] = v; save(); },
-    reset() { state.visited = []; state.checkins = []; state.coupons = []; save(); },
+    reset() { state.visited = []; state.checkins = []; state.secrets = []; state.coupons = []; save(); },
   };
 })();

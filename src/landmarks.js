@@ -323,13 +323,15 @@ window.Landmarks = (function () {
   // spot 하나의 텍스처를 만들고 {key, h}를 돌려줌
   function make(scene, s) {
     const art = s.art || s.id, key = 'lm_' + s.id, extra = EXTRA[art] || 20, W = s.w, H = s.h + extra;
+    let visible = H;
     if (!scene.textures.exists(key)) {
       const g = roundGfx(scene.make.graphics({ add: false }));
       (ART[art] || ART.hakata)(g, W, H, s);
       g.generateTexture(key, W, H); g.destroy();
-      crisp(scene, key);
-    }
-    return { key, h: H };
+      visible = H - crisp(scene, key); // 위쪽 빈 줄을 뺀 실제 그림 높이
+    } else visible = scene.registry.get('lmh_' + key) || H;
+    scene.registry.set('lmh_' + key, visible);
+    return { key, h: visible };
   }
 
   // Graphics의 좌표 인자를 모두 정수로 반올림 (소수 좌표가 흐린 가장자리를 만드는 것을 방지)
@@ -350,7 +352,9 @@ window.Landmarks = (function () {
       for (let i = 3; i < d.length; i += 4) { const a = d[i]; if (a > 0 && a < 255) d[i] = a < 110 ? 0 : 255; }
       ctx.putImageData(im, 0, 0);
       if (tex.source && tex.source[0] && tex.source[0].update) tex.source[0].update();
+      for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) if (d[(y * cv.width + x) * 4 + 3] > 0) return y; // 처음으로 그림이 나오는 줄
     } catch (e) {}
+    return 0;
   }
 
   // 모든 가게는 같은 크기(64x48)의 작은 점포. 차양 색만 다름

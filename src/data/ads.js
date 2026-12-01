@@ -9,10 +9,11 @@ window.ADS = {
     coupon: { ko: '이 화면을 보여주면 면 추가(카에다마) 1회 무료', ja: 'この画面で替え玉1回無料', en: 'Show this screen for one free noodle refill' },
     url: '#',
   },
-  nakasu: {
-    sponsor: { ko: '야타이 하나 (샘플)', ja: '屋台はな（サンプル）', en: 'Yatai Hana (sample)' },
-    tagline: { ko: '강변 포장마차의 따끈한 오뎅', ja: '川沿い屋台のあつあつおでん', en: 'Hot oden at a riverside stall' },
-    coupon: { ko: '오뎅 2개 이상 주문 시 맥주 또는 차 1잔 서비스', ja: 'おでん2品以上でビールまたはお茶1杯サービス', en: 'Free beer or tea with 2+ oden' },
+  // 나카스 섬 안에서만 만날 수 있는 숨은 포장마차(명소가 아니라 지도 위 고정 위치)
+  hidden: {
+    sponsor: { ko: '숨은 야타이 (샘플)', ja: '隠れ屋台（サンプル）', en: 'Hidden Yatai (sample)' },
+    tagline: { ko: '강 한가운데 섬에서 만난 비밀 포장마차', ja: '川の中の島で出会った秘密の屋台', en: 'A secret stall found on the river island' },
+    coupon: { ko: '오뎅 1개 서비스', ja: 'おでん1品サービス', en: 'One free oden' },
     url: '#',
   },
   dazaifu: {

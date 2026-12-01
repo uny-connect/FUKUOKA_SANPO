@@ -18,7 +18,7 @@ window.SPOTS = [
   { id: 'maizuru', x: 1800, y: 810, w: 130, h: 100, color: 0x948a54,
     name: { ko: '마이즈루 공원(후쿠오카 성터)', ja: '舞鶴公園（福岡城跡）', en: 'Maizuru Park (Fukuoka Castle Ruins)' },
     desc: { ko: '옛 성터의 돌담이 남은 벚꽃 명소입니다.', ja: '石垣が残る桜の名所。', en: 'Old castle walls and a famed cherry blossom spot.' } },
-  { id: 'ohori', x: 1300, y: 590, w: 150, h: 100, color: 0x31859c,
+  { id: 'ohori', noArt: true, x: 1300, y: 590, w: 150, h: 100, color: 0x31859c, // 연못 자체가 명소(건물·나무 없음), 연못 가장자리에서 발견
     name: { ko: '오호리 공원', ja: '大濠公園', en: 'Ohori Park' },
     desc: { ko: '커다란 연못을 한 바퀴 도는 산책 코스입니다.', ja: '大きな池を一周できる散策コース。', en: 'A pond-side loop perfect for a slow walk.' } },
   { id: 'dazaifu', x: 1000, y: 1210, w: 150, h: 100, color: 0xd99694,
@@ -80,7 +80,7 @@ window.GEO = {
   // 대략적인 실제 좌표. 오호리/라멘 골목은 건물이 물/다른 건물과 겹치지 않도록 약간 보정.
   const LL = {
     tower:   [33.5933, 130.3515, 110, 110],
-    ohori:   [33.5855, 130.3763, 150, 90],
+    ohori:   [33.5855, 130.3763, 270, 370],
     maizuru: [33.5845, 130.3830, 110, 90],
     tenjin:  [33.5911, 130.3990, 124, 88],
     nakasu:  [33.5917, 130.4056, 64, 64],   // 나카강과 하카타강 사이 섬
@@ -89,7 +89,7 @@ window.GEO = {
     marizon: [33.5960, 130.3478, 110, 70],
     hawks: [33.5953, 130.3622, 140, 90],
     museum: [33.5877, 130.3513, 120, 80],
-    fam: [33.5852, 130.3770, 120, 80],
+    fam: [33.5852, 130.3770, 90, 60],
     stadium: [33.5800, 130.3760, 130, 80],
     kenbi: [33.5912, 130.4010, 84, 58],
     kushida: [33.5930, 130.4106, 90, 60],
@@ -105,10 +105,17 @@ window.GEO = {
     if (a) { s.lat = a[0]; s.lng = a[1]; const p = GEO.xy(a[0], a[1]); s.x = p.x; s.y = p.y; s.w = a[2]; s.h = a[3]; }
     s.radius = RADIUS[s.id] || 220;
     // 오호리 공원은 격자 칸에 맞춰 직접 배치(GPS 좌표는 실제 위치 그대로): 입구는 서쪽, 미술관·성터는 동쪽 기슭, 경기장은 남쪽
-    const FIX = { ohori: [880, 954], fam: [1335, 960], maizuru: [1335, 745], stadium: [1130, 1345],
+    const FIX = { ohori: [1108, 954], fam: [1335, 960], maizuru: [1335, 745], stadium: [1130, 1345],
       // 실제 위치 관계(나카스는 캐널시티 북서쪽, 마리존은 타워 북서쪽 바다 위 섬)에 맞춰 직접 배치
-      nakasu: [2192, 607], canal: [2359, 880], kushida: [2380, 733], kenbi: [1906, 560], cityhall: [2042, 747], tenjin: [1894, 744], porttower: [2193, 252], marizon: [95, 425] };
+      nakasu: [2370, 733], canal: [2359, 880], kushida: [2380, 585], kenbi: [1906, 560], cityhall: [2042, 747], tenjin: [1894, 744], porttower: [2193, 252], marizon: [95, 425] };
     if (FIX[s.id]) { s.x = FIX[s.id][0]; s.y = FIX[s.id][1]; }
     if (s.id === 'dazaifu') { s.lat = 33.5215; s.lng = 130.5349; s.x = 3050; s.y = 1300; s.w = 150; s.h = 100; } // 실제로는 동남쪽 약 13km: 열차로 이동하는 설정
   });
 })();
+
+// 숨은 곳: 지도 위 특별한 자리에서 발견하는 배지 (명소 도감과는 따로 센다)
+window.SECRETS = [
+  { id: 'hidden', emblem: '🏮',
+    name: { ko: '나카스 섬의 숨은 야타이', ja: '中洲の島の隠れ屋台', en: 'Hidden Yatai on Nakasu Island' },
+    desc: { ko: '강 한가운데 섬 공원에 숨어 있는 포장마차입니다.', ja: '川の中の島の公園にひっそりある屋台。', en: 'A stall hidden in the park on the river island.' } },
+];

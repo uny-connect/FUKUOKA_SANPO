@@ -42,6 +42,9 @@ window.UI = (function () {
           couponShow: 'Show to staff', showTitle: 'Coupon', noLimit: 'No expiry · anyone can use', usedAt: 'Used at', usedInfo: 'This coupon has already been used.', expiredInfo: 'It has expired. Press E at the shop to get a new one.', noCoupons: 'No coupons yet.' },
   };
   Object.keys(G2).forEach((k) => Object.assign(T[k], G2[k]));
+  Object.assign(T.ko, { secretTitle: '숨은 곳', secretGot: '숨은 곳 발견!', secretUnknown: '아직 찾지 못했어요', hintBench: 'E · 벤치에서 쉬기', rested: '벤치에 앉아 잠시 쉬었어요. 후— 🍃' });
+  Object.assign(T.ja, { secretTitle: '隠れスポット', secretGot: '隠れスポット発見！', secretUnknown: 'まだ見つけていません', hintBench: 'E · ベンチで休む', rested: 'ベンチに座ってひと休み。ふぅ〜 🍃' });
+  Object.assign(T.en, { secretTitle: 'Hidden spots', secretGot: 'Hidden spot found!', secretUnknown: 'Not found yet', hintBench: 'E · Rest on the bench', rested: 'You rested on the bench for a moment. Phew~ 🍃' });
   const $ = (id) => document.getElementById(id);
   const lang = () => Store.get().lang;
   const t = (k) => T[lang()][k];
@@ -112,12 +115,14 @@ window.UI = (function () {
   }
 
   // 가게 점포: 건물 크기와 상관없이 같은 카드로 소개하고 쿠폰을 줌 (이미 받았으면 상태와 사용 버튼을 보여 줌)
-  function openShop(shop, isNew) {
+  function openShop(shop, isNew, newSecret) {
     const ad = ADS[shop.id], l = lang(), sp = SPOTS.find((q) => q.id === shop.id), c = Store.couponOf(shop.id);
     const st = c ? Store.statusOf(c) : null;
     const eyebrow = isNew ? t('couponNew') : st === 'expired' ? t('couponExpired') : t('couponHave');
     const note = st === 'expired' ? '<p class="nearShop">' + esc(t('expiredInfo')) + '</p>' : '';
-    showModal('<div class="eyebrow">' + esc(eyebrow) + '</div><h2>' + esc(ad.sponsor[l]) + '</h2>' + (c ? couponCardHtml(c) : adHtml(shop)) + note +
+    const sec = newSecret ? SECRETS.find((x) => x.id === shop.id) : null;
+    const secretBlock = sec ? '<div class="emblemGet secretGet"><span class="emb secret">' + sec.emblem + '</span><span>' + esc(t('secretGot')) + '<br>' + esc(sec.name[l]) + '</span></div>' : '';
+    showModal(secretBlock + '<div class="eyebrow">' + esc(eyebrow) + '</div><h2>' + esc(ad.sponsor[l]) + '</h2>' + (c ? couponCardHtml(c) : adHtml(shop)) + note +
       (sp ? '<p class="nearShop">📍 ' + esc(sp.name[l]) + '</p>' : '') + '<button id="mClose">' + esc(t('close')) + '</button>');
     $('mClose').onclick = closeModal; bindUse();
   }
@@ -139,6 +144,11 @@ window.UI = (function () {
     const l = lang();
     let h = '<h2>' + esc(t('dexTitle')) + ' ' + Store.get().visited.length + '/' + SPOTS.length + '</h2><p class="realBadge">📍 ' + esc(t('realCount')) + ' ' + Store.get().checkins.length + '/' + SPOTS.length + '</p><div class="emblems">';
     SPOTS.forEach((s) => { h += '<div class="emb' + (Store.has(s.id) ? '' : ' off') + (Store.hasCheckin(s.id) ? ' real' : '') + '" title="' + esc(Store.has(s.id) ? s.name[l] : '???') + '">' + (Store.has(s.id) ? s.emblem : '?') + '</div>'; });
+    h += '</div>';
+    // 숨은 곳 배지
+    const secFound = SECRETS.filter((x) => Store.hasSecret(x.id)).length;
+    h += '<p class="realBadge secretBadge">🔍 ' + esc(t('secretTitle')) + ' ' + secFound + '/' + SECRETS.length + '</p><div class="emblems">';
+    SECRETS.forEach((x) => { const got = Store.hasSecret(x.id); h += '<div class="emb secret' + (got ? '' : ' off') + '" title="' + esc(got ? x.name[l] + ' — ' + x.desc[l] : t('secretUnknown')) + '">' + (got ? x.emblem : '?') + '</div>'; });
     h += '</div>';
     const order = { active: 0, used: 1, expired: 2 };
     const mine = Store.coupons().filter((c) => ADS[c.id]).sort((x, y) => order[Store.statusOf(x)] - order[Store.statusOf(y)]);

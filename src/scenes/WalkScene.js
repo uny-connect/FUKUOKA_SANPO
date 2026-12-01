@@ -25,6 +25,8 @@ class WalkScene extends Phaser.Scene {
     this.drawGeoLabels();
     this.makeFog();
     this.makePlayer();
+    ['side', 'down', 'up'].forEach((d) => this.anims.create({ key: 'walk_' + d, frames: [{ key: 'hero_' + d + '_1' }, { key: 'hero_' + d + '_0' }, { key: 'hero_' + d + '_2' }, { key: 'hero_' + d + '_0' }], frameRate: 12, repeat: -1 }));
+    this.faceDir = 'down';
 
     this.cameras.main.setBounds(0, 0, this.W, this.H).startFollow(this.player, true, 0.12, 0.12).setRoundPixels(true);
     this.physics.world.setBounds(0, 0, this.W, this.H);
@@ -39,7 +41,7 @@ class WalkScene extends Phaser.Scene {
     this.you = this.add.circle(0, 0, 10, 0xff3b3b).setStrokeStyle(3, 0xffffff).setDepth(30).setVisible(false);
     const onResize = () => { if (!this.mapMode) this.setZoomLevel(this.zoomLevel); };
     this.scale.on('resize', onResize);
-    this.zoomLevel = this.zoomFor();
+    this.zoomLevel = this.zoomFor() * 0.88 * 0.88; // 처음 화면은 휠로 두 번 축소한 크기
     this.setZoomLevel(this.zoomLevel);
     // 마우스 휠 / 두 손가락 핀치로 확대·축소
     this.input.on('wheel', (p, objs, dx, dy) => { if (!this.mapMode) this.setZoomLevel(this.zoomLevel * (dy > 0 ? 0.88 : 1.14)); });
@@ -68,16 +70,52 @@ class WalkScene extends Phaser.Scene {
   // ---- 텍스처 ----
   makeTextures() {
     const g = this.make.graphics({ add: false });
-    g.fillStyle(0x222222).fillRect(2, 0, 8, 2);
-    g.fillStyle(0xf2c9a0).fillRect(2, 2, 8, 5);
-    g.fillStyle(0x222222).fillRect(4, 4, 1, 1).fillRect(7, 4, 1, 1);
-    g.fillStyle(0xe03c3c).fillRect(1, 7, 10, 6);
-    g.fillStyle(0x334466).fillRect(2, 13, 3, 3).fillRect(7, 13, 3, 3);
-    g.generateTexture('hero', 12, 16); g.clear();
+    // 백팩 여행객: 옆모습(오른쪽을 봄, 왼쪽은 좌우 반전) / 앞모습 / 뒷모습, 각 방향마다 서 있기 + 걷기 2프레임
+    const SK = 0xf2c9a0, TAN = 0xe8c26a, RED = 0xd8483a, BRN = 0x5a3a22, ORG = 0xe0662c, ORD = 0xb84a1c, BLU = 0x3c78c4, BLD = 0x2f5f9a, KHK = 0xb9a36a, SHO = 0x6b4a2b, CRM = 0xf5f0e0;
+    const R = (c, x, y, w, h) => g.fillStyle(c).fillRect(x, y, w, h);
+    const heroSide = (f) => {
+      R(0x8f9a6a, 0, 3, 5, 2); R(TAN, 5, 0, 5, 2); R(TAN, 4, 1, 7, 1); R(RED, 4, 2, 7, 1); R(TAN, 2, 3, 11, 1); // 매트·모자
+      R(BRN, 4, 4, 2, 2); R(SK, 6, 4, 5, 3); R(0x222222, 9, 5, 1, 1);                                          // 머리·얼굴·눈
+      R(ORG, 0, 5, 5, 10); R(ORD, 0, 5, 5, 3); R(ORD, 0, 11, 2, 3); R(0xf2e3b8, 1, 9, 3, 1);                    // 배낭
+      R(BLU, 5, 7, 5, 6); R(CRM, 5, 8, 1, 4);                                                                   // 셔츠·배낭끈
+      if (f === 1) { R(BLD, 9, 8, 2, 3); R(SK, 10, 11, 2, 1); } else if (f === 2) { R(BLD, 7, 8, 2, 4); R(SK, 7, 12, 2, 1); } else { R(BLD, 8, 8, 2, 4); R(SK, 9, 12, 2, 1); } // 팔
+      if (f === 1) { R(KHK, 4, 13, 2, 2); R(SHO, 3, 15, 3, 2); R(KHK, 9, 13, 2, 3); R(SHO, 9, 16, 3, 2); }
+      else if (f === 2) { R(KHK, 5, 13, 2, 3); R(SHO, 4, 16, 3, 2); R(KHK, 9, 13, 2, 2); R(SHO, 9, 15, 3, 2); }
+      else { R(KHK, 5, 13, 2, 3); R(KHK, 8, 13, 2, 3); R(SHO, 5, 16, 3, 2); R(SHO, 8, 16, 3, 2); }
+    };
+    const legsFB = (f, top) => { // 앞·뒤 공통 다리: f=1 왼발 들기, f=2 오른발 들기
+      const lu = f === 1, ru = f === 2;
+      R(KHK, 4, top, 2, lu ? 2 : 3); R(SHO, 4, lu ? 15 : 16, 3, 2);
+      R(KHK, 8, top, 2, ru ? 2 : 3); R(SHO, 8, ru ? 15 : 16, 3, 2);
+    };
+    const heroDown = (f) => {
+      R(ORG, 2, 6, 10, 8);                                                                  // 배낭(뒤로 살짝 보임)
+      R(TAN, 4, 0, 6, 2); R(RED, 4, 2, 6, 1); R(TAN, 2, 3, 10, 1);                           // 모자
+      R(BRN, 4, 4, 6, 1); R(SK, 4, 5, 6, 2); R(0x222222, 5, 5, 1, 1); R(0x222222, 8, 5, 1, 1); R(0xd9a07a, 6, 6, 2, 1); // 머리·얼굴
+      R(BLU, 3, 7, 8, 6); R(CRM, 4, 8, 1, 4); R(CRM, 9, 8, 1, 4); R(CRM, 5, 10, 4, 1);       // 셔츠·어깨끈·가슴끈
+      const la = f === 1 ? 3 : 4, ra = f === 2 ? 3 : 4;                                     // 팔 길이로 흔들기
+      R(BLD, 1, 8, 2, la); R(SK, 1, 8 + la, 2, 1); R(BLD, 11, 8, 2, ra); R(SK, 11, 8 + ra, 2, 1);
+      legsFB(f, 13);
+    };
+    const heroUp = (f) => {
+      R(0x8f9a6a, 2, 5, 10, 2);                                                             // 매트
+      R(TAN, 4, 0, 6, 2); R(RED, 4, 2, 6, 1); R(TAN, 2, 3, 10, 1); R(BRN, 4, 4, 6, 3);       // 모자·뒷머리
+      R(ORG, 2, 7, 10, 8); R(ORD, 2, 7, 10, 3); R(ORD, 2, 12, 2, 3); R(ORD, 10, 12, 2, 3); R(0xf2e3b8, 6, 10, 2, 1); // 배낭
+      const la = f === 1 ? 3 : 4, ra = f === 2 ? 3 : 4;
+      R(BLD, 1, 8, 1, la); R(SK, 1, 8 + la, 1, 1); R(BLD, 12, 8, 1, ra); R(SK, 12, 8 + ra, 1, 1);
+      legsFB(f, 14);
+    };
+    [['side', heroSide], ['down', heroDown], ['up', heroUp]].forEach(([d, fn]) => { for (let f = 0; f < 3; f++) { fn(f); g.generateTexture('hero_' + d + '_' + f, 14, 18); g.clear(); } });
     g.fillStyle(0x6b4a2b).fillRect(3, 8, 2, 6);
     g.fillStyle(0x2f8f3f).fillCircle(4, 5, 5);
     g.fillStyle(0x3fb050).fillCircle(3, 4, 3);
-    g.generateTexture('tree', 9, 14); g.destroy();
+    g.generateTexture('tree', 9, 14); g.clear();
+    g.fillStyle(0xff3b30).fillCircle(12, 3, 3);                                            // 등롱
+    for (let i = 0; i < 6; i++) g.fillStyle(i % 2 ? 0xffffff : 0xd9423a).fillRect(i * 4, 6, 4, 6); // 차양
+    g.fillStyle(0x6b4a2b).fillRect(2, 12, 20, 12); g.fillStyle(0xffe6a8).fillRect(4, 14, 16, 6);    // 몸체·불 켜진 창
+    g.fillStyle(0xc9a56a).fillRect(0, 20, 24, 3);                                          // 카운터
+    g.fillStyle(0x333333).fillCircle(6, 25, 2).fillCircle(18, 25, 2);                       // 바퀴
+    g.generateTexture('stall', 24, 28); g.destroy();
   }
 
   overlaps(x, y, w, h, pad = 0) {
@@ -127,7 +165,7 @@ class WalkScene extends Phaser.Scene {
   // 명소 건물이 물/도로 위에 놓이지 않도록 실제 좌표 근처의 빈 자리로 보정
   placeSpots() {
     SPOTS.forEach((s) => {
-      if (s.id === 'dazaifu') { s.placedOk = true; return; }
+      if (s.id === 'dazaifu' || s.noArt) { s.placedOk = true; return; }
       for (let rad = 0; rad <= 560; rad += 12) {
         const n = rad === 0 ? 1 : Math.ceil(rad / 8);
         for (let k = 0; k < n; k++) {
@@ -175,18 +213,7 @@ class WalkScene extends Phaser.Scene {
     OSM.rivers.forEach((r) => line(pp(r.p), r.w + 12, SAND));
     OSM.lakes.forEach((l) => { g.lineStyle(10, SAND, 1); g.strokePoints(pp(l), true, true); });
     // 도로: 한 가지 색/굵기. 일반 도로 → 물 → 다리 순으로 그려 강이 끊기지 않게 함
-    // 오호리 공원: 연못 둘레 산책로와 가로수
     const PK = OSM.park;
-    {
-      const ring = pp(PK.ring);
-      g.lineStyle(9, 0xe0d2a8, 1); g.strokePoints(ring, true, true);
-      ring.forEach((q, i) => {
-        if (i % 3 || (Math.abs(q.x - 880) < 95 && Math.abs(q.y - 954) < 75)) return;
-        const d = Math.hypot(q.x - PK.cx, q.y - PK.cy) || 1, tx = q.x + (q.x - PK.cx) / d * 14, ty = q.y + (q.y - PK.cy) / d * 14;
-        g.fillStyle(0x000000, 0.15).fillEllipse(tx, ty + 6, 14, 5);
-        g.fillStyle(i % 2 ? 0x2f8f3f : 0x3fa04f).fillCircle(tx, ty, 7); g.fillStyle(0x6fcf6f, 0.5).fillCircle(tx - 2, ty - 2, 3);
-      });
-    }
     const ROAD = 0x77778a;
     const drawRoads = (bridge) => {
       const list = OSM.roads.filter((r) => !!r.b === bridge);
@@ -219,6 +246,46 @@ class WalkScene extends Phaser.Scene {
       if (k === 1) { g.fillStyle(0x8b5a2b).fillRect(cx - 3, cy - 2, 2, 9).fillRect(cx + 7, cy - 2, 2, 9); g.fillStyle(0xb4382e).fillTriangle(cx - 8, cy - 2, cx + 13, cy - 2, cx + 2, cy - 12); }
     });
     // 다리: 물 위 구간에 난간 → 상판 → 널빤지 순으로 (모든 다리의 난간을 먼저 그려 겹쳐도 깔끔함)
+    // 나카스 섬 꾸미기: 두 강 사이의 섬(도로·물을 넘지 않는 땅)을 찾아 잔디밭 공원처럼 나무·벤치·가로등을 놓는다 (충돌 없음, 장식만)
+    {
+      const CE = this.CELL, COLS = this.COLS, ROWS = this.ROWS;
+      const land = (c, r) => c >= 0 && r >= 0 && c < COLS && r < ROWS && !this.waterM[r * COLS + c] && !this.roadM[r * COLS + c];
+      const isl = new Uint8Array(COLS * ROWS), st = [[2150, 590], [2070, 528]].map(([x, y]) => [Math.floor(x / CE), Math.floor(y / CE)]); // 도로 x=2116이 섬을 둘로 나눔: 두 쪽 모두에서 시작
+      while (st.length) { // 섬 땅 채우기(다리·도로 칸은 막혀 있어 건너편으로 새지 않음)
+        const [c, r] = st.pop(); if (!land(c, r) || isl[r * COLS + c] || c < 160 || c > 225 || r < 30 || r > 66) continue;
+        isl[r * COLS + c] = 1; st.push([c + 1, r], [c - 1, r], [c, r + 1], [c, r - 1]);
+      }
+      const inner = (c, r, k) => { for (let dy = -k; dy <= k; dy++) for (let dx = -k; dx <= k; dx++) if (!isl[(r + dy) * COLS + c + dx]) return false; return true; };
+      let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+      const cells = [];
+      for (let r = 1; r < ROWS - 1; r++) for (let c = 1; c < COLS - 1; c++) if (isl[r * COLS + c] && inner(c, r, 1)) cells.push([c, r]);
+      cells.forEach(([c, r]) => { g.fillStyle(0x8ad65a, 1).fillRect(c * CE, r * CE, CE, CE); }); // 잔디밭
+      const used = [];
+      const free = (x, y, d) => used.every(([ux, uy]) => Math.hypot(ux - x, uy - y) > d);
+      const pick = cells.filter(([c, r]) => inner(c, r, 1)).sort(() => rnd() - 0.5);
+      // 숨은 포장마차 자리: 섬의 한가운데 가까운, 주변이 넉넉한 칸 (소품과 겹치지 않게 먼저 잡음)
+      this.benches = [];
+      const mid = cells.filter(([c, r]) => inner(c, r, 2)).sort((p, q) => Math.hypot(p[0] * CE - 2170, p[1] * CE - 590) - Math.hypot(q[0] * CE - 2170, q[1] * CE - 590));
+      if (mid.length) { this.secretPos = { x: mid[0][0] * CE + CE / 2, y: mid[0][1] * CE + CE / 2 }; used.push([this.secretPos.x, this.secretPos.y]); }
+      const spot = ([c, r]) => [c * CE + CE / 2 + (rnd() - 0.5) * 6, r * CE + CE / 2 + (rnd() - 0.5) * 6];
+      // 1) 가로등(붉은 등롱) 2) 벤치 3) 나무 — 종류별로 따로 놓아 골고루 들어가게 함
+      let lamps = 0, benches = 0, trees = 0;
+      pick.forEach((cr) => { const [x, y] = spot(cr); if (lamps < 5 && free(x, y, 44)) {
+        used.push([x, y]); lamps++;
+        g.fillStyle(0x3a3a3a).fillRect(x - 1, y - 10, 2, 12);
+        g.fillStyle(0xff3b30).fillEllipse(x, y - 12, 7, 8); g.fillStyle(0xffd84a).fillRect(x - 2, y - 15, 4, 1);
+      } });
+      pick.forEach((cr) => { const [x, y] = spot(cr); if (benches < 4 && free(x, y, 34)) {
+        used.push([x, y]); benches++; this.benches.push({ x, y });
+        g.fillStyle(0x8b5a2b).fillRect(x - 6, y - 2, 12, 3).fillRect(x - 6, y + 1, 2, 3).fillRect(x + 4, y + 1, 2, 3);
+      } });
+      pick.forEach((cr) => { const [x, y] = spot(cr); if (trees < 16 && free(x, y, 26)) {
+        const pink = rnd() < 0.28; used.push([x, y]); trees++;
+        g.fillStyle(0x000000, 0.15).fillEllipse(x, y + 8, 16, 6);
+        g.fillStyle(0x6b4a2b).fillRect(x - 1.5, y, 3, 8);
+        g.fillStyle(pink ? 0xf2a0c0 : 0x2f8f3f).fillCircle(x, y - 3, 8); g.fillStyle(pink ? 0xffd0e0 : 0x4fb050).fillCircle(x - 2, y - 5, 4);
+      } });
+    }
     const decks = OSM.decks.map(pp);
     g.lineStyle(OSM.widths[0] + 12, 0x5b4630, 1); decks.forEach((pts) => g.strokePoints(pts, false, false));
     g.lineStyle(OSM.widths[0] + 2, 0xcdb48a, 1); decks.forEach((pts) => g.strokePoints(pts, false, false));
@@ -266,9 +333,9 @@ class WalkScene extends Phaser.Scene {
   drawSpots() {
     this.spotUI = {};
     SPOTS.forEach((s) => {
-      const lm = Landmarks.make(this, s);
-      this.add.image(s.x, s.y + s.h / 2, lm.key).setOrigin(0.5, 1).setDepth(2);
-      this.wall(s.x, s.y, s.w, s.h);
+      // noArt: 건물 없이 땅(연못) 자체가 명소. 그림·충돌 없이 이름표와 물음표만, 가장자리에서 가까이 가면 발견
+      const lm = s.noArt ? { h: s.h / 2 + 14 } : Landmarks.make(this, s);
+      if (!s.noArt) { this.add.image(s.x, s.y + s.h / 2, lm.key).setOrigin(0.5, 1).setDepth(2); this.wall(s.x, s.y, s.w, s.h); }
       const label = this.add.text(s.x, s.y + s.h / 2 - lm.h - 4, '', {
         fontFamily: FONT, fontSize: '12px', fontStyle: 'bold', color: '#fff', stroke: '#000', strokeThickness: 3, align: 'center',
       }).setOrigin(0.5, 1).setDepth(20).setResolution(2);
@@ -290,6 +357,7 @@ class WalkScene extends Phaser.Scene {
       for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) {
         const x = G.x0 + bx * G.bw + 73 + 92 * c, y = G.y0 + by * G.bh + 63 + 80 * r;
         if (x > this.W - 40 || y > this.H - 30) continue;
+        if (y < 650 || y > 1250) continue; // 북쪽·남쪽 끝 구역의 빈 점포는 두지 않음
         if (this.rectBlocked(x, y, 70, 56, true)) continue;
         if (x > 790 && x < 1426 && y > 690 && y < 1220) continue; // 오호리 공원 안에는 점포를 두지 않음
         if (SPOTS.some((s) => Math.abs(s.x - x) < (s.w + 64) / 2 + 34 && y > s.y - s.h / 2 - 150 && y < s.y + s.h / 2 + 24 + 34)) continue;
@@ -318,6 +386,15 @@ class WalkScene extends Phaser.Scene {
         .setOrigin(0.5, 1).setDepth(21).setResolution(2);
       this.shops.push({ id, x: best.x, y: best.y, spr, label });
     });
+    // 나카스 섬의 숨은 포장마차(쿠폰): 섬 안에서만 만날 수 있음
+    if (this.secretPos && ADS.hidden) {
+      const { x, y } = this.secretPos;
+      const spr = this.add.image(x, y, 'stall').setDepth(6);
+      this.wall(x, y + 4, 22, 18);
+      const label = this.add.text(x, y - 18, '', { fontFamily: FONT, fontSize: '10px', fontStyle: 'bold', color: '#fff', stroke: '#000', strokeThickness: 3, align: 'center' })
+        .setOrigin(0.5, 1).setDepth(21).setResolution(2);
+      this.shops.push({ id: 'hidden', x, y, spr, label });
+    }
     // 나머지는 입점 가능한 빈 점포
     this.slots.forEach((q) => {
       if (q.taken) return;
@@ -337,17 +414,33 @@ class WalkScene extends Phaser.Scene {
     (this.shops || []).forEach((q) => { const d = Phaser.Math.Distance.Between(this.player.x, this.player.y, q.x, q.y); if (d < bd) { bd = d; best = q; } });
     return best;
   }
+  nearestBench() {
+    let best = null, bd = 28;
+    (this.benches || []).forEach((q) => { const d = Phaser.Math.Distance.Between(this.player.x, this.player.y, q.x, q.y); if (d < bd) { bd = d; best = q; } });
+    return best;
+  }
+  rest(b) { // 벤치에 앉아 잠깐 쉬기: 차분한 효과음과 안내
+    UI.toast(UI.t('rested'));
+    this.beep(392, 0.14); this.time.delayedCall(160, () => this.beep(330, 0.14)); this.time.delayedCall(320, () => this.beep(262, 0.3));
+    this.player.setPosition(b.x, b.y + 10);
+  }
   getCoupon(shop) {
     if (Api.online) { // 서버가 발급 여부를 판단
       Api.issue(shop.id).then((isNew) => {
         if (isNew) { this.beep(659, 0.1); this.time.delayedCall(100, () => this.beep(988, 0.16)); this.refreshLabels(); }
-        UI.openShop(shop, isNew);
+        UI.openShop(shop, isNew, this.foundSecret(shop));
       }).catch(() => UI.toast(UI.t('netFail')));
       return;
     }
     const isNew = Store.coupon(shop.id);
     if (isNew) { this.beep(659, 0.1); this.time.delayedCall(100, () => this.beep(988, 0.16)); this.refreshLabels(); }
-    UI.openShop(shop, isNew);
+    UI.openShop(shop, isNew, this.foundSecret(shop));
+  }
+  // 숨은 곳을 처음 발견했는지(배지 지급). 발견하면 효과음
+  foundSecret(shop) {
+    if (shop.id !== 'hidden' || !Store.secret('hidden')) return false;
+    this.time.delayedCall(260, () => { this.beep(523, 0.1); this.time.delayedCall(110, () => this.beep(784, 0.1)); this.time.delayedCall(220, () => this.beep(1047, 0.22)); });
+    return true;
   }
 
   drawGeoLabels() {
@@ -357,9 +450,8 @@ class WalkScene extends Phaser.Scene {
       const t = this.add.text(x, y, '', style).setOrigin(0.5).setDepth(6).setResolution(2);
       this.geo.push({ t, names });
     };
-    const pond = { x: OSM.park.cx, y: OSM.park.cy + 76 }, sea = GEO.xy(33.6040, 130.3600);
+    const sea = GEO.xy(33.6040, 130.3600);
     add(sea.x, sea.y, { ko: '하카타만', ja: '博多湾', en: 'Hakata Bay' });
-    add(pond.x, pond.y, { ko: '오호리 연못', ja: '大濠公園の池', en: 'Ohori Pond' });
     const nk = GEO.xy(33.5880, 130.4040);
     add(nk.x - 40, nk.y, { ko: '나카강', ja: '那珂川', en: 'Naka River' });
     this.refreshLabels();
@@ -409,9 +501,9 @@ class WalkScene extends Phaser.Scene {
   makePlayer() {
     const s = SPOTS.find((q) => q.id === 'hakata');
     const p = this.freeSpot(s.x, s.y);
-    this.player = this.physics.add.sprite(p.x, p.y, 'hero').setDepth(10);
+    this.player = this.physics.add.sprite(p.x, p.y, 'hero_down_0').setDepth(10);
     this.player.setCollideWorldBounds(true);
-    this.player.body.setSize(10, 8).setOffset(1, 8);
+    this.player.body.setSize(10, 8).setOffset(2, 10);
   }
 
   // ---- 동작 ----
@@ -429,6 +521,8 @@ class WalkScene extends Phaser.Scene {
     if (UI.isOpen()) { UI.closeModal(); return; }
     const sh = this.nearestShop();
     if (sh) { this.getCoupon(sh); return; }
+    const bench = this.nearestBench();
+    if (bench) { this.rest(bench); return; }
     const s = this.nearestSpot();
     if (s) { this.discover(s); return; }
   }
@@ -511,11 +605,23 @@ class WalkScene extends Phaser.Scene {
       if (my && this.feetBlocked(px + (mx ? sx : 0), py + sy)) my = 0;
     }
     this.player.setVelocity(mx, my);
-    if (vx) this.player.setFlipX(vx < 0);
+    // 방향(옆/앞/뒤)과 걷기 애니메이션: 움직이면 걷고, 멈추면 그 방향의 서 있는 그림
+    if (vx || vy) {
+      this.faceDir = Math.abs(vy) > Math.abs(vx) ? (vy > 0 ? 'down' : 'up') : 'side';
+      this.player.setFlipX(this.faceDir === 'side' ? vx < 0 : false);
+    }
+    if (mx || my) {
+      this.player.anims.timeScale = k.SHIFT.isDown ? 0.66 : 1;
+      this.player.play('walk_' + this.faceDir, true);
+    } else {
+      this.player.anims.stop();
+      this.player.setTexture('hero_' + this.faceDir + '_0');
+    }
 
     const s = this.nearestSpot();
     if (UI.isOpen()) UI.hint(null);
     else if (this.nearestShop()) UI.hint(UI.t('hintShop'));
+    else if (this.nearestBench()) UI.hint(UI.t('hintBench'));
     else if (s) UI.hint(Store.has(s.id) ? UI.t('hintRe') : UI.t('hint'));
     else UI.hint(null);
   }
