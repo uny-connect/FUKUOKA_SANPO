@@ -57,7 +57,9 @@ window.MG = (function () {
     notes.forEach((n) => { ink(ctx, n, 160, y + 16, 12, '#8b95a1', 'center', 600); y += 22; });
     warns.forEach((n) => { ink(ctx, n, 160, y + 16, 12, RED, 'center', 700); y += 22; });
   }
-  return { FONT, rr, fillRR, txt, ink, chip, pill, header, result, summary };
+  const CAPMSG = { ko: '오늘의 동전 한도에 도달했어요. 내일 또 와요!', ja: '今日のコイン上限に達しました。また明日！', en: "You've hit today's coin limit. Come back tomorrow!" };
+  function blocked() { if (Store.dailyLeft() > 0) return false; UI.toast(CAPMSG[Store.get().lang] || CAPMSG.ko); return true; }
+  return { FONT, rr, fillRR, txt, ink, chip, pill, header, result, summary, blocked };
 })();
 
 
@@ -94,6 +96,7 @@ window.Fishing = (function () {
   let cur = null; // 시험·점검용: 지금 판 상태를 읽을 수 있게 함
   function start() {
     if (document.getElementById('fish')) return;
+    if (MG.blocked()) return;
     const L = TX[Store.get().lang] || TX.ko;
     const ov = document.createElement('div'); ov.id = 'fish';
     ov.innerHTML = '<div class="fishWrap"><canvas id="fishCv" width="320" height="480"></canvas><button id="fishX" aria-label="close">✕</button><div id="fishBtns" hidden><button id="fishAgain" class="primary"></button><button id="fishClose"></button></div></div>';
@@ -133,7 +136,7 @@ window.Fishing = (function () {
     }
     function nextRound() {
       S.round++;
-      if (S.round > ROUNDS) { S.phase = 'end'; document.getElementById('fishBtns').hidden = false; }
+      if (S.round > ROUNDS || Store.dailyLeft() <= 0) { S.phase = 'end'; document.getElementById('fishBtns').hidden = false; document.getElementById('fishAgain').hidden = Store.dailyLeft() <= 0; }
       else { S.phase = 'cast'; S.t = 0; }
     }
     function update(dt) {
@@ -182,14 +185,14 @@ window.Fishing = (function () {
       // 낚시 바
       if (S.phase === 'reel') {
         MG.fillRR(ctx, BAR.x - 4, BAR.y - 4, BAR.w + 8, BAR.h + 8, 17, 'rgba(25,31,40,.85)');
-        const z = S.fish.zone; MG.fillRR(ctx, BAR.x + S.zoneC - z / 2, BAR.y, z, BAR.h, 13, '#3182f6'); MG.fillRR(ctx, BAR.x + S.zoneC - z * 0.15, BAR.y, z * 0.3, BAR.h, 13, '#8bc0ff');
+        const z = S.fish.zone; MG.fillRR(ctx, BAR.x + S.zoneC - z / 2, BAR.y, z, BAR.h, 13, '#2fb36d'); MG.fillRR(ctx, BAR.x + S.zoneC - z * 0.15, BAR.y, z * 0.3, BAR.h, 13, '#9be8b4');
         MG.fillRR(ctx, BAR.x + S.marker, BAR.y - 5, 6, BAR.h + 10, 3, '#fff', true);
         ctx.font = '28px ' + FONT; ctx.textAlign = 'center'; ctx.fillText(S.fish.e, bx, by + 40 + Math.sin(t * 8) * 4);
       }
       // 결과
       if (S.phase === 'result') {
         const r = S.res;
-        if (r.fish && (r.kind === 'perfect' || r.kind === 'good')) MG.result(ctx, { cy: 255, icon: r.fish.e, title: L[r.kind], sub: r.fish.n[Store.get().lang] + '  +' + r.coins + ' 🪙', good: true });
+        if (r.fish && (r.kind === 'perfect' || r.kind === 'good')) MG.result(ctx, { cy: 255, icon: r.fish.e, title: L[r.kind], sub: r.fish.n[Store.get().lang] + (r.coins ? '  +' + r.coins + ' 🪙' : ''), tag: r.coins ? '' : L.cap, good: true });
         else MG.result(ctx, { cy: 255, title: L[r.kind] || L.miss, good: false });
       }
       // 끝: 요약
@@ -216,7 +219,7 @@ window.Fishing = (function () {
     window.addEventListener('keydown', onKey);
     document.getElementById('fishX').onclick = close;
     document.getElementById('fishClose').textContent = L.close; document.getElementById('fishClose').onclick = close;
-    document.getElementById('fishAgain').textContent = L.again; document.getElementById('fishAgain').onclick = reset;
+    document.getElementById('fishAgain').textContent = L.again; document.getElementById('fishAgain').onclick = () => { if (MG.blocked()) return; reset(); };
     raf = requestAnimationFrame(frame);
   }
   return { start, state: () => (cur ? cur() : null) };
@@ -244,6 +247,7 @@ window.Crane = (function () {
 
   function start() {
     if (document.getElementById('fish')) return;
+    if (MG.blocked()) return;
     const lang = Store.get().lang, L = TX[lang] || TX.ko;
     const ov = document.createElement('div'); ov.id = 'fish';
     ov.innerHTML = '<div class="fishWrap"><canvas id="fishCv" width="320" height="480"></canvas><button id="fishX" aria-label="close">✕</button><div id="fishBtns" hidden><button id="fishAgain" class="primary"></button><button id="fishClose"></button></div></div>';
@@ -271,7 +275,7 @@ window.Crane = (function () {
     }
     function nextRound() {
       S.round++;
-      if (S.round > ORDERS) { S.phase = 'end'; document.getElementById('fishBtns').hidden = false; } else newOrder();
+      if (S.round > ORDERS || Store.dailyLeft() <= 0) { S.phase = 'end'; document.getElementById('fishBtns').hidden = false; document.getElementById('fishAgain').hidden = Store.dailyLeft() <= 0; } else newOrder();
     }
     function decide() { // 집게가 바닥에 닿아 닫힐 때 무엇을 집었는지 결정
       S.decided = true;
@@ -335,7 +339,7 @@ window.Crane = (function () {
       ctx.font = '700 12px ' + FONT; ctx.fillStyle = '#3182f6'; ctx.fillText(S.phase === 'intro' ? L.order : S.phase === 'move' ? L.go : '', 86, 440);
       // 결과
       if (S.phase === 'result' && S.res) {
-        if (S.res.kind === 'ok') MG.result(ctx, { cy: 250, icon: DOLLS[S.target].e, title: L.ok, sub: '+' + S.res.coins + ' 🪙 ' + L.gain, tag: S.res.tags.map((k) => L[k]).join(' · '), good: true });
+        if (S.res.kind === 'ok') MG.result(ctx, { cy: 250, icon: DOLLS[S.target].e, title: L.ok, sub: S.res.coins ? '+' + S.res.coins + ' 🪙 ' + L.gain : '', tag: S.res.coins ? S.res.tags.map((k) => L[k]).join(' · ') : L.cap, good: true });
         else MG.result(ctx, { cy: 250, title: L[S.res.kind], good: false });
       }
       if (S.phase === 'end') {
@@ -350,7 +354,7 @@ window.Crane = (function () {
     window.addEventListener('keydown', onKey);
     document.getElementById('fishX').onclick = close;
     document.getElementById('fishClose').textContent = L.close; document.getElementById('fishClose').onclick = close;
-    document.getElementById('fishAgain').textContent = L.again; document.getElementById('fishAgain').onclick = reset;
+    document.getElementById('fishAgain').textContent = L.again; document.getElementById('fishAgain').onclick = () => { if (MG.blocked()) return; reset(); };
     raf = requestAnimationFrame(frame);
   }
   return { start, state: () => (cur ? cur() : null) };
@@ -376,6 +380,7 @@ window.Cats = (function () {
 
   function start() {
     if (document.getElementById('fish')) return;
+    if (MG.blocked()) return;
     const L = TX[Store.get().lang] || TX.ko;
     const ov = document.createElement('div'); ov.id = 'fish';
     ov.innerHTML = '<div class="fishWrap"><canvas id="fishCv" width="320" height="480"></canvas><button id="fishX" aria-label="close">✕</button><div id="fishBtns" hidden><button id="fishAgain" class="primary"></button><button id="fishClose"></button></div></div>';
@@ -414,7 +419,7 @@ window.Cats = (function () {
       const want = Math.min(MAX_COINS, Math.floor(2.3 * Math.sqrt(S.score))), granted = Store.addCoins(want, 'cats');
       if (granted < want) S.capHit = true; S.earned = granted; UI.refresh();
       if (granted > 0) { sfx(784, 0.12); setTimeout(() => sfx(1047, 0.18), 130); }
-      document.getElementById('fishBtns').hidden = false;
+      document.getElementById('fishBtns').hidden = false; document.getElementById('fishAgain').hidden = Store.dailyLeft() <= 0;
     }
     function update(dt) {
       S.time += dt; S.t += dt;
@@ -468,7 +473,7 @@ window.Cats = (function () {
     window.addEventListener('keydown', onKey);
     document.getElementById('fishX').onclick = close;
     document.getElementById('fishClose').textContent = L.close; document.getElementById('fishClose').onclick = close;
-    document.getElementById('fishAgain').textContent = L.again; document.getElementById('fishAgain').onclick = reset;
+    document.getElementById('fishAgain').textContent = L.again; document.getElementById('fishAgain').onclick = () => { if (MG.blocked()) return; reset(); };
     raf = requestAnimationFrame(frame);
   }
   return { start, state: () => (cur ? cur() : null) };
@@ -489,6 +494,7 @@ window.Hurdle = (function () {
   let cur = null;
   function start() {
     if (document.getElementById('fish')) return;
+    if (MG.blocked()) return;
     const L = TX[Store.get().lang] || TX.ko;
     const ov = document.createElement('div'); ov.id = 'fish';
     ov.innerHTML = '<div class="fishWrap"><canvas id="fishCv" width="320" height="480"></canvas><button id="fishX" aria-label="close">✕</button><div id="fishBtns" hidden><button id="fishAgain" class="primary"></button><button id="fishClose"></button></div></div>';
@@ -510,7 +516,7 @@ window.Hurdle = (function () {
       else if (S.phase === 'run' && S.air < 0) { S.H = 20 + gauge() * (MAXH - 20); S.air = 0; sfx(523, 0.08); }
       else if (S.phase === 'result' && S.t > 0.6) next();
     }
-    function next() { S.round++; if (S.round > ROUNDS) { S.phase = 'end'; document.getElementById('fishBtns').hidden = false; } else newRound(); }
+    function next() { S.round++; if (S.round > ROUNDS || Store.dailyLeft() <= 0) { S.phase = 'end'; document.getElementById('fishBtns').hidden = false; document.getElementById('fishAgain').hidden = Store.dailyLeft() <= 0; } else newRound(); }
     function finish(kind) {
       S.phase = 'result'; S.t = 0;
       if (kind === 'clear') {
@@ -558,13 +564,13 @@ window.Hurdle = (function () {
       const gx = 40, gy = 410, gw = 240, gh = 22;
       MG.fillRR(ctx, gx - 4, gy - 4, gw + 8, gh + 8, 15, 'rgba(25,31,40,.85)'); MG.fillRR(ctx, gx, gy, gw, gh, 11, 'rgba(255,255,255,.18)');
       const need = Math.min(1, (h - 20 + 14) / (MAXH - 20)); // 이 높이를 넘으려면 대략 필요한 게이지
-      MG.fillRR(ctx, gx + gw * need, gy, Math.max(8, gw * (1 - need)), gh, 11, '#3182f6');
+      MG.fillRR(ctx, gx + gw * need, gy, Math.max(8, gw * (1 - need)), gh, 11, '#2fb36d');
       const gv = S.phase === 'run' && S.air >= 0 || S.phase === 'result' ? (S.H - 20) / (MAXH - 20) : gauge();
       MG.fillRR(ctx, gx + gw * Math.max(0, Math.min(1, gv)) - 3, gy - 6, 6, gh + 12, 3, '#fff', true);
       txt(L.power, 160, gy - 12, 12, '#fff');
       if (S.phase === 'ready') MG.pill(ctx, L.ready, 160, 112, { size: 15 }); else if (S.phase === 'run') MG.pill(ctx, L.go, 160, 112, { size: 11 });
       if (S.phase === 'result' && S.res) {
-        if (S.res.kind === 'clear' || S.res.kind === 'perfect') MG.result(ctx, { cy: 220, icon: '🏅', title: L[S.res.kind], sub: '+' + S.res.coins + ' 🪙 ' + L.gain, good: true });
+        if (S.res.kind === 'clear' || S.res.kind === 'perfect') MG.result(ctx, { cy: 220, icon: '🏅', title: L[S.res.kind], sub: S.res.coins ? '+' + S.res.coins + ' 🪙 ' + L.gain : '', tag: S.res.coins ? '' : L.cap, good: true });
         else MG.result(ctx, { cy: 220, title: L[S.res.kind], good: false });
       }
       if (S.phase === 'end') {
@@ -579,7 +585,7 @@ window.Hurdle = (function () {
     window.addEventListener('keydown', onKey);
     document.getElementById('fishX').onclick = close;
     document.getElementById('fishClose').textContent = L.close; document.getElementById('fishClose').onclick = close;
-    document.getElementById('fishAgain').textContent = L.again; document.getElementById('fishAgain').onclick = reset;
+    document.getElementById('fishAgain').textContent = L.again; document.getElementById('fishAgain').onclick = () => { if (MG.blocked()) return; reset(); };
     raf = requestAnimationFrame(frame);
   }
   return { start, state: () => (cur ? cur() : null) };
@@ -604,6 +610,7 @@ window.Wash = (function () {
   let cur = null;
   function start() {
     if (document.getElementById('fish')) return;
+    if (MG.blocked()) return;
     const lang = Store.get().lang, L = TX[lang] || TX.ko;
     const ov = document.createElement('div'); ov.id = 'fish';
     ov.innerHTML = '<div class="fishWrap"><canvas id="fishCv" width="320" height="480"></canvas><button id="fishX" aria-label="close">✕</button><div id="fishBtns" hidden><button id="fishAgain" class="primary"></button><button id="fishClose"></button></div></div>';
@@ -633,7 +640,7 @@ window.Wash = (function () {
       S.earned += granted; S.done++; UI.refresh(); S.phase = 'result'; S.t = 0; S.res = { kind: 'clean', coins: granted };
       sfx(659, 0.12); setTimeout(() => sfx(988, 0.16), 120); buzz(40);
     }
-    function next() { S.round++; if (S.round > ROUNDS) { S.phase = 'end'; document.getElementById('fishBtns').hidden = false; } else newRound(); }
+    function next() { S.round++; if (S.round > ROUNDS || Store.dailyLeft() <= 0) { S.phase = 'end'; document.getElementById('fishBtns').hidden = false; document.getElementById('fishAgain').hidden = Store.dailyLeft() <= 0; } else newRound(); }
     cv.addEventListener('pointerdown', (e) => {
       e.preventDefault(); const [x, y] = pos(e); px = x; py = y; hasPtr = true; down = true; try { cv.setPointerCapture(e.pointerId); } catch (er) { /* 무시 */ }
       if (S.phase === 'ready' && S.t > 0.25) { S.phase = 'play'; S.t = 0; sfx(440, 0.05); }
@@ -671,7 +678,7 @@ window.Wash = (function () {
       else if (S.phase === 'play') MG.pill(ctx, L.go, 160, 104, { size: 13 });
       if (hasPtr && (S.phase === 'play' || S.phase === 'ready')) { ctx.font = '34px ' + FONT; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText('🧽', px, py + 10); }
       if (S.phase === 'result' && S.res) {
-        if (S.res.kind === 'clean') MG.result(ctx, { cy: 220, icon: S.A.e, title: L.clean, sub: '+' + S.res.coins + ' 🪙 ' + L.gain, good: true }); else MG.result(ctx, { cy: 220, title: L.late, good: false });
+        if (S.res.kind === 'clean') MG.result(ctx, { cy: 220, icon: S.A.e, title: L.clean, sub: S.res.coins ? '+' + S.res.coins + ' 🪙 ' + L.gain : '', tag: S.res.coins ? '' : L.cap, good: true }); else MG.result(ctx, { cy: 220, title: L.late, good: false });
       }
       if (S.phase === 'end') {
         ctx.fillStyle = '#bfe9f2'; ctx.fillRect(0, 384, 320, 96);
@@ -684,7 +691,7 @@ window.Wash = (function () {
     window.addEventListener('keydown', onKey);
     document.getElementById('fishX').onclick = close;
     document.getElementById('fishClose').textContent = L.close; document.getElementById('fishClose').onclick = close;
-    document.getElementById('fishAgain').textContent = L.again; document.getElementById('fishAgain').onclick = reset;
+    document.getElementById('fishAgain').textContent = L.again; document.getElementById('fishAgain').onclick = () => { if (MG.blocked()) return; reset(); };
     raf = requestAnimationFrame(frame);
   }
   return { start, state: () => (cur ? cur() : null) };

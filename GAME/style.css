@@ -15,7 +15,10 @@ button:hover { background: #444466; }
 button.primary { background: #e03c3c; }
 
 #help { position: fixed; bottom: 10px; left: 12px; font-size: 12px; color: #fff; text-shadow: 0 1px 2px #000; }
-#attrib { position: fixed; bottom: 10px; right: 12px; font-size: 10px; color: #fff; text-shadow: 0 1px 2px #000; opacity: .85; pointer-events: none; }
+#attrib { position: fixed; bottom: 10px; right: 12px; font-size: 10px; color: #fff; text-shadow: 0 1px 2px #000; opacity: .7; cursor: pointer; padding: 4px 6px; }
+#attrib span { display: none; }
+#attrib.open span { display: inline; }
+#attrib.open { opacity: .95; }
 @media (pointer: coarse) { #attrib { bottom: auto; top: 70px; } }
 #hint { position: fixed; left: 50%; bottom: 80px; transform: translateX(-50%); display: none; background: #000c; color: #fff;
   padding: 8px 14px; border: 2px solid #ffd84a; border-radius: 4px; font-weight: 700; pointer-events: none; }
@@ -250,3 +253,16 @@ button.primary:hover { background: var(--blue2); }
 .life .lEv h3 { margin: 6px 0 8px; font-size: 20px; }
 .life .lEv p { margin: 0; color: var(--sub); font-size: 14px; line-height: 1.55; }
 .life .farm .fHint:first-child { margin-top: 0; }
+
+/* 목표 표시와 편지 */
+#quest { position: fixed; left: 12px; bottom: 44px; display: none; align-items: center; gap: 8px; max-width: calc(100vw - 110px); background: rgba(25, 31, 40, .88); color: #fff; padding: 8px 14px 8px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; pointer-events: none; z-index: 5; }
+#quest #qArrow { display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 50%; background: var(--blue); font-size: 12px; flex: none; }
+#quest #qText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (pointer: coarse) { #quest { bottom: 28px; } }
+.life .lGoal { display: flex; flex-direction: column; gap: 3px; background: var(--blueL); border-radius: 16px; padding: 12px 16px; margin-bottom: 8px; }
+.life .lGoal small { color: var(--blue); font-weight: 700; font-size: 12px; }
+.life .lGoal b { font-size: 16px; color: var(--ink); }
+.life .lLetter { background: #fffaf0; border: 1px solid #f1e3c4; border-radius: 18px; padding: 16px; margin-bottom: 12px; }
+.life .lFrom { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.life .lFrom b { font-size: 15px; color: var(--ink); line-height: 1.35; }
+.life .lLetter p { margin: 0; color: #4e5968; font-size: 15px; line-height: 1.7; white-space: pre-wrap; }

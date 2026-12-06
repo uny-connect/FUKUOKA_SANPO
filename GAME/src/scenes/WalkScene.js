@@ -66,6 +66,7 @@ class WalkScene extends Phaser.Scene {
     this.updateBase();
     const z = this.cameras.main.zoom, k = Math.max(1, Math.min(3.5, 0.9 / z));
     Object.values(this.spotUI || {}).forEach((u) => { u.label.setScale(k); u.mark.setScale(k); });
+    if (this.pin) this.pin.setScale(k);
     (this.geo || []).forEach((q) => q.t.setScale(k));
     (this.shops || []).forEach((q) => q.label.setScale(k));
     if (this.you) { this.you.setScale(Math.max(1, 0.9 / z)); this.you.setVisible(z < 0.9 || this.mapMode); if (this.you.visible) this.you.setPosition(this.player.x, this.player.y); }
@@ -473,7 +474,7 @@ class WalkScene extends Phaser.Scene {
   }
   nearestShop() {
     let best = null, bd = 80;
-    (this.shops || []).forEach((q) => { const d = Phaser.Math.Distance.Between(this.player.x, this.player.y, q.x, q.y); if (d < bd) { bd = d; best = q; } });
+    (this.shops || []).forEach((q) => { if (!Life.isOpen(q.id) && !Store.has(q.id)) return; const d = Phaser.Math.Distance.Between(this.player.x, this.player.y, q.x, q.y); if (d < bd) { bd = d; best = q; } });
     return best;
   }
   nearestBench() {
@@ -521,9 +522,14 @@ class WalkScene extends Phaser.Scene {
     const l = Store.get().lang;
     SPOTS.forEach((s) => {
       const u = this.spotUI[s.id]; const got = Store.has(s.id);
-      u.label.setText(got ? s.name[l] : '???').setColor(got ? '#ffe9a8' : '#ffffff');
-      u.mark.setVisible(!got);
+      const open = Life.isOpen(s.id) || got, isT = Life.target() && Life.target().id === s.id; // 잠긴 곳은 이름표도 물음표도 숨김
+      u.label.setText(!open ? '' : got ? s.name[l] : isT ? s.name[l] : '???').setColor(got || isT ? '#ffe9a8' : '#ffffff');
+      u.label.setVisible(open); u.mark.setVisible(open && !got);
     });
+    const tg = Life.target();
+    if (!this.pin) this.pin = this.add.text(0, 0, '📍', { fontFamily: FONT, fontSize: '28px' }).setOrigin(0.5, 1).setDepth(25).setResolution(2);
+    this.pin.setVisible(!!tg && !Store.has(tg.id));
+    if (tg) { const ex = (Landmarks.EXTRA[tg.art || tg.id] || 20); this.pinBase = tg.y - tg.h / 2 - ex - 22; this.pin.setX(tg.x); }
     (this.shops || []).forEach((q) => q.label.setText((Store.hasCoupon(q.id) ? '✔ ' : '🎟 ') + ADS[q.id].sponsor[l]));
     (this.geo || []).forEach((q) => q.t.setText(q.names[l]));
   }
@@ -571,6 +577,7 @@ class WalkScene extends Phaser.Scene {
   nearestSpot() {
     let best = null, bd = 70;
     SPOTS.forEach((s) => { // 건물 영역(위로 솟은 부분 포함) 가장자리까지의 거리
+      if (!Life.isOpen(s.id) && !Store.has(s.id)) return; // 아직 열리지 않은 곳은 들어갈 수 없음
       const ex = (Landmarks.EXTRA[s.art || s.id] || 20) * 0.6;
       const dx = Math.max(Math.abs(this.player.x - s.x) - s.w / 2, 0), dy = Math.max(s.y - s.h / 2 - ex - this.player.y, this.player.y - (s.y + s.h / 2), 0);
       const d = Math.hypot(dx, dy); if (d < bd) { bd = d; best = s; } });
@@ -591,6 +598,7 @@ class WalkScene extends Phaser.Scene {
   discover(s) {
     const isNew = Store.visit(s.id);
     if (isNew) {
+      Life.onVisit(s.id);
       let r = 40;
       this.time.addEvent({ delay: 50, repeat: 11, callback: () => { r += 22; this.erase(s.x, s.y, r); } });
       this.refreshLabels(); UI.refresh();
@@ -703,6 +711,8 @@ class WalkScene extends Phaser.Scene {
       this.player.setTexture('hero_' + this.faceDir + '_0');
     }
 
+    Life.updateQuest(this.player.x, this.player.y);
+    if (this.pin && this.pin.visible) this.pin.y = (this.pinBase || 0) + Math.sin(this.time.now * 0.006) * 4;
     const s = this.nearestSpot();
     if (UI.isOpen()) UI.hint(null);
     else if (this.nearestShop()) UI.hint(UI.t('hintShop'));
