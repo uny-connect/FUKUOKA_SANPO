@@ -49,10 +49,8 @@ button.primary { background: #e03c3c; }
 .emblemGet { display: flex; align-items: center; gap: 10px; background: #e6f6d8; border: 2px solid #4a8f2f; padding: 8px 10px; font-weight: 700; }
 .emblemGet .emb { width: 52px; flex: 0 0 auto; }
 
-#btnAct { display: none; }
 @media (pointer: coarse) {
   #help { display: none; }
-  #btnAct { display: block; position: fixed; right: 28px; bottom: 44px; width: 72px; height: 72px; border-radius: 50%; font-size: 22px; font-weight: 700; background: #e03c3c; }
   #hint { bottom: 150px; }
 }
 
@@ -145,7 +143,6 @@ button.primary:hover { background: var(--blue2); }
 #help { background: rgba(25, 31, 40, .7); padding: 5px 10px; border-radius: 999px; text-shadow: none; }
 #hint { border: 0; border-radius: 999px; background: rgba(25, 31, 40, .9); padding: 10px 18px; font-weight: 600; }
 #toast { border: 0; border-radius: 999px; background: rgba(25, 31, 40, .92); color: #fff; padding: 11px 20px; font-weight: 600; box-shadow: none; }
-#btnAct { border: 0; background: var(--blue); box-shadow: 0 4px 14px rgba(49, 130, 246, .5); }
 
 #modal { background: rgba(0, 0, 0, .5); align-items: center; }
 .card { border: 0; border-radius: 24px; background: #fff; color: var(--ink); box-shadow: none; padding: 26px 22px 20px; animation: sheetIn .22s ease-out; }
@@ -295,3 +292,5 @@ button.primary:hover { background: var(--blue2); }
 .farm .btnS.pulse { animation: pulseBtn 1s ease-out infinite; background: var(--blueL); color: var(--blue); }
 .neg { color: #191f28; font-weight: 700; }
 .neg.poor { color: #e5484d; }
+#hint { top: 108px; bottom: auto; pointer-events: auto; cursor: pointer; z-index: 5; }
+#hint:active { transform: translateX(-50%) scale(.96); }

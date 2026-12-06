@@ -2,17 +2,17 @@
 window.INPUT = { x: 0, y: 0 };
 window.UI = (function () {
   const T = {
-    ko: { title: '후쿠오카 8BIT 산책', found: '발견', dex: '도감', hint: 'E · 발견하기', hintRe: 'E · 다시 보기', hintShop: 'E · 쿠폰 받기', hintVacant: 'E · 점포 보기', vacantTitle: '입점 가능 점포', vacantBody: '이 자리에 우리 가게를 열어 보세요. 방문자에게 소개되고 쿠폰도 줄 수 있어요. (샘플 안내: 실제 문의처는 추후 연결)', couponNew: '쿠폰을 받았어요!', couponHave: '받은 쿠폰', nearShop: '근처에 쿠폰을 주는 가게가 있어요: ',
+    ko: { title: '후쿠오카 8BIT 산책', found: '발견', dex: '도감', hint: '발견하기', hintRe: '다시 보기', hintShop: '쿠폰 받기', hintVacant: '점포 보기', vacantTitle: '입점 가능 점포', vacantBody: '이 자리에 우리 가게를 열어 보세요. 방문자에게 소개되고 쿠폰도 줄 수 있어요. (샘플 안내: 실제 문의처는 추후 연결)', couponNew: '쿠폰을 받았어요!', couponHave: '받은 쿠폰', nearShop: '근처에 쿠폰을 주는 가게가 있어요: ',
           newSpot: '새로운 곳을 발견했어요!', close: '닫기', ad: '음식점 쿠폰 · 샘플', coupon: '쿠폰', emblem: '엠블럼 획득!', myCoupons: '내 쿠폰',
           dexTitle: '후쿠오카 도감', unknown: '아직 가보지 않았어요', visit: '방문함', done: '후쿠오카를 모두 칠했어요!',
           reset: '기록 지우기', resetAsk: '방문 기록을 모두 지울까요?',
           move: '이동: 방향키/WASD · Shift 천천히 · E 상호작용' },
-    ja: { title: '福岡 8BIT さんぽ', found: '発見', dex: '図鑑', hint: 'E · 発見する', hintRe: 'E · もう一度見る', hintShop: 'E · クーポンをもらう', hintVacant: 'E · 店舗を見る', vacantTitle: '出店可能な店舗', vacantBody: 'ここにあなたのお店を出しませんか。訪問者に紹介され、クーポンも配れます。（サンプル案内）', couponNew: 'クーポンをゲット！', couponHave: 'もらったクーポン', nearShop: '近くにクーポンのお店があります: ',
+    ja: { title: '福岡 8BIT さんぽ', found: '発見', dex: '図鑑', hint: '発見する', hintRe: 'もう一度見る', hintShop: 'クーポンをもらう', hintVacant: '店舗を見る', vacantTitle: '出店可能な店舗', vacantBody: 'ここにあなたのお店を出しませんか。訪問者に紹介され、クーポンも配れます。（サンプル案内）', couponNew: 'クーポンをゲット！', couponHave: 'もらったクーポン', nearShop: '近くにクーポンのお店があります: ',
           newSpot: '新しい場所を発見！', close: '閉じる', ad: '飲食店クーポン · サンプル', coupon: 'クーポン', emblem: 'エンブレム獲得！', myCoupons: 'マイクーポン',
           dexTitle: '福岡図鑑', unknown: 'まだ行っていません', visit: '訪問済み', done: '福岡を全部塗りました！',
           reset: '記録を消す', resetAsk: '訪問記録をすべて消しますか？',
           move: '移動: 矢印/WASD · Shiftでゆっくり · Eで操作' },
-    en: { title: 'Fukuoka 8BIT Walk', found: 'Found', dex: 'Dex', hint: 'E · Discover', hintRe: 'E · View again', hintShop: 'E · Get coupon', hintVacant: 'E · View shop', vacantTitle: 'Vacant shop', vacantBody: 'Open your restaurant here. Visitors will see it and you can hand out coupons. (sample notice)', couponNew: 'Coupon received!', couponHave: 'Coupon in wallet', nearShop: 'A coupon shop is nearby: ',
+    en: { title: 'Fukuoka 8BIT Walk', found: 'Found', dex: 'Dex', hint: 'Discover', hintRe: 'View again', hintShop: 'Get coupon', hintVacant: 'View shop', vacantTitle: 'Vacant shop', vacantBody: 'Open your restaurant here. Visitors will see it and you can hand out coupons. (sample notice)', couponNew: 'Coupon received!', couponHave: 'Coupon in wallet', nearShop: 'A coupon shop is nearby: ',
           newSpot: 'New place discovered!', close: 'Close', ad: 'Restaurant coupon · sample', coupon: 'Coupon', emblem: 'Emblem earned!', myCoupons: 'My coupons',
           dexTitle: 'Fukuoka Dex', unknown: 'Not visited yet', visit: 'Visited', done: 'You painted all of Fukuoka!',
           reset: 'Reset progress', resetAsk: 'Erase all visit records?',
@@ -33,9 +33,9 @@ window.UI = (function () {
           couponShow: 'Show to staff', showTitle: 'Coupon', noLimit: 'No expiry · anyone can use', usedAt: 'Used at', usedInfo: 'This coupon has already been used.', expiredInfo: 'It has expired. Press E at the shop to get a new one.', noCoupons: 'No coupons yet.' },
   };
   Object.keys(G2).forEach((k) => Object.assign(T[k], G2[k]));
-  Object.assign(T.ko, { secretTitle: '숨은 곳', secretGot: '숨은 곳 발견!', secretUnknown: '아직 찾지 못했어요', hintBench: 'E · 벤치에서 쉬기', rested: '벤치에 앉아 잠시 쉬었어요. 후— 🍃' });
-  Object.assign(T.ja, { secretTitle: '隠れスポット', secretGot: '隠れスポット発見！', secretUnknown: 'まだ見つけていません', hintBench: 'E · ベンチで休む', rested: 'ベンチに座ってひと休み。ふぅ〜 🍃' });
-  Object.assign(T.en, { secretTitle: 'Hidden spots', secretGot: 'Hidden spot found!', secretUnknown: 'Not found yet', hintBench: 'E · Rest on the bench', rested: 'You rested on the bench for a moment. Phew~ 🍃' });
+  Object.assign(T.ko, { secretTitle: '숨은 곳', secretGot: '숨은 곳 발견!', secretUnknown: '아직 찾지 못했어요', hintBench: '벤치에서 쉬기', rested: '벤치에 앉아 잠시 쉬었어요. 후— 🍃' });
+  Object.assign(T.ja, { secretTitle: '隠れスポット', secretGot: '隠れスポット発見！', secretUnknown: 'まだ見つけていません', hintBench: 'ベンチで休む', rested: 'ベンチに座ってひと休み。ふぅ〜 🍃' });
+  Object.assign(T.en, { secretTitle: 'Hidden spots', secretGot: 'Hidden spot found!', secretUnknown: 'Not found yet', hintBench: 'Rest on the bench', rested: 'You rested on the bench for a moment. Phew~ 🍃' });
   const GAMES = { marizon: 'fishing', canal: 'crane', hakata: 'cats', stadium: 'hurdle', zoo: 'wash' }; // 명소 → 미니게임
   const GAME_BTN = { fishing: 'playFishing', crane: 'playCrane', cats: 'playCats', hurdle: 'playHurdle', wash: 'playWash' };
   Object.assign(T.ko, { myCoins: '보유', menuTitle: '동전으로 받는 메뉴', menuHave: '받음 ✔', menuEarn: '🎣 모모치(마리존)에서 낚시로 동전을 벌어 보세요', notEnough: '동전이 부족해요', menuBought: '메뉴 쿠폰을 받았어요! (하루 동안 유효)', playFishing: '🎣 낚시하기', playCrane: '🧸 인형 알바 하기', playCats: '🐱 고양이 잡기', playHurdle: '🏃 허들 높이 뛰기', playWash: '🛁 동물 목욕시키기' });
@@ -205,7 +205,7 @@ window.UI = (function () {
     $('btnMap').onclick = () => window.toggleMap && window.toggleMap();
     $('btnLang').onclick = () => { const o = ['ko', 'ja', 'en']; Store.set('lang', o[(o.indexOf(lang()) + 1) % 3]); refresh(); if (modalOpen) closeModal(); };
     $('btnSnd').onclick = () => { Store.set('sound', !Store.get().sound); refresh(); };
-    $('btnAct').onclick = () => window.doAction && window.doAction();
+    $('hint').onclick = () => window.doAction && window.doAction(); // 위쪽 안내 버튼을 누르면 상호작용
     $('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); });
     initSheetDrag();
     refresh();
