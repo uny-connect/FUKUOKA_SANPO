@@ -89,7 +89,7 @@ window.Life = (function () {
   ];
 
   // ---- 이야기: 명소는 처음엔 잠겨 있고, 편지·메시지를 받으면 그 장소가 열린다(목표 📍) ----
-  const CHAIN = ['hakata', 'canal', 'tenjin', 'nakasu', 'kushida', 'tochoji', 'riverain', 'akarenga', 'cityhall', 'ohori', 'maizuru', 'dazaifu', 'stadium', 'kenbi', 'zoo', 'library', 'fam', 'museum', 'tower', 'marizon', 'hawks', 'marinemesse', 'porttower', 'airport'];
+  const CHAIN = ['airport', 'hakata', 'canal', 'tenjin', 'nakasu', 'kushida', 'tochoji', 'riverain', 'akarenga', 'cityhall', 'ohori', 'maizuru', 'dazaifu', 'stadium', 'kenbi', 'zoo', 'library', 'fam', 'museum', 'tower', 'marizon', 'hawks', 'marinemesse', 'porttower'];
   const GAP = 2; // 게임 시간으로 2주마다 새 장소(22곳 × 2주 = 44주, 첫 해 안에 모두 열림)
   const SENDERS = [
     { e: '👵', n: { ko: '집주인 사사키 할머니', ja: '大家の佐々木さん', en: 'Landlady Ms. Sasaki' }, t: { ko: '{s}, 가 본 적 있나요? 후쿠오카에 산다면 한 번은 꼭 들러 봐야 해요. 날씨 좋은 날 다녀와요.', ja: '{s}には行ったことがありますか？福岡に住むなら一度は寄ってみてね。天気のいい日にどうぞ。', en: 'Have you been to {s}? If you live in Fukuoka you should visit once. Go on a sunny day.' } },
@@ -103,7 +103,9 @@ window.Life = (function () {
 
   // 명소별 사연: s=보낸 사람(SENDERS 번호). 첫 두 곳(하카타역·캐널시티)은 처음부터 열리고, 나머지는 2주(게임 시간)마다 한 곳씩 편지로 열린다.
   const STORY = {
-    canal: { s: 6, ko: '안녕하세요, 옆집 야마다예요. 이사 오셨다고 들었어요! 하카타역 다음엔 캐널시티에도 가 보세요. 분수 쇼가 볼 만해요. 그리고 일본어를 배우고 싶다면 근처 일본어 학원에 등록해 보는 게 어때요? 제 조카도 거기서 많이 늘었답니다.', ja: 'こんにちは、隣の山田です。引っ越してきたと聞きました！博多駅の次はキャナルシティにも行ってみてね。噴水ショーが見ものですよ。それから、日本語を学びたいなら近所の日本語学校に登録してみては？うちの甥もそこでずいぶん上達しました。', en: "Hello, I'm Yamada from next door. I heard you just moved in! After Hakata Station, try Canal City — the fountain show is worth seeing. And if you want to learn Japanese, why not enroll at the language school nearby? My nephew improved a lot there." },
+    canal: { s: 1, ko: '학원 다니기 시작했다며? 우리 편의점 알바 잘 하고 있고! 쉬는 날엔 캐널시티에도 들러 봐. 운하 한가운데서 분수 쇼를 하는데 손님들이 다 그 얘기만 해. 구경하다 배고프면 라멘 스타디움도 있어!', ja: '学校に通い始めたんだって？バイトもがんばってるね！休みの日はキャナルシティにも寄ってみて。運河の真ん中で噴水ショーをやってて、お客さんはみんなその話ばかり。お腹が空いたらラーメンスタジアムもあるよ！', en: "I heard you started language school — and you're doing great at the shop too! On your day off, stop by Canal City. They run a fountain show right on the canal and our customers can't stop talking about it. There's a ramen food hall inside too!" },
+    hakata: { s: 0, ko: '하카타역에서 교통카드를 만들어 오세요. 지하철과 버스를 탈 때 꼭 필요해요. 역 안에는 먹을 곳도 많으니 구경도 하고 오세요.', ja: '博多駅で交通カードを作ってきてくださいね。地下鉄やバスに乗るときに必ず必要です。駅の中は食べるところもたくさんあるので、見物してらっしゃい。', en: "Please get a transit card at Hakata Station — you'll need it for the subway and buses. There are lots of places to eat inside, so look around too." },
+    neighbor: { s: 6, ko: '안녕하세요, 옆집 야마다예요. 이사 오셨다고 들었어요! 일본어를 배우고 싶다면 근처 일본어 학원에 등록해 보는 게 어때요? 제 조카도 거기서 많이 늘었답니다. 하카타역에 다녀오시면 학원 위치를 알려 드릴게요.', ja: 'こんにちは、隣の山田です。引っ越してきたと聞きました！日本語を学びたいなら、近所の日本語学校に登録してみては？うちの甥もそこでずいぶん上達しました。博多駅に行ったあと、学校の場所をお教えしますね。', en: "Hello, I'm Yamada from next door. I heard you just moved in! If you want to learn Japanese, why not enroll at the language school nearby? My nephew improved a lot there. Once you've been to Hakata Station, I'll show you where it is." },
     school: { s: 2, ko: '등록해 주셔서 감사해요! 일본어 학원 강사 다나카예요. 수업 외에도 알려 드릴 게 있어요. 학원 근처 편의점에서 알바생을 구하는데, 제가 소개해 뒀어요. 이제 이번 주 일정에 편의점 알바를 넣을 수 있어요. 일하면서 일본어도 쓰면 실력이 쑥쑥 늘 거예요.', ja: 'ご登録ありがとうございます！日本語学校講師の田中です。授業のほかにお知らせが。学校の近くのコンビニでバイトを募集していて、私が紹介しておきました。今週の予定にコンビニのバイトを入れられます。働きながら日本語を使えば、ぐんぐん上達しますよ。', en: "Thank you for enrolling! This is Tanaka from the language school. One more thing: the convenience store near school needs a part-timer, and I put in a good word for you. You can now add the convenience store job to your weekly plan. Using Japanese on the job will make you improve fast." },
     tenjin: { s: 3, ko: '나 텐진에서 면접 본 곳에 합격했어! 축하하는 의미로 한턱낼게. 지하상가가 엄청 커서 길 잃기 쉬우니까 조심하고, 도착하면 카페부터 같이 가자.', ja: '天神で受けた面接に合格したよ！お祝いにごちそうするね。地下街がすごく広くて迷いやすいから気をつけて。着いたらまずカフェに行こう。', en: "I passed the interview I had in Tenjin! Let me treat you to celebrate. The underground mall is huge and easy to get lost in, so be careful. Let's grab coffee when you arrive." },
     nakasu: { s: 4, ko: '일 끝나면 나카스 강변 야타이에 한번 가 보세요. 라멘이랑 오뎅 냄새가 끝내줘요. 일본어로 직접 주문해 보면 사장님이 덤을 줄지도 몰라요. 허허.', ja: '仕事が終わったら中洲の屋台に行ってみて。ラーメンとおでんの香りがたまらないよ。日本語で自分で注文したら、大将がおまけしてくれるかもね。', en: "After work, try the food stalls along the Nakasu river. The smell of ramen and oden is unbeatable. Order in Japanese yourself and the owner might throw in something extra." },
@@ -126,10 +128,10 @@ window.Life = (function () {
     hawks: { s: 4, ko: '소프트뱅크 호크스 경기가 있는 날이면 온 동네가 노랗게 물들어요. 돔 구장 구경만 해도 후쿠오카 사람이 다 된 기분이 들 거예요. 허허.', ja: 'ソフトバンクホークスの試合の日は、街じゅうが黄色に染まるんだ。ドーム球場を眺めるだけで、福岡の人になった気分になれるよ。', en: "On Softbank Hawks game days the whole town turns yellow. Just seeing the dome will make you feel like a true Fukuoka local." },
     marinemesse: { s: 2, ko: '마린 메세 후쿠오카에서는 큰 행사와 전시회가 자주 열려요. 일본어로 대화할 기회가 아주 많으니 용기 내서 말을 걸어 보세요. 실전만큼 좋은 수업은 없답니다.', ja: 'マリンメッセ福岡では大きなイベントや展示会がよく開かれます。日本語で話すチャンスがたくさんあるので、勇気を出して話しかけてみてください。実践に勝る授業はありません。', en: 'Marine Messe Fukuoka hosts big events and expos often. There are plenty of chances to speak Japanese there, so be brave and start a conversation. Nothing beats real practice.' },
     porttower: { s: 0, ko: '하카타 포트타워에 올라가면 항구와 도시가 한눈에 보인대요. 이 도시에서 지낸 시간을 천천히 돌아보기에 좋은 곳이에요. 쉬는 날 다녀와요.', ja: '博多ポートタワーに登ると、港と街が一望できるそうですよ。この街で過ごした時間をゆっくり振り返るのにいい場所です。お休みの日に行ってらっしゃい。', en: "From Hakata Port Tower you can see the harbor and the whole city. It's a good place to look back slowly on your time here. Go on a day off." },
-    airport: { s: 0, ko: '벌써 1년이 다 되어 가네요. 오늘은 공항에 마중 나가 볼래요? 한국에서 가족이 올 날이 가까워졌잖아요. 이 도시가 이제는 낯설지 않죠? 정말 잘 해 냈어요.', ja: 'もう1年が過ぎようとしていますね。今日は空港までお迎えに行ってみませんか？韓国からご家族が来る日が近づいていますよね。この街ももう見慣れた場所でしょう？本当によくがんばりました。', en: "It's been almost a year already. Would you go meet someone at the airport today? Your family from Korea is arriving soon. This city doesn't feel strange anymore, does it? You did really well." },
+    airport: { s: 5, ko: '후쿠오카 공항에 무사히 도착하셨네요! 이 공항은 시내와 아주 가까워서 지하철로 하카타역까지 몇 분이면 가요. 짐이 많으니 천천히 오세요. 집주인 사사키 할머니가 기다리고 계십니다. — 다나베', ja: '福岡空港に無事に到着されましたね！この空港は市街地にとても近く、地下鉄で博多駅まで数分です。荷物が多いのでゆっくりいらしてください。大家の佐々木さんがお待ちです。— 田辺', en: "You made it to Fukuoka Airport! It's very close to the city — Hakata Station is just a few minutes away by subway. Take your time with the luggage. Your landlady Ms. Sasaki is expecting you. — Tanabe" },
   };
   const INTRO = [
-    { e: '✈️', t: { ko: '후쿠오카에 도착했어요', ja: '福岡に到着しました', en: 'Welcome to Fukuoka' }, d: { ko: '1년짜리 워킹홀리데이 비자와 캐리어 하나, 그리고 두근거리는 마음. 오늘부터 후쿠오카가 내 집이에요.', ja: '1年間のワーキングホリデービザとスーツケース一つ、そしてドキドキする気持ち。今日から福岡が私の家です。', en: 'A one-year working holiday visa, one suitcase, and a racing heart. From today Fukuoka is home.' } },
+    { e: '✈️', t: { ko: '후쿠오카 공항에 도착했어요', ja: '福岡空港に到着しました', en: 'Landed at Fukuoka Airport' }, d: { ko: '1년짜리 워킹홀리데이 비자와 캐리어 하나, 그리고 두근거리는 마음. 오늘부터 후쿠오카가 내 집이에요.', ja: '1年間のワーキングホリデービザとスーツケース一つ、そしてドキドキする気持ち。今日から福岡が私の家です。', en: 'A one-year working holiday visa, one suitcase, and a racing heart. From today Fukuoka is home.' } },
     { e: '🔑', from: SENDERS[5], t: { ko: '계약이 끝났어요', ja: '契約が終わりました', en: 'Contract signed' }, d: { ko: '계약 잘 마무리됐습니다! 열쇠는 봉투에 넣어 뒀어요. 작은 2층 방이지만 햇볕이 잘 들어요. 집주인 사사키 할머니께서 환영 편지를 우편함에 남겨 두셨대요. 새 생활 응원합니다! — 다나베', ja: '契約は無事に完了しました！鍵は封筒に入れておきました。小さな2階の部屋ですが、日当たりは抜群です。大家の佐々木さんが歓迎の手紙をポストに入れてくださったそうです。新生活を応援しています！— 田辺', en: 'The contract is all done! Your key is in the envelope. It is a small second-floor room, but very sunny. Your landlady Ms. Sasaki left a welcome letter in the mailbox. Best of luck with your new life! — Tanabe' } },
     { e: '✉️', from: SENDERS[0], t: { ko: '집주인의 편지', ja: '大家さんからの手紙', en: 'A letter from your landlady' }, d: { ko: '어서 와요, 한국에서 온 친구! 우리 집 옥상에 작은 텃밭이 있어요. 마음껏 키워도 좋아요. 딸기 모종도 몇 개 놔 뒀답니다. 그리고 먼저 하카타역에 가서 교통카드부터 만들어 오세요. 길은 화면 아래 📍 표시를 따라가면 돼요. — 사사키', ja: 'ようこそ、韓国から来たお友達！うちの屋上に小さな畑があります。自由に育てて構いませんよ。いちごの苗もいくつか置いておきました。まずは博多駅で交通カードを作っておいで。道は画面下の📍を目印にね。— 佐々木', en: "Welcome, dear friend from Korea! There's a little garden on our roof — grow whatever you like. I left some strawberry seedlings too. First, go to Hakata Station and get a transit card. Just follow the 📍 at the bottom of the screen. — Sasaki" } },
   ];
@@ -169,7 +171,7 @@ window.Life = (function () {
   const absWeek = () => { const l = st(); return (l.year - 1) * WEEKS + l.week; };
   const target = () => (targetId() ? spotOf(targetId()) : null);
   const refreshWorld = () => { if (window.refreshShopLabels) window.refreshShopLabels(); };
-  const letterTitle = (id) => (id === 'school' ? tr({ ko: '일본어 학원 등록', ja: '日本語学校の入学', en: 'Language school' }) : spotName(id));
+  const letterTitle = (id) => (id === 'neighbor' ? tr({ ko: '이웃 주민의 인사', ja: 'ご近所のあいさつ', en: 'Greeting from next door' }) : id === 'school' ? tr({ ko: '일본어 학원 등록', ja: '日本語学校の入学', en: 'Language school' }) : spotName(id));
   function letterOf(id) { const sty = STORY[id]; if (sty) return { from: SENDERS[sty.s], text: sty[lang()] || sty.ko }; const i = CHAIN.indexOf(id), snd = SENDERS[(i < 0 ? 0 : i) % SENDERS.length]; return { from: snd, text: tr(snd.t).replace('{s}', spotName(id)) }; }
   function letterHtml(from, title, text, btn, act, page) {
     return '<div class="farm life"><div class="lLetter"><div class="lFrom"><span class="ic">' + from.e + '</span><div><b>' + esc(title) + '</b></div></div><p>' + esc(text) + '</p></div>' +
@@ -184,9 +186,9 @@ window.Life = (function () {
   }
   function introStep(p) {
     if (p < INTRO.length - 1) { showIntro(p + 1); return; }
-    const l = st(), s = l.story; s.intro = true; [CHAIN[0], CHAIN[1]].forEach((id) => { if (!s.open.includes(id)) s.open.push(id); if (!s.letters.includes(id)) s.letters.push(id); }); s.idx = 2; s.nextAbs = absWeek() + GAP;
+    const l = st(), s = l.story; s.intro = true; [CHAIN[0], CHAIN[1], 'neighbor'].forEach((id) => { if (CHAIN.includes(id) && !s.open.includes(id)) s.open.push(id); if (!s.letters.includes(id)) s.letters.push(id); }); s.idx = 2; s.nextAbs = absWeek() + GAP;
     save(); refreshWorld(); sfxOk();
-    const lt = letterOf(CHAIN[1]), t = T(); showModalStory(letterHtml(lt.from, t.newMsg + ' · ' + tr(lt.from.n), lt.text, t.gotIt, 'storyok'));
+    const lt = letterOf('neighbor'), t = T(); showModalStory(letterHtml(lt.from, t.newMsg + ' · ' + tr(lt.from.n), lt.text, t.gotIt, 'storyok'));
   }
   function deliver() { // 목표가 없고 다음 소식이 올 차례면 편지를 한 통 받는다(열릴 곳을 열고 목표로 삼음)
     const l = st(), s = l.story; if (!s.intro || targetId()) return false;
