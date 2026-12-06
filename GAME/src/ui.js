@@ -54,7 +54,7 @@ window.UI = (function () {
     $('title').textContent = t('title');
     $('btnDex').textContent = t('dex');
     $('btnLang').textContent = lang().toUpperCase();
-    $('btnSnd').textContent = Store.get().sound ? '🔊' : '🔇';
+    $('btnSnd').textContent = Store.get().sound ? '🔊' : '🔇'; if (window.BGM) BGM.sync();
     $('help').textContent = t('move');
     const n = Store.get().visited.length;
     $('progress').textContent = t('found') + ' ' + n + '/' + SPOTS.length;
@@ -139,7 +139,7 @@ window.UI = (function () {
     ms.forEach((m, i) => {
       const id = pid + '#m' + i, c = Store.couponOf(id), have = c && Store.statusOf(c) === 'active';
       if (!have && Store.coins() >= m.price) canBuy = true;
-      h += '<div class="menuRow"><span>' + esc(m.name[l]) + '</span>' + (have ? '<span class="chip">' + esc(t('menuHave')) + '</span>' : '<button class="buy" data-m="' + esc(id) + '"' + (Store.coins() < m.price ? ' disabled' : '') + '>' + m.price + ' 🪙</button>') + '</div>';
+      h += '<div class="menuRow"><span>' + esc(m.name[l]) + '</span>' + (have ? '<span class="chip">' + esc(t('menuHave')) + '</span>' : '<button class="buy" data-m="' + esc(id) + '"' + (Store.coins() < m.price ? ' disabled' : '') + '>🪙 −' + m.price + '</button>') + '</div>';
     });
     if (!canBuy) h += '<small class="cInfo">' + esc(t('menuEarn')) + '</small>';
     return h;

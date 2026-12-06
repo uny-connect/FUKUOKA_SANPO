@@ -67,11 +67,11 @@ window.Life = (function () {
     { t: { ko: '오호리 공원의 벚꽃', ja: '大濠公園の桜', en: 'Cherry blossoms at Ohori' }, d: { ko: '벚꽃이 활짝 폈어요. 하나미 갈까요, 일할까요?', ja: '桜が満開です。お花見に行く？それとも働く？', en: 'The cherry blossoms are out. Go hanami, or work?' },
       a: [{ l: { ko: '하나미 가기', ja: 'お花見に行く', en: 'Go hanami' }, fx: { chm: 4, hs: -10, fat: 4 } }, { l: { ko: '알바 하기', ja: 'バイトをする', en: 'Work extra' }, fx: { fat: 8 }, coins: 8 }] },
     { t: { ko: 'JLPT 시험 공고', ja: 'JLPTのお知らせ', en: 'JLPT announcement' }, d: { ko: '일본어 능력시험 접수가 시작됐어요.', ja: '日本語能力試験の受付が始まりました。', en: 'Registration for the Japanese test has opened.' },
-      a: [{ l: { ko: '응시한다 (🪙5)', ja: '受験する（🪙5）', en: 'Take it (🪙5)' }, cost: 5, fx: { jp: 6, fat: 6 } }, { l: { ko: '다음에 볼게요', ja: '次回にする', en: 'Maybe next time' }, fx: {} }] },
+      a: [{ l: { ko: '응시한다 (🪙−5)', ja: '受験する（🪙−5）', en: 'Take it (🪙−5)' }, cost: 5, fx: { jp: 6, fat: 6 } }, { l: { ko: '다음에 볼게요', ja: '次回にする', en: 'Maybe next time' }, fx: {} }] },
     { t: { ko: '태풍이 와요', ja: '台風接近', en: 'Typhoon coming' }, d: { ko: '태풍이 다가와요. 집에서 쉴까요, 텃밭을 지킬까요?', ja: '台風が近づいています。家で休む？畑を守る？', en: 'A typhoon is coming. Stay in, or guard your garden?' },
       a: [{ l: { ko: '집에서 푹 쉰다', ja: '家でゆっくり', en: 'Rest at home' }, fx: { fat: -15 } }, { l: { ko: '텃밭을 지킨다', ja: '畑を守る', en: 'Guard the garden' }, fx: { sta: 1, fat: 8 }, pantry: { plum: 1 } }] },
     { t: { ko: '동료의 이자카야 초대', ja: '同僚の居酒屋の誘い', en: 'Izakaya invite' }, d: { ko: '알바 동료가 이자카야에 가자고 해요.', ja: 'バイト仲間が居酒屋に誘ってくれました。', en: 'A coworker invites you to an izakaya.' },
-      a: [{ l: { ko: '간다 (🪙8)', ja: '行く（🪙8）', en: 'Go (🪙8)' }, cost: 8, fx: { svc: 3, chm: 3, hs: -8 } }, { l: { ko: '피곤해서 거절', ja: '疲れているので断る', en: 'Decline, tired' }, fx: { hs: 3 } }] },
+      a: [{ l: { ko: '간다 (🪙−8)', ja: '行く（🪙−8）', en: 'Go (🪙−8)' }, cost: 8, fx: { svc: 3, chm: 3, hs: -8 } }, { l: { ko: '피곤해서 거절', ja: '疲れているので断る', en: 'Decline, tired' }, fx: { hs: 3 } }] },
     { t: { ko: '가족과 영상통화', ja: '家族とビデオ通話', en: 'Video call home' }, d: { ko: '고향 가족에게서 영상통화가 왔어요.', ja: '故郷の家族からビデオ通話がきました。', en: 'Your family is calling from home.' },
       a: [{ l: { ko: '길게 통화한다', ja: 'ゆっくり話す', en: 'Talk for long' }, fx: { hs: -15, fat: 3 } }, { l: { ko: '짧게 통화한다', ja: '短く話す', en: 'Keep it short' }, fx: { hs: -5 } }] },
     { t: { ko: '손님의 칭찬', ja: 'お客さんの褒め言葉', en: 'A kind customer' }, d: { ko: '단골손님이 "일본어 많이 늘었네요"라고 말해 줬어요.', ja: '常連さんが「日本語上手になったね」と言ってくれました。', en: 'A regular says, "Your Japanese has improved!"' },
@@ -83,9 +83,9 @@ window.Life = (function () {
     { t: { ko: '물가가 올랐어요', ja: '物価の上昇', en: 'Prices went up' }, d: { ko: '장보기가 부담돼요. 아껴 쓸까요?', ja: '買い物が大変です。節約する？', en: 'Groceries got pricey. Tighten your belt?' },
       a: [{ l: { ko: '아껴 쓴다', ja: '節約する', en: 'Save money' }, fx: { hs: 3 }, coins: 5 }, { l: { ko: '평소처럼 지낸다', ja: 'いつも通り', en: 'Carry on' }, fx: { hs: -2 } }] },
     { t: { ko: '감기에 걸렸어요', ja: '風邪をひきました', en: 'You caught a cold' }, d: { ko: '목이 따끔하고 열이 나요.', ja: '喉が痛くて熱があります。', en: 'Sore throat and a fever.' },
-      a: [{ l: { ko: '병원에 간다 (🪙6)', ja: '病院に行く（🪙6）', en: 'See a doctor (🪙6)' }, cost: 6, fx: { fat: -20 } }, { l: { ko: '버텨 본다', ja: '我慢する', en: 'Tough it out' }, fx: { sta: -2, fat: 10 } }] },
+      a: [{ l: { ko: '병원에 간다 (🪙−6)', ja: '病院に行く（🪙−6）', en: 'See a doctor (🪙−6)' }, cost: 6, fx: { fat: -20 } }, { l: { ko: '버텨 본다', ja: '我慢する', en: 'Tough it out' }, fx: { sta: -2, fat: 10 } }] },
     { t: { ko: '온천 여행 초대', ja: '温泉旅行のお誘い', en: 'Hot spring trip' }, d: { ko: '친구가 후츠카이치 온천에 가자고 해요.', ja: '友達が二日市温泉に誘ってくれました。', en: 'A friend invites you to a hot spring.' },
-      a: [{ l: { ko: '간다 (🪙10)', ja: '行く（🪙10）', en: 'Go (🪙10)' }, cost: 10, fx: { hs: -18, fat: -15, chm: 1 } }, { l: { ko: '다음에 갈게요', ja: 'また今度', en: 'Next time' }, fx: {} }] },
+      a: [{ l: { ko: '간다 (🪙−10)', ja: '行く（🪙−10）', en: 'Go (🪙−10)' }, cost: 10, fx: { hs: -18, fat: -15, chm: 1 } }, { l: { ko: '다음에 갈게요', ja: 'また今度', en: 'Next time' }, fx: {} }] },
   ];
 
   // ---- 이야기: 명소는 처음엔 잠겨 있고, 편지·메시지를 받으면 그 장소가 열린다(목표 📍) ----
