@@ -1,0 +1,428 @@
+// 미니게임: 모모치 낚시. 화면을 한 번씩 누르기만 하는 모바일 친화 게임 (5판, 약 40초).
+// 흐름: 던지기 → 기다림 → 입질(빨리 누르기) → 초록 칸에서 멈추기 → 동전. 하루에 벌 수 있는 동전에는 한도가 있습니다(Store.addCoins).
+window.Fishing = (function () {
+  const FISH = [
+    { e: '🐟', n: { ko: '전갱이', ja: 'アジ', en: 'Horse mackerel' }, coins: 4, zone: 84, speed: 210, w: 60 },
+    { e: '🐠', n: { ko: '도미', ja: 'タイ', en: 'Sea bream' }, coins: 8, zone: 60, speed: 270, w: 30 },
+    { e: '🦑', n: { ko: '오징어', ja: 'イカ', en: 'Squid' }, coins: 14, zone: 42, speed: 330, w: 10 },
+  ];
+  const ROUNDS = 5;
+  const TX = {
+    ko: { title: '🎣 모모치 낚시', cast: '화면을 눌러 낚싯대를 던져요', wait: '기다리는 중…', bite: '입질! 지금 눌러요!', early: '너무 일찍 당겼어요', late: '놓쳤어요…', reel: '초록 칸에서 눌러요!', perfect: '완벽!', good: '잡았다!', miss: '아깝다…',
+          round: '{i} / {n}', gain: '동전', end: '오늘의 수확', earned: '이번에 번 동전', left: '오늘 더 벌 수 있는 동전', cap: '오늘의 동전 한도에 도달했어요', again: '다시 하기', close: '닫기' },
+    ja: { title: '🎣 ももち釣り', cast: '画面をタップして竿を投げよう', wait: '待っています…', bite: 'アタリ！今タップ！', early: '早すぎました', late: '逃した…', reel: '緑の所でタップ！', perfect: 'パーフェクト！', good: '釣れた！', miss: '惜しい…',
+          round: '{i} / {n}', gain: 'コイン', end: '今日の釣果', earned: '今回のコイン', left: '今日あと稼げるコイン', cap: '今日のコイン上限に達しました', again: 'もう一度', close: '閉じる' },
+    en: { title: '🎣 Momochi Fishing', cast: 'Tap to cast your line', wait: 'Waiting…', bite: 'A bite! Tap now!', early: 'Too early!', late: 'Missed it…', reel: 'Tap in the green zone!', perfect: 'Perfect!', good: 'Caught!', miss: 'So close…',
+          round: '{i} / {n}', gain: 'coins', end: "Today's catch", earned: 'Coins earned', left: 'Coins you can still earn today', cap: "You've hit today's coin limit", again: 'Play again', close: 'Close' },
+  };
+
+  let cur = null; // 시험·점검용: 지금 판 상태를 읽을 수 있게 함
+  function start() {
+    if (document.getElementById('fish')) return;
+    const L = TX[Store.get().lang] || TX.ko;
+    const ov = document.createElement('div'); ov.id = 'fish';
+    ov.innerHTML = '<div class="fishWrap"><canvas id="fishCv" width="320" height="480"></canvas><button id="fishX" aria-label="close">✕</button><div id="fishBtns" hidden><button id="fishAgain" class="primary"></button><button id="fishClose"></button></div></div>';
+    document.body.appendChild(ov);
+    window.MINIGAME_OPEN = true;
+    const cv = document.getElementById('fishCv'), ctx = cv.getContext('2d');
+    const sfx = (f, d) => { if (window.sfx) window.sfx(f, d); };
+    const buzz = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* 지원 안 하면 무시 */ } };
+
+    let S, raf = 0, last = 0, closed = false;
+    function reset() { S = { phase: 'cast', t: 0, round: 1, earned: 0, got: [], fish: null, res: null, marker: 0, dir: 1, zoneC: 0, waitFor: 0, capHit: false, time: 0 }; document.getElementById('fishBtns').hidden = true; }
+    reset(); cur = () => S;
+    const BAR = { x: 40, y: 392, w: 240, h: 26 };
+    const pick = () => { let r = Math.random() * 100; for (const f of FISH) { if ((r -= f.w) < 0) return f; } return FISH[0]; };
+
+    function result(kind, fish, coins) {
+      S.phase = 'result'; S.t = 0; S.res = { kind, fish, coins: 0 };
+      if (kind === 'perfect' || kind === 'good') {
+        const granted = Store.addCoins(coins, 'fishing');
+        if (granted < coins) S.capHit = true;
+        S.res.coins = granted; S.earned += granted; S.got.push(fish.e); UI.refresh();
+        sfx(kind === 'perfect' ? 784 : 659, 0.14); setTimeout(() => sfx(988, 0.16), 120); buzz(40);
+      } else sfx(196, 0.2);
+    }
+    function onTap() {
+      if (S.phase === 'cast') { S.phase = 'wait'; S.t = 0; S.waitFor = 1.2 + Math.random() * 1.8; sfx(440, 0.06); }
+      else if (S.phase === 'wait') result('early', null, 0);
+      else if (S.phase === 'bite') {
+        S.fish = pick(); S.phase = 'reel'; S.t = 0; S.marker = 0; S.dir = 1;
+        S.zoneC = BAR.w * (0.22 + Math.random() * 0.56); sfx(523, 0.06);
+      } else if (S.phase === 'reel') {
+        const c = S.marker + 3, d = Math.abs(c - S.zoneC), z = S.fish.zone;
+        if (d <= z * 0.15) result('perfect', S.fish, Math.floor(S.fish.coins * 1.5));
+        else if (d <= z / 2) result('good', S.fish, S.fish.coins);
+        else result('miss', S.fish, 0);
+      } else if (S.phase === 'result' && S.t > 0.7) nextRound();
+    }
+    function nextRound() {
+      S.round++;
+      if (S.round > ROUNDS) { S.phase = 'end'; document.getElementById('fishBtns').hidden = false; }
+      else { S.phase = 'cast'; S.t = 0; }
+    }
+    function update(dt) {
+      S.time += dt; S.t += dt;
+      if (S.phase === 'wait' && S.t >= S.waitFor) { S.phase = 'bite'; S.t = 0; sfx(880, 0.1); buzz(80); }
+      else if (S.phase === 'bite' && S.t > 0.95) result('late', null, 0);
+      else if (S.phase === 'reel') {
+        S.marker += S.dir * S.fish.speed * dt;
+        if (S.marker > BAR.w - 6) { S.marker = BAR.w - 6; S.dir = -1; } else if (S.marker < 0) { S.marker = 0; S.dir = 1; }
+        if (S.t > 5) result('miss', S.fish, 0);
+      } else if (S.phase === 'result' && S.t > 1.8) nextRound();
+    }
+
+    // ---- 그리기 ----
+    const FONT = '"Noto Sans KR","Noto Sans JP","Noto Sans",sans-serif';
+    function txt(s, x, y, size, color, align) {
+      ctx.font = '700 ' + size + 'px ' + FONT; ctx.textAlign = align || 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#102030'; ctx.strokeText(s, x, y); ctx.fillStyle = color || '#fff'; ctx.fillText(s, x, y);
+    }
+    function draw() {
+      const t = S.time;
+      // 하늘과 바다
+      ctx.fillStyle = '#8fd3f0'; ctx.fillRect(0, 0, 320, 170); ctx.fillStyle = '#b5e3f6'; ctx.fillRect(0, 110, 320, 60);
+      ctx.fillStyle = '#ffe9a8'; ctx.beginPath(); ctx.arc(250, 70, 26, 0, 7); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.fillRect(30 + (t * 6) % 40, 50, 46, 10); ctx.fillRect(48 + (t * 6) % 40, 42, 24, 10);
+      for (let i = 0; i < 8; i++) { ctx.fillStyle = i % 2 ? '#3480c0' : '#3b8fd0'; ctx.fillRect(0, 170 + i * 40, 320, 40); }
+      ctx.fillStyle = '#ffffff55'; for (let i = 0; i < 9; i++) { const y = 190 + i * 32, x = ((i * 77 + t * 20) % 340) - 20; ctx.fillRect(x, y, 26, 2); }
+      // 부두와 낚시꾼
+      ctx.fillStyle = '#8b5a2b'; ctx.fillRect(0, 332, 120, 14); ctx.fillStyle = '#6b4a2b'; ctx.fillRect(10, 346, 6, 50); ctx.fillRect(100, 346, 6, 50);
+      ctx.fillStyle = '#a8743a'; for (let x = 8; x < 120; x += 16) ctx.fillRect(x, 332, 2, 14);
+      ctx.fillStyle = '#e8c26a'; ctx.fillRect(42, 290, 24, 5); ctx.fillRect(47, 284, 14, 7);
+      ctx.fillStyle = '#f2c9a0'; ctx.fillRect(48, 295, 12, 11); ctx.fillStyle = '#3c78c4'; ctx.fillRect(46, 306, 16, 18); ctx.fillStyle = '#b9a36a'; ctx.fillRect(47, 324, 6, 9); ctx.fillRect(55, 324, 6, 9);
+      ctx.fillStyle = '#e0662c'; ctx.fillRect(36, 304, 10, 16);
+      // 찌
+      const bx = 205, wait = S.phase === 'wait', bite = S.phase === 'bite' || S.phase === 'reel';
+      let by = 262 + Math.sin(t * 3) * 3;
+      if (S.phase === 'cast') { by = 300; }
+      if (bite) by = 262 + 12 + Math.sin(t * 40) * 3;
+      ctx.strokeStyle = '#6b4a2b'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(62, 308); ctx.lineTo(100, 250); ctx.stroke();
+      ctx.strokeStyle = '#ffffffcc'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(100, 250); ctx.quadraticCurveTo((100 + bx) / 2, 240, bx, by); ctx.stroke();
+      ctx.strokeStyle = '#ffffff88'; ctx.beginPath(); ctx.ellipse(bx, by + 6, 14 + (t * 20) % 14, 4 + ((t * 20) % 14) / 4, 0, 0, 7); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(bx, by, 7, 0, 7); ctx.fill(); ctx.fillStyle = '#e03c3c'; ctx.beginPath(); ctx.arc(bx, by, 7, Math.PI, 0); ctx.fill();
+      if (S.phase === 'bite') { ctx.fillStyle = '#ffd84a'; ctx.fillRect(bx - 4, by - 44, 8, 22); ctx.fillRect(bx - 4, by - 17, 8, 8); }
+      // 윗줄: 이름·판 수·동전
+      txt(TX[Store.get().lang].title, 160, 30, 18);
+      txt(L.round.replace('{i}', Math.min(S.round, ROUNDS)).replace('{n}', ROUNDS), 28, 58, 14, '#ffe9a8', 'left');
+      txt('🪙 ' + Store.coins(), 300, 58, 14, '#ffe9a8', 'right');
+      // 상태 안내
+      const msg = { cast: L.cast, wait: L.wait, bite: L.bite, reel: L.reel }[S.phase];
+      if (msg) txt(msg, 160, 340 + (S.phase === 'reel' ? 0 : 20), 17, S.phase === 'bite' ? '#ffd84a' : '#fff');
+      // 낚시 바
+      if (S.phase === 'reel') {
+        ctx.fillStyle = '#102030'; ctx.fillRect(BAR.x - 3, BAR.y - 3, BAR.w + 6, BAR.h + 6); ctx.fillStyle = '#2a4a6a'; ctx.fillRect(BAR.x, BAR.y, BAR.w, BAR.h);
+        const z = S.fish.zone; ctx.fillStyle = '#4fb050'; ctx.fillRect(BAR.x + S.zoneC - z / 2, BAR.y, z, BAR.h); ctx.fillStyle = '#9be89b'; ctx.fillRect(BAR.x + S.zoneC - z * 0.15, BAR.y, z * 0.3, BAR.h);
+        ctx.fillStyle = '#fff'; ctx.fillRect(BAR.x + S.marker, BAR.y - 5, 6, BAR.h + 10);
+        ctx.font = '28px ' + FONT; ctx.textAlign = 'center'; ctx.fillText(S.fish.e, bx, by + 40 + Math.sin(t * 8) * 4);
+      }
+      // 결과
+      if (S.phase === 'result') {
+        const r = S.res; ctx.fillStyle = '#000a'; ctx.fillRect(40, 190, 240, 130);
+        if (r.fish && r.coins >= 0 && (r.kind === 'perfect' || r.kind === 'good')) {
+          ctx.font = '54px ' + FONT; ctx.textAlign = 'center'; ctx.fillText(r.fish.e, 160, 252);
+          txt(L[r.kind] + ' ' + r.fish.n[Store.get().lang], 160, 280, 16, r.kind === 'perfect' ? '#ffd84a' : '#fff');
+          txt('+' + r.coins + ' 🪙 ' + L.gain, 160, 304, 16, '#ffe9a8');
+        } else txt(L[r.kind] || L.miss, 160, 262, 20, '#ffb0a0');
+      }
+      // 끝: 요약
+      if (S.phase === 'end') {
+        ctx.fillStyle = '#000b'; ctx.fillRect(20, 120, 280, 250);
+        txt(L.end, 160, 156, 20, '#ffd84a');
+        ctx.font = '28px ' + FONT; ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
+        ctx.fillText(S.got.join(' ') || '—', 160, 204);
+        txt(L.earned + ': +' + S.earned + ' 🪙', 160, 248, 16);
+        txt(L.left + ': ' + Store.dailyLeft(), 160, 276, 13, '#ffe9a8');
+        if (S.capHit || Store.dailyLeft() <= 0) txt(L.cap, 160, 304, 13, '#ffb0a0');
+      }
+    }
+    function frame(ts) {
+      if (closed) return;
+      const dt = Math.min(0.05, (ts - (last || ts)) / 1000); last = ts;
+      update(dt); draw(); raf = requestAnimationFrame(frame);
+    }
+
+    function close() {
+      if (closed) return; closed = true; cur = null; cancelAnimationFrame(raf);
+      window.removeEventListener('keydown', onKey); window.MINIGAME_OPEN = false;
+      ov.remove(); UI.refresh();
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') close();
+      else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); onTap(); }
+    }
+    cv.addEventListener('pointerdown', (e) => { e.preventDefault(); onTap(); });
+    window.addEventListener('keydown', onKey);
+    document.getElementById('fishX').onclick = close;
+    document.getElementById('fishClose').textContent = L.close; document.getElementById('fishClose').onclick = close;
+    document.getElementById('fishAgain').textContent = L.again; document.getElementById('fishAgain').onclick = reset;
+    raf = requestAnimationFrame(frame);
+  }
+  return { start, state: () => (cur ? cur() : null) };
+})();
+
+// 미니게임: 캐널시티 인형 알바. 손님이 주문한 인형을 움직이는 집게로 집어 배달하는 일(실력 게임, 운으로 정해지는 뽑기가 아님).
+// 흐름: 주문 확인 → 좌우로 움직이는 집게를 보고 알맞은 순간에 누르기 → 집게가 내려가 집기 → 맞게 집으면 동전. 5건이 한 번의 근무입니다.
+window.Crane = (function () {
+  const DOLLS = [
+    { e: '🧸', n: { ko: '곰 인형', ja: 'くまのぬいぐるみ', en: 'teddy bear' } }, { e: '🐰', n: { ko: '토끼 인형', ja: 'うさぎ', en: 'bunny' } },
+    { e: '🐱', n: { ko: '고양이 인형', ja: 'ねこ', en: 'kitty' } }, { e: '🐶', n: { ko: '강아지 인형', ja: 'いぬ', en: 'puppy' } },
+    { e: '🐼', n: { ko: '판다 인형', ja: 'パンダ', en: 'panda' } }, { e: '🦊', n: { ko: '여우 인형', ja: 'きつね', en: 'fox' } },
+    { e: '🐸', n: { ko: '개구리 인형', ja: 'かえる', en: 'froggy' } },
+  ];
+  const ORDERS = 5, MIN_X = 46, MAX_X = 274, SLOT0 = 47, SLOT_W = 38, TOL = 16;
+  const TX = {
+    ko: { title: '🧸 캐널시티 인형 알바', order: '주문이 들어왔어요!', want: '{n}을 집어 주세요', go: '알맞은 순간에 눌러요!', ok: '배달 완료!', center: '정확해요!', fast: '빨라요!', wrong: '다른 인형이에요…', empty: '허탕이에요…', gain: '동전',
+          round: '{i} / {n}', end: '오늘의 근무 결과', done: '배달한 인형', earned: '이번에 번 동전', left: '오늘 더 벌 수 있는 동전', cap: '오늘의 동전 한도에 도달했어요', again: '다시 일하기', close: '닫기' },
+    ja: { title: '🧸 キャナルシティ ぬいぐるみバイト', order: '注文が入りました！', want: '{n}を取ってください', go: 'タイミングよくタップ！', ok: '配達完了！', center: 'ピッタリ！', fast: '速い！', wrong: '違うぬいぐるみです…', empty: '取れませんでした…', gain: 'コイン',
+          round: '{i} / {n}', end: '今日のバイト結果', done: '配達した数', earned: '今回のコイン', left: '今日あと稼げるコイン', cap: '今日のコイン上限に達しました', again: 'もう一度働く', close: '閉じる' },
+    en: { title: '🧸 Canal City Plush Job', order: 'New order!', want: 'Grab the {n}', go: 'Tap at the right moment!', ok: 'Delivered!', center: 'Spot on!', fast: 'Fast!', wrong: 'Wrong plush…', empty: 'Nothing caught…', gain: 'coins',
+          round: '{i} / {n}', end: "Today's shift", done: 'Delivered', earned: 'Coins earned', left: 'Coins you can still earn today', cap: "You've hit today's coin limit", again: 'Work again', close: 'Close' },
+  };
+  let cur = null;
+
+  function start() {
+    if (document.getElementById('fish')) return;
+    const lang = Store.get().lang, L = TX[lang] || TX.ko;
+    const ov = document.createElement('div'); ov.id = 'fish';
+    ov.innerHTML = '<div class="fishWrap"><canvas id="fishCv" width="320" height="480"></canvas><button id="fishX" aria-label="close">✕</button><div id="fishBtns" hidden><button id="fishAgain" class="primary"></button><button id="fishClose"></button></div></div>';
+    document.body.appendChild(ov);
+    window.MINIGAME_OPEN = true;
+    const cv = document.getElementById('fishCv'), ctx = cv.getContext('2d');
+    const sfx = (f, d) => { if (window.sfx) window.sfx(f, d); };
+    const buzz = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* 지원 안 하면 무시 */ } };
+    const FONT = '"Noto Sans KR","Noto Sans JP","Noto Sans",sans-serif';
+
+    let S, raf = 0, last = 0, closed = false;
+    const shuffle = () => { const a = DOLLS.map((d, i) => i); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    function newOrder() {
+      S.shelf = shuffle().map((di, slot) => ({ di, x: SLOT0 + slot * SLOT_W, gone: false }));
+      S.target = Math.floor(Math.random() * DOLLS.length); S.phase = 'intro'; S.t = 0; S.moveT = 0; S.clawX = MIN_X; S.dir = 1; S.carry = null; S.res = null;
+      S.speed = Math.min(190, 110 + (S.round - 1) * 20);
+    }
+    function reset() { S = { round: 1, earned: 0, done: 0, capHit: false, time: 0 }; newOrder(); document.getElementById('fishBtns').hidden = true; }
+    reset(); cur = () => S;
+
+    function onTap() {
+      if (S.phase === 'intro' && S.t > 0.3) { S.phase = 'move'; S.t = 0; S.moveT = 0; sfx(440, 0.05); }
+      else if (S.phase === 'move') { S.phase = 'drop'; S.t = 0; S.decided = false; sfx(330, 0.08); }
+      else if (S.phase === 'result' && S.t > 0.7) nextRound();
+    }
+    function nextRound() {
+      S.round++;
+      if (S.round > ORDERS) { S.phase = 'end'; document.getElementById('fishBtns').hidden = false; } else newOrder();
+    }
+    function decide() { // 집게가 바닥에 닿아 닫힐 때 무엇을 집었는지 결정
+      S.decided = true;
+      let hit = null, best = 1e9;
+      S.shelf.forEach((d) => { const dd = Math.abs(d.x - S.clawX); if (!d.gone && dd <= TOL && dd < best) { best = dd; hit = d; } });
+      if (!hit) { S.res = { kind: 'empty', coins: 0, tags: [] }; sfx(196, 0.2); return; }
+      if (hit.di !== S.target) { S.res = { kind: 'wrong', coins: 0, tags: [] }; hit.gone = true; S.carry = hit; sfx(220, 0.2); return; }
+      const tags = []; let coins = 4;
+      if (best <= 6) { coins += 2; tags.push('center'); }
+      if (S.moveT <= 4) { coins += 2; tags.push('fast'); }
+      const granted = Store.addCoins(coins, 'crane');
+      if (granted < coins) S.capHit = true;
+      S.earned += granted; S.done++; hit.gone = true; S.carry = hit; UI.refresh();
+      S.res = { kind: 'ok', coins: granted, tags };
+      sfx(659, 0.12); setTimeout(() => sfx(988, 0.16), 120); buzz(40);
+    }
+    function update(dt) {
+      S.time += dt; S.t += dt;
+      if (S.phase === 'move') {
+        S.moveT += dt; S.clawX += S.dir * S.speed * dt;
+        if (S.clawX > MAX_X) { S.clawX = MAX_X; S.dir = -1; } else if (S.clawX < MIN_X) { S.clawX = MIN_X; S.dir = 1; }
+      } else if (S.phase === 'drop') {
+        if (S.t >= 0.8 && !S.decided) decide();
+        if (S.t >= 1.4) { S.phase = 'result'; S.t = 0; }
+      } else if (S.phase === 'result' && S.t > 1.9) nextRound();
+    }
+
+    function txt(s, x, y, size, color, align) {
+      ctx.font = '700 ' + size + 'px ' + FONT; ctx.textAlign = align || 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#3a1830'; ctx.strokeText(s, x, y); ctx.fillStyle = color || '#fff'; ctx.fillText(s, x, y);
+    }
+    function emoji(e, x, y, size) { ctx.font = size + 'px ' + FONT; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText(e, x, y); }
+    function clawY() {
+      if (S.phase !== 'drop') return 134;
+      const t = S.t; return t < 0.55 ? 134 + (t / 0.55) * 176 : t < 0.8 ? 310 : 310 - Math.min(1, (t - 0.8) / 0.6) * 176;
+    }
+    function draw() {
+      // 가게 벽과 바닥
+      ctx.fillStyle = '#ffe3ec'; ctx.fillRect(0, 0, 320, 480); ctx.fillStyle = '#ffc9d9'; for (let x = 0; x < 320; x += 40) ctx.fillRect(x, 0, 20, 70);
+      ctx.fillStyle = '#d9a37a'; ctx.fillRect(0, 410, 320, 70); ctx.fillStyle = '#c28d64'; for (let x = 0; x < 320; x += 40) ctx.fillRect(x, 410, 2, 70);
+      // 기계: 틀과 유리
+      ctx.fillStyle = '#ff6fa0'; ctx.fillRect(14, 78, 292, 300); ctx.fillStyle = '#ffd84a'; ctx.fillRect(14, 78, 292, 8);
+      ctx.fillStyle = '#2b1d3a'; ctx.fillRect(26, 108, 268, 244); ctx.fillStyle = '#4a3768'; ctx.fillRect(26, 108, 268, 20);
+      ctx.fillStyle = '#ffffff22'; ctx.fillRect(34, 114, 18, 230);
+      ctx.fillStyle = '#8a6a4a'; ctx.fillRect(26, 342, 268, 10); // 선반
+      ctx.fillStyle = '#c0c0d0'; ctx.fillRect(26, 106, 268, 6); // 레일
+      // 헤더
+      txt(L.title, 160, 30, 17); txt(L.round.replace('{i}', Math.min(S.round, ORDERS)).replace('{n}', ORDERS), 24, 58, 14, '#ffe9a8', 'left'); txt('🪙 ' + Store.coins(), 296, 58, 14, '#ffe9a8', 'right');
+      // 인형들
+      S.shelf.forEach((d) => { if (!d.gone) emoji(DOLLS[d.di].e, d.x, 338, 32); });
+      // 집게
+      const cy = clawY(), cx = S.clawX, closed = S.phase === 'drop' && S.t >= 0.65 || S.phase === 'result';
+      ctx.strokeStyle = '#e8e8f0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, 109); ctx.lineTo(cx, cy); ctx.stroke();
+      ctx.fillStyle = '#d0d0e0'; ctx.fillRect(cx - 9, 106, 18, 8); ctx.fillStyle = '#e0e0f0'; ctx.fillRect(cx - 8, cy, 16, 9);
+      ctx.strokeStyle = '#e0e0f0'; ctx.lineWidth = 3; const open = closed ? 5 : 15;
+      ctx.beginPath(); ctx.moveTo(cx - 7, cy + 8); ctx.lineTo(cx - open, cy + 24); ctx.lineTo(cx - open + 4, cy + 28); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx + 7, cy + 8); ctx.lineTo(cx + open, cy + 24); ctx.lineTo(cx + open - 4, cy + 28); ctx.stroke();
+      if (S.carry && (S.phase === 'drop' && S.t > 0.8 || S.phase === 'result')) emoji(DOLLS[S.carry.di].e, cx, S.phase === 'result' ? 150 : cy + 34, 30);
+      // 하단 안내와 주문서
+      ctx.fillStyle = '#fffbea'; ctx.fillRect(24, 388, 272, 66); ctx.strokeStyle = '#3a1830'; ctx.lineWidth = 3; ctx.strokeRect(24, 388, 272, 66);
+      emoji(DOLLS[S.target].e, 58, 432, 34);
+      const tgt = DOLLS[S.target].n[lang] || DOLLS[S.target].n.ko;
+      ctx.font = '700 15px ' + FONT; ctx.textAlign = 'left'; ctx.fillStyle = '#3a1830'; ctx.fillText(L.want.replace('{n}', tgt), 86, 415);
+      ctx.font = '700 12px ' + FONT; ctx.fillStyle = '#c0392b'; ctx.fillText(S.phase === 'intro' ? L.order : S.phase === 'move' ? L.go : '', 86, 438);
+      // 결과
+      if (S.phase === 'result' && S.res) {
+        ctx.fillStyle = '#000a'; ctx.fillRect(40, 190, 240, 120);
+        if (S.res.kind === 'ok') {
+          txt(L.ok, 160, 232, 20, '#ffd84a'); txt('+' + S.res.coins + ' 🪙 ' + L.gain, 160, 262, 17, '#ffe9a8');
+          if (S.res.tags.length) txt(S.res.tags.map((k) => L[k]).join(' · '), 160, 290, 13, '#9be89b');
+        } else txt(L[S.res.kind], 160, 258, 19, '#ffb0a0');
+      }
+      if (S.phase === 'end') {
+        ctx.fillStyle = '#d9a37a'; ctx.fillRect(0, 384, 320, 96); // 아래 주문서를 가려 버튼과 겹치지 않게
+        ctx.fillStyle = '#000b'; ctx.fillRect(20, 120, 280, 250);
+        txt(L.end, 160, 156, 19, '#ffd84a');
+        txt(L.done + ': ' + S.done + ' / ' + ORDERS, 160, 206, 17); txt(L.earned + ': +' + S.earned + ' 🪙', 160, 240, 16);
+        txt(L.left + ': ' + Store.dailyLeft(), 160, 270, 13, '#ffe9a8');
+        if (S.capHit || Store.dailyLeft() <= 0) txt(L.cap, 160, 298, 13, '#ffb0a0');
+      }
+    }
+    function frame(ts) { if (closed) return; const dt = Math.min(0.05, (ts - (last || ts)) / 1000); last = ts; update(dt); draw(); raf = requestAnimationFrame(frame); }
+    function close() { if (closed) return; closed = true; cur = null; cancelAnimationFrame(raf); window.removeEventListener('keydown', onKey); window.MINIGAME_OPEN = false; ov.remove(); UI.refresh(); }
+    function onKey(e) { if (e.key === 'Escape') close(); else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); onTap(); } }
+    cv.addEventListener('pointerdown', (e) => { e.preventDefault(); onTap(); });
+    window.addEventListener('keydown', onKey);
+    document.getElementById('fishX').onclick = close;
+    document.getElementById('fishClose').textContent = L.close; document.getElementById('fishClose').onclick = close;
+    document.getElementById('fishAgain').textContent = L.again; document.getElementById('fishAgain').onclick = reset;
+    raf = requestAnimationFrame(frame);
+  }
+  return { start, state: () => (cur ? cur() : null) };
+})();
+
+// 미니게임: 하카타역 고양이 잡기. 광장을 가로질러 도망 다니는 고양이를 30초 동안 터치해서 잡습니다(강아지를 건드리면 시간이 줄어요).
+// 동전 = 2.3 × √점수(점수가 높을수록 완만하게 늘어남), 한 판 최대 40개(하루 한도에도 포함). 실력으로만 정해지고 운으로 정해지는 상품은 없습니다.
+window.Cats = (function () {
+  const TIME = 30, MAX_COINS = 40, HIT_R = 30;
+  const KINDS = [
+    { k: 'cat', e: '🐱', w: 60, v: 2, sp: [90, 130] }, { k: 'calico', e: '🐈', w: 24, v: 4, sp: [150, 190] },
+    { k: 'gold', e: '😺', w: 6, v: 8, sp: [200, 240] }, { k: 'dog', e: '🐕', w: 10, v: 0, sp: [95, 125] },
+  ];
+  const TX = {
+    ko: { title: '🐱 하카타 고양이 잡기', ready: '화면을 눌러 시작!', how: '고양이를 터치해서 잡아요', dog: '강아지는 건드리지 마요! (−2초)', time: '남은 시간', caught: '잡은 고양이', combo: '콤보', hitdog: '앗! 강아지!',
+          end: '결과', earned: '이번에 번 동전', left: '오늘 더 벌 수 있는 동전', cap: '오늘의 동전 한도에 도달했어요', max: '한 판 최대 {n}개까지 받아요', again: '다시 하기', close: '닫기' },
+    ja: { title: '🐱 博多 ねこつかまえ', ready: 'タップしてスタート！', how: 'ねこをタップしてつかまえよう', dog: '犬にはさわらないで！(−2秒)', time: '残り時間', caught: 'つかまえたねこ', combo: 'コンボ', hitdog: 'あっ！犬！',
+          end: '結果', earned: '今回のコイン', left: '今日あと稼げるコイン', cap: '今日のコイン上限に達しました', max: '1回最大{n}枚までもらえます', again: 'もう一度', close: '閉じる' },
+    en: { title: '🐱 Hakata Cat Catch', ready: 'Tap to start!', how: 'Tap the cats to catch them', dog: "Don't touch the dogs! (−2s)", time: 'Time left', caught: 'Cats caught', combo: 'Combo', hitdog: 'Oops! A dog!',
+          end: 'Result', earned: 'Coins earned', left: 'Coins you can still earn today', cap: "You've hit today's coin limit", max: 'Up to {n} coins per round', again: 'Play again', close: 'Close' },
+  };
+  let cur = null;
+
+  function start() {
+    if (document.getElementById('fish')) return;
+    const L = TX[Store.get().lang] || TX.ko;
+    const ov = document.createElement('div'); ov.id = 'fish';
+    ov.innerHTML = '<div class="fishWrap"><canvas id="fishCv" width="320" height="480"></canvas><button id="fishX" aria-label="close">✕</button><div id="fishBtns" hidden><button id="fishAgain" class="primary"></button><button id="fishClose"></button></div></div>';
+    document.body.appendChild(ov);
+    window.MINIGAME_OPEN = true;
+    const cv = document.getElementById('fishCv'), ctx = cv.getContext('2d');
+    const sfx = (f, d) => { if (window.sfx) window.sfx(f, d); };
+    const buzz = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* 지원 안 하면 무시 */ } };
+    const FONT = '"Noto Sans KR","Noto Sans JP","Noto Sans",sans-serif';
+
+    let S, raf = 0, last = 0, closed = false;
+    function reset() { S = { phase: 'ready', t: 0, left: TIME, score: 0, caught: 0, combo: 0, comboT: 9, ents: [], pops: [], spawnT: 0.4, earned: 0, capHit: false, time: 0 }; document.getElementById('fishBtns').hidden = true; }
+    reset(); cur = () => S;
+    const pickKind = () => { let r = Math.random() * 100; for (const k of KINDS) { if ((r -= k.w) < 0) return k; } return KINDS[0]; };
+
+    function spawn() {
+      const k = pickKind(), sp = k.sp[0] + Math.random() * (k.sp[1] - k.sp[0]), fromLeft = Math.random() < 0.5;
+      const e = { ...k, x: fromLeft ? -24 : 344, y: 110 + Math.random() * 330, vx: (fromLeft ? 1 : -1) * sp, ph: Math.random() * 6, amp: 10 + Math.random() * 26, fq: 2 + Math.random() * 3, t: 0 };
+      e.y0 = e.y; S.ents.push(e);
+    }
+    function pop(text, x, y, color) { S.pops.push({ text, x, y, t: 0, color }); }
+    function onTap(px, py) {
+      if (S.phase === 'ready') { S.phase = 'play'; S.t = 0; sfx(440, 0.06); return; }
+      if (S.phase !== 'play') return;
+      let hit = null, best = 1e9;
+      S.ents.forEach((e) => { const d = Math.hypot(e.x - px, e.y - py); if (d <= HIT_R && d < best) { best = d; hit = e; } });
+      if (!hit) { S.combo = 0; sfx(180, 0.05); return; }
+      S.ents.splice(S.ents.indexOf(hit), 1);
+      if (hit.k === 'dog') { S.left = Math.max(0, S.left - 2); S.combo = 0; pop(L.hitdog, hit.x, hit.y, '#ffb0a0'); sfx(150, 0.25); buzz(120); return; }
+      S.combo = S.comboT <= 1.5 ? S.combo + 1 : 1; S.comboT = 0;
+      const v = hit.v + Math.floor(S.combo / 3); S.score += v; S.caught++;
+      pop('+' + v, hit.x, hit.y, hit.k === 'gold' ? '#ffd84a' : '#fff'); sfx(hit.k === 'gold' ? 988 : 660, 0.08); buzz(25);
+    }
+    function finish() {
+      S.phase = 'end'; S.t = 0;
+      const want = Math.min(MAX_COINS, Math.floor(2.3 * Math.sqrt(S.score))), granted = Store.addCoins(want, 'cats');
+      if (granted < want) S.capHit = true; S.earned = granted; UI.refresh();
+      if (granted > 0) { sfx(784, 0.12); setTimeout(() => sfx(1047, 0.18), 130); }
+      document.getElementById('fishBtns').hidden = false;
+    }
+    function update(dt) {
+      S.time += dt; S.t += dt;
+      S.pops.forEach((p) => { p.t += dt; }); S.pops = S.pops.filter((p) => p.t < 0.8);
+      if (S.phase !== 'play') return;
+      S.left -= dt; S.comboT += dt;
+      if (S.left <= 0) { S.left = 0; finish(); return; }
+      S.spawnT -= dt;
+      const maxN = S.t > 15 ? 5 : 4;
+      if (S.spawnT <= 0 && S.ents.length < maxN) { spawn(); S.spawnT = Math.max(0.45, 0.95 - S.t * 0.015); }
+      S.ents.forEach((e) => { e.t += dt; e.x += e.vx * dt; e.y = e.y0 + Math.sin(e.t * e.fq + e.ph) * e.amp; });
+      S.ents = S.ents.filter((e) => e.x > -40 && e.x < 360);
+    }
+
+    function txt(s, x, y, size, color, align) {
+      ctx.font = '700 ' + size + 'px ' + FONT; ctx.textAlign = align || 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#1d2a3a'; ctx.strokeText(s, x, y); ctx.fillStyle = color || '#fff'; ctx.fillText(s, x, y);
+    }
+    function draw() {
+      // 역 광장: 건물 윗부분 + 타일 바닥
+      ctx.fillStyle = '#e8dcc6'; ctx.fillRect(0, 0, 320, 80); ctx.fillStyle = '#7fb4d6'; ctx.fillRect(18, 18, 284, 44);
+      ctx.fillStyle = '#ffffff55'; for (let x = 30; x < 300; x += 14) ctx.fillRect(x, 18, 2, 44);
+      ctx.fillStyle = '#b5683a'; ctx.fillRect(0, 68, 320, 12); ctx.fillStyle = '#f3ead8'; ctx.fillRect(136, 0, 48, 32); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(160, 14, 10, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#333'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(160, 14); ctx.lineTo(160, 7); ctx.moveTo(160, 14); ctx.lineTo(166, 14); ctx.stroke();
+      for (let y = 80; y < 480; y += 40) for (let x = 0; x < 320; x += 40) { ctx.fillStyle = ((x + y) / 40) % 2 ? '#cfc7b8' : '#d8d0c2'; ctx.fillRect(x, y, 40, 40); }
+      ctx.fillStyle = '#6fa04f'; [30, 290].forEach((x) => { ctx.fillRect(x - 14, 96, 28, 14); }); ctx.fillStyle = '#2f8f3f'; [30, 290].forEach((x) => { ctx.beginPath(); ctx.arc(x, 92, 12, 0, 7); ctx.fill(); });
+      // 헤더
+      ctx.fillStyle = '#000a'; ctx.fillRect(0, 80, 320, 30);
+      txt(L.time + ' ' + Math.ceil(S.left), 12, 101, 14, '#ffe9a8', 'left'); txt('🪙 ' + Store.coins(), 308, 101, 14, '#ffe9a8', 'right');
+      ctx.fillStyle = '#334'; ctx.fillRect(100, 94, 120, 8); ctx.fillStyle = S.left < 8 ? '#e0603c' : '#ffd84a'; ctx.fillRect(100, 94, 120 * (S.left / TIME), 8);
+      // 고양이·강아지
+      S.ents.forEach((e) => {
+        if (e.k === 'gold') { ctx.fillStyle = '#ffd84a66'; ctx.beginPath(); ctx.arc(e.x, e.y, 26 + Math.sin(S.time * 8) * 3, 0, 7); ctx.fill(); }
+        ctx.save(); ctx.translate(e.x, e.y); if (e.vx > 0 && e.k !== 'cat' && e.k !== 'gold') ctx.scale(-1, 1);
+        ctx.font = '36px ' + FONT; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText(e.e, 0, 12); ctx.restore();
+      });
+      S.pops.forEach((p) => txt(p.text, p.x, p.y - p.t * 50, 18, p.color));
+      if (S.phase === 'play' && S.combo >= 2) txt(L.combo + ' ' + S.combo, 160, 134, 15, '#9be89b');
+      if (S.phase === 'play') txt(L.caught + ' ' + S.caught + ' · ' + S.score, 160, 470, 14, '#fff');
+      // 시작 안내
+      if (S.phase === 'ready') {
+        ctx.fillStyle = '#000b'; ctx.fillRect(20, 150, 280, 210);
+        txt(L.title, 160, 186, 19, '#ffd84a'); txt(L.how, 160, 226, 15); txt(L.dog, 160, 252, 13, '#ffb0a0'); txt(L.max.replace('{n}', MAX_COINS), 160, 280, 13, '#ffe9a8');
+        txt(L.ready, 160, 330, 20, '#fff');
+      }
+      if (S.phase === 'end') {
+        ctx.fillStyle = '#000c'; ctx.fillRect(20, 120, 280, 250);
+        txt(L.end, 160, 158, 20, '#ffd84a'); txt(L.caught + ': ' + S.caught + '  (' + S.score + ')', 160, 204, 17); txt(L.earned + ': +' + S.earned + ' 🪙', 160, 238, 16);
+        txt(L.left + ': ' + Store.dailyLeft(), 160, 268, 13, '#ffe9a8');
+        if (Math.floor(2.3 * Math.sqrt(S.score)) > MAX_COINS) txt(L.max.replace('{n}', MAX_COINS), 160, 294, 12, '#ffe9a8');
+        if (S.capHit || Store.dailyLeft() <= 0) txt(L.cap, 160, 318, 13, '#ffb0a0');
+      }
+    }
+    function frame(ts) { if (closed) return; const dt = Math.min(0.05, (ts - (last || ts)) / 1000); last = ts; update(dt); draw(); raf = requestAnimationFrame(frame); }
+    function close() { if (closed) return; closed = true; cur = null; cancelAnimationFrame(raf); window.removeEventListener('keydown', onKey); window.MINIGAME_OPEN = false; ov.remove(); UI.refresh(); }
+    function onKey(e) { if (e.key === 'Escape') close(); else if ((e.key === ' ' || e.key === 'Enter') && S.phase === 'ready') { e.preventDefault(); onTap(0, 0); } }
+    cv.addEventListener('pointerdown', (e) => { e.preventDefault(); const r = cv.getBoundingClientRect(); onTap((e.clientX - r.left) * 320 / r.width, (e.clientY - r.top) * 480 / r.height); });
+    window.addEventListener('keydown', onKey);
+    document.getElementById('fishX').onclick = close;
+    document.getElementById('fishClose').textContent = L.close; document.getElementById('fishClose').onclick = close;
+    document.getElementById('fishAgain').textContent = L.again; document.getElementById('fishAgain').onclick = reset;
+    raf = requestAnimationFrame(frame);
+  }
+  return { start, state: () => (cur ? cur() : null) };
+})();

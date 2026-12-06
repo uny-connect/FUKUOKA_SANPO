@@ -1,0 +1,373 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap');
+.cg{--navy:#0f172a;--navy2:#1b2a4a;--amber:#f59e0b;--ink:#1f2937;--sub:#6b7280;--line:#e5e7eb;--bg:#f3f4f6;--card:#fff;--red:#dc2626;--redbg:#fdf0f0;--redline:#f3c4c4;--blue:#2563eb;--bluebg:#e8f0fe;--green:#16a34a;--greenbg:#e9f7ee;--yellow:#fde047;
+font-family:'Pretendard','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);line-height:1.6;word-break:keep-all;-webkit-text-size-adjust:100%;box-sizing:border-box;max-width:1000px;margin:0 auto;padding:0 16px}
+.cg *,.cg *::before,.cg *::after{box-sizing:border-box}
+.cg p{margin:0}
+.cg h2,.cg h3,.cg h4{margin:0;font-weight:700;line-height:1.35}
+.cg-sec{padding:28px 0 8px}
+.cg-sec-title{font-size:clamp(15px,3.8vw,18px);font-weight:800;margin:0 0 12px;letter-spacing:.02em}
+.cg-sec-title i{font-style:normal;margin:0 6px;color:var(--sub)}
+.cg-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4.5vw,32px);box-shadow:0 2px 10px rgba(15,23,42,.05)}
+.cg-card+.cg-card{margin-top:14px}
+.cg-card h3{font-size:clamp(17px,4.6vw,22px);margin-bottom:10px}
+.cg-card p{font-size:clamp(14px,3.7vw,16px);color:#4b5563}
+.cg-card p+p{margin-top:6px}
+.cg-card b,.cg-card strong{color:#1f2937;font-weight:700}
+.cg-tag{display:inline-block;margin-top:12px;padding:8px 14px;border-radius:8px;font-size:clamp(13px,3.5vw,15px);font-weight:700}
+.cg-tag.yellow{background:var(--yellow);color:var(--red)}
+.cg-tag.blue{background:var(--bluebg);color:var(--blue)}
+.cg-tag.green{background:var(--greenbg);color:var(--green);font-weight:600}
+.cg-tag.warn{background:#fff7e0;color:#92400e;font-weight:600}
+.cg-note{font-size:12px;color:#92400e;background:#fff7e0;border:1px dashed #f5c26b;border-radius:8px;padding:4px 8px;display:inline-block;margin-bottom:8px}
+.cg-need{display:inline-block;font-size:11px;font-weight:700;background:#fde68a;color:#78350f;border-radius:4px;padding:1px 6px;margin-right:6px;vertical-align:middle}
+.cg-list{list-style:none;margin:0;padding:0}
+.cg-list li{position:relative;padding-left:16px;font-size:clamp(14px,3.7vw,16px);color:#4b5563;margin-top:4px}
+.cg-list li::before{content:"";position:absolute;left:3px;top:.7em;width:5px;height:5px;border-radius:50%;background:#9ca3af}
+.cg-check{list-style:none;margin:0;padding:0}
+.cg-check li{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line);font-size:clamp(14px,3.7vw,16px);color:#4b5563}
+.cg-check li:first-child{border-top:0;padding-top:4px}
+.cg-check li::before{content:"\2713";flex:0 0 28px;height:28px;border-radius:50%;background:var(--greenbg);border:1px solid #b9e4c8;color:var(--green);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
+/* hero */
+.cg-hero{background:var(--navy);border-radius:24px;padding:clamp(24px,6vw,56px);position:relative;overflow:hidden;color:#fff}
+.cg-hero::before,.cg-hero::after{content:"";position:absolute;background:#1e1f2b;border-radius:40px;z-index:0}
+.cg-hero::before{width:28%;height:55%;right:-2%;top:-6%}
+.cg-hero::after{width:20%;height:40%;right:12%;bottom:-20%}
+.cg-hero>*{position:relative;z-index:1}
+.cg-eyebrow{color:var(--amber);font-weight:700;letter-spacing:.12em;font-size:clamp(13px,3.4vw,18px)}
+.cg-hero h1{font-size:clamp(24px,7vw,48px);line-height:1.25;margin:10px 0 12px;font-weight:800;color:#fff}
+.cg-hero p{color:#9ca3af;font-size:clamp(13px,3.5vw,17px)}
+.cg-steps{list-style:none;margin:22px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 6px;align-items:center}
+.cg-steps li{display:flex;align-items:center;gap:6px}
+.cg-steps li+li::before{content:"\203A";color:#6b7280;font-size:16px}
+.cg-steps a{display:inline-block;text-decoration:none;color:var(--amber);background:#2a2a2a;border:1.5px solid #7a5a1b;border-radius:999px;padding:6px 16px;font-weight:700;font-size:clamp(12px,3.3vw,16px)}
+/* stat cards */
+.cg-stats{display:grid;grid-template-columns:1fr;gap:10px}
+.cg-stat{background:#f8f9fb;border-radius:16px;padding:16px 20px}
+.cg-stat small{display:block;color:#9ca3af;font-size:clamp(12px,3.2vw,15px)}
+.cg-stat strong{font-size:clamp(26px,7vw,38px);font-weight:800;color:var(--navy);line-height:1.2}
+.cg-stat strong span{font-size:.5em;font-weight:600;margin-left:4px}
+.cg-alert{margin-top:12px;background:var(--redbg);border:1.5px solid var(--redline);border-radius:20px;padding:clamp(16px,4vw,28px)}
+.cg-alert h3{color:var(--red);font-size:clamp(15px,4vw,20px);margin-bottom:8px}
+.cg-alert p{color:var(--red);font-size:clamp(13px,3.6vw,16px)}
+/* mock frame */
+.cg-mock{margin-top:14px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,4vw,32px) clamp(10px,3vw,24px);overflow:hidden}
+.cg-mock-tabs{display:flex;justify-content:center;gap:18px;font-size:13px;color:#9ca3af;margin-bottom:18px}
+.cg-mock-tabs span.on{color:#111;font-weight:700;border-bottom:2px solid #111;padding-bottom:3px}
+.cg-panel{background:#fff;border-radius:18px;padding:16px;box-shadow:0 6px 20px rgba(15,23,42,.07);max-width:420px;margin:0 auto}
+.cg-mock-logo{text-align:center;font-weight:800;font-size:clamp(18px,5vw,26px);color:var(--navy);margin:8px 0 14px}
+.cg-input{display:block;background:#fafafa;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;color:#6b7280;margin-bottom:10px}
+.cg-btn{display:block;text-align:center;background:var(--navy2);color:#fff;font-weight:700;border-radius:12px;padding:14px;font-size:14px;margin-top:8px}
+.cg-btn.line{background:#fafafa;color:#6b7280;border:1.5px solid #6b7280}
+.cg-btn.dark{background:#3a3d46}
+/* campaign mock */
+.cg-camp{display:grid;grid-template-columns:1fr;gap:14px}
+.cg-region{background:#f6f7f9;border-radius:10px;padding:8px 0;font-size:14px}
+.cg-region b{display:block;background:#7fcdcb;color:#fff;padding:10px 14px;font-size:16px}
+.cg-region span{display:block;padding:7px 14px 7px 22px}
+.cg-region em{display:inline-block;width:11px;height:11px;border-radius:50%;margin:0 4px 0 2px;vertical-align:-1px;font-style:normal}
+.cg-products{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.cg-prod{font-size:13px}
+.cg-ph{position:relative;aspect-ratio:3/2;background:linear-gradient(135deg,#d1d5db,#e5e7eb);border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:12px}
+.cg-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cg-ph .t{position:absolute;left:6px;top:6px;background:#3b2a1f;color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px;z-index:1}
+.cg-ph .t.blue{background:#3aa0e8}
+.cg-ph .g{position:absolute;left:0;right:0;bottom:0;text-align:center;color:#fff;font-weight:700;font-size:12px;padding:5px;z-index:1}
+.cg-ph .g.red{background:#e5484d}.cg-ph .g.black{background:#27272a}
+.cg-prod small{display:block;color:#9ca3af;margin-top:6px;font-size:11px}
+.cg-prod h4{font-size:14px;margin:2px 0}
+.cg-prod .pr{font-weight:600;font-size:13px}
+.cg-prod .ds{color:#4b5563;font-size:12px;margin-top:4px}
+/* mission card mock */
+.cg-badge{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:var(--red);border-radius:6px;padding:3px 9px}
+.cg-badge.gray{background:#e5e7eb;color:#4b5563}
+.cg-badge.gold{background:#c9a24a}
+.cg-mc-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#9ca3af}
+.cg-mc-head a{color:var(--blue);font-weight:700;margin-left:8px;text-decoration:none}
+.cg-mc-name{font-size:20px;font-weight:700;margin:6px 0 10px}
+.cg-live{display:flex;justify-content:space-between;align-items:center;background:#fdf0ee;border:1px solid #f9d4cc;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:700;color:#e5484d;margin-bottom:10px}
+.cg-live.hl{outline:2px dashed #5eead4;outline-offset:2px}
+.cg-sub{background:#f8f9fb;border:1px solid var(--line);border-radius:14px;padding:12px}
+.cg-sub h5{margin:0 0 8px;text-align:center;font-size:12px;color:#374151}
+/* calendar */
+.cg-cal{background:#fff;border-radius:12px;padding:10px}
+.cg-cal-h{text-align:center;font-weight:600;font-size:14px;margin-bottom:6px}
+.cg-cal-g{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:12px;row-gap:6px}
+.cg-cal-g .w{color:#9ca3af;font-size:10px}
+.cg-cal-g .x{color:#d1d5db}
+.cg-cal-g .sel{background:#4a9bef;color:#fff;border-radius:50%;width:26px;height:26px;line-height:26px;margin:0 auto;font-weight:700}
+.cg-slots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.cg-slots span{border:1.5px solid #333;border-radius:6px;text-align:center;font-size:12px;font-weight:700;padding:6px 0;background:#fff}
+.cg-slots span.on{background:#1f2937;color:#fff}
+.cg-picked{background:#f1f2f5;border-radius:12px;padding:10px;text-align:center;font-size:11px;color:#6b7280}
+.cg-picked b{display:block;color:var(--blue);font-size:15px;margin:2px 0 6px}
+.cg-picked .ppl{display:flex;align-items:center;justify-content:center;gap:10px;color:#374151;font-weight:700;margin-bottom:4px}
+.cg-picked .ppl span{background:#fff;padding:3px 18px;border-radius:6px}
+.cg-picked .warn{color:var(--red);font-size:10px;font-weight:700;margin-bottom:6px}
+.cg-closed{text-align:center;color:#9ca3af;font-size:12px;margin-top:8px}
+/* two-col helper */
+.cg-two{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
+.cg-cap{text-align:center;font-size:12px;color:#6b7280;margin-top:6px}
+/* modal mock */
+.cg-dim{background:rgba(0,0,0,.45);border-radius:16px;padding:22px 14px;margin-top:14px}
+.cg-modal{background:#fff;border-radius:20px;padding:22px 18px;max-width:340px;margin:0 auto;text-align:center;font-size:13px}
+.cg-modal h4{font-size:15px;margin-bottom:6px}
+.cg-modal .red{color:var(--red);font-weight:800;margin-top:14px;font-size:15px}
+.cg-modal .pm{display:inline-block;background:#1f2937;color:#fff;font-size:9px;font-weight:700;border-radius:4px;padding:2px 8px;letter-spacing:.05em}
+.cg-modal .logo{font-weight:800;font-size:20px;color:var(--navy);margin:6px 0 4px}
+.cg-modal .bar{width:36px;height:2px;background:#c9a24a;margin:4px auto 10px}
+.cg-modal .tip{background:#f8f9fb;border:1px solid var(--line);border-radius:10px;padding:10px;margin:10px 0;font-size:11px}
+.cg-modal .tip b{display:block;color:#e11d74;font-size:12px}
+.cg-modal .jp{font-size:11px;color:#6b7280;line-height:1.5;margin:6px 0 10px}
+.cg-modal .close{color:#6b7280;font-size:12px;margin-top:10px}
+.cg-date{background:#f8f9fb;border:1px solid var(--line);border-radius:12px;text-align:center;padding:10px;margin:8px 0 10px}
+.cg-date small{display:block;color:#9ca3af;font-size:11px}
+.cg-date b{font-size:18px}
+.cg-wait{display:flex;gap:8px;align-items:center;background:#f8f9fb;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;color:#4b5563}
+.cg-wait::before{content:"";flex:0 0 16px;height:16px;border-radius:50%;border:2.5px solid #374151;border-right-color:transparent}
+.cg-flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:14px;font-size:12px}
+.cg-flow span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:700;color:#4b5563}
+.cg-flow i{font-style:normal;color:#9ca3af}
+/* form mock */
+.cg-field{display:block;background:#fafafa;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13px;color:#4b5563;margin-top:8px}
+.cg-field.dash{border-style:dashed;text-align:center}
+.cg-saveic{display:flex;gap:14px;align-items:center;background:#f8f9fb;border:1px solid var(--line);border-radius:20px;padding:16px 18px;margin-top:14px}
+.cg-saveic .ic{flex:0 0 52px;height:52px;border-radius:12px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:26px}
+.cg-saveic h4{font-size:clamp(15px,4vw,19px);margin-bottom:2px}
+.cg-saveic p{font-size:clamp(13px,3.4vw,15px);color:#4b5563}
+/* faq */
+.cg-faq details{border-top:1px solid var(--line);padding:12px 0}
+.cg-faq details:first-of-type{border-top:0}
+.cg-faq summary{cursor:pointer;font-weight:700;font-size:clamp(14px,3.8vw,16px);list-style:none;display:flex;justify-content:space-between;gap:10px}
+.cg-faq summary::-webkit-details-marker{display:none}
+.cg-faq summary::after{content:"+";color:var(--sub);font-size:18px;line-height:1}
+.cg-faq details[open] summary::after{content:"\2212"}
+.cg-faq details p{margin-top:8px}
+.cg-link{display:inline-block;margin-top:10px;background:#fee500;color:#191919;font-weight:800;text-decoration:none;border-radius:10px;padding:10px 18px;font-size:14px}
+@media(min-width:768px){
+.cg{padding:0 24px}
+.cg-stats{grid-template-columns:repeat(3,1fr)}
+.cg-camp{grid-template-columns:200px 1fr}
+.cg-products{grid-template-columns:repeat(3,1fr)}
+.cg-two{grid-template-columns:1fr 1fr}
+.cg-cal-g{font-size:13px}
+}
+/* theme override guard (imweb) + Noto Sans KR */
+.cg,.cg *{font-family:'Noto Sans KR','Noto Sans',sans-serif !important}
+.cg .cg-sec-title{font-size:clamp(15px,3.8vw,18px) !important;line-height:1.4 !important;font-weight:800 !important;margin:0 0 12px !important;padding:0 !important;letter-spacing:.02em !important}
+.cg .cg-card h3{font-size:clamp(17px,4.6vw,21px) !important;line-height:1.35 !important;margin:0 0 10px !important;padding:0 !important}
+.cg .cg-alert h3{font-size:clamp(15px,4vw,19px) !important;line-height:1.35 !important;margin:0 0 8px !important}
+.cg .cg-hero h1{font-size:clamp(24px,7vw,40px) !important;line-height:1.25 !important;margin:10px 0 12px !important;padding:0 !important}
+.cg .cg-prod h4,.cg .cg-modal h4,.cg .cg-saveic h4{line-height:1.35 !important;margin:2px 0 !important;padding:0 !important}
+.cg .cg-prod h4{font-size:14px !important}
+.cg .cg-modal h4{font-size:15px !important}
+.cg .cg-saveic h4{font-size:clamp(15px,4vw,18px) !important}
+.cg .cg-sub h5{font-size:12px !important;margin:0 0 8px !important}
+.cg .cg-part{border-top:1px solid var(--line);margin-top:22px;padding-top:22px}
+</style>
+<div class="cg">
+<header class="cg-hero" id="cg-top">
+<div class="cg-eyebrow">Creator Guide</div>
+<h1>신청부터 보증금 환급까지<br>한 번에!</h1>
+<p>매장 방문 미션을 안전하고 성공적으로 완료하기 위한 공식 가이드라인입니다.</p>
+<ol class="cg-steps">
+<li><a href="#cg-2">구매</a></li><li><a href="#cg-4">예약</a></li><li><a href="#cg-6">방문</a></li><li><a href="#cg-8">미션제출</a></li><li><a href="#cg-9">환급</a></li>
+</ol>
+</header>
+<section class="cg-sec" id="cg-1">
+<div class="cg-sec-title" role="heading" aria-level="2" style="font-family:'Noto Sans KR','Noto Sans',sans-serif!important;font-size:clamp(15px,3.8vw,18px)!important;font-weight:800!important;line-height:1.4!important;margin:0 0 12px!important;padding:0!important;letter-spacing:.02em!important;color:#1f2937!important;text-transform:none!important"><span>1</span><i>·</i>보증금 및 노쇼 규정</div>
+<div class="cg-stats">
+<div class="cg-stat"><small>미션 보증금 (전 등급 공통)</small><strong>10,000<span>원</span></strong></div>
+<div class="cg-stat"><small>노쇼 패널티</small><strong>전액<span>차감</span></strong></div>
+<div class="cg-stat"><small>누적 노쇼 시</small><strong>영구<span>제한</span></strong></div>
+</div>
+<div class="cg-alert">
+<h3>⚠ 강력 노쇼(No-Show) 패널티 주의</h3>
+<p>확정 일시에 사전 연락 없이 방문하지 않으면 시스템에 의해 자동 노쇼 처리됩니다.</p>
+<p>보증금은 전액 차감되며, 1회만으로도 플랫폼 내 모든 캠페인 참여가 영구 제한됩니다.</p>
+</div>
+</section>
+<section class="cg-sec" id="cg-2">
+<div class="cg-sec-title" role="heading" aria-level="2" style="font-family:'Noto Sans KR','Noto Sans',sans-serif!important;font-size:clamp(15px,3.8vw,18px)!important;font-weight:800!important;line-height:1.4!important;margin:0 0 12px!important;padding:0!important;letter-spacing:.02em!important;color:#1f2937!important;text-transform:none!important"><span>2</span><i>·</i>상품 구매 (보증금)</div>
+<div class="cg-card">
+<div>
+<h3>콘텐츠 제작하고자 하는 업체를 구매</h3>
+<p>북마크 크리에이터 내 <b>‘캠페인’</b> 접속 후, 원하시는 매장을 구매합니다. 해당 구매는 보증금 개념입니다.</p>
+<p><b>매장별 하루 총 방문 인원이 정해져있습니다.</b> 다른 크리에이터를 위해 방문 가능한 범위에서 주문해주세요.</p>
+<span class="cg-tag yellow">매장별 하루 방문 가능 인원 총량이 정해져있습니다.</span>
+</div>
+<div class="cg-mock">
+<div class="cg-mock-tabs"><span class="on">캠페인</span><span>미션확인</span></div>
+<div class="cg-camp">
+<div class="cg-region"><b>후쿠오카</b>
+<span>[후쿠오카]<em style="background:#f5c542"></em>YELLOW 등급</span>
+<span>[후쿠오카]<em style="background:#e5484d"></em>RED 등급</span>
+<span>[후쿠오카]<em style="background:#3f3f46"></em>BLACK 등급</span>
+<span>오사카</span></div>
+<div class="cg-products">
+<div class="cg-prod"><div class="cg-ph"><span class="t ">야키니쿠</span><!-- 이미지 업로드 후 아래 src에 URL 입력 --><img src="" alt="야키니쿠 니쿠젠" onerror="this.style.display='none'"><span class="g red">RED 등급 이상</span></div>
+<small>아카사카역</small><h4>야키니쿠 니쿠젠</h4><p class="pr">50,000원</p><p class="ds">고퀄리티 야키니쿠 전 메뉴를 무제한으로 즐길 수 있는 곳!</p></div>
+<div class="cg-prod"><div class="cg-ph"><span class="t ">야키니쿠</span><!-- 이미지 업로드 후 아래 src에 URL 입력 --><img src="" alt="야키니쿠 긴샤리 직구 쿠루메점" onerror="this.style.display='none'"></div>
+<small>쿠루메역</small><h4>야키니쿠 긴샤리 직구 쿠루메점</h4><p class="pr">50,000원</p><p class="ds">사가규 야키니쿠와 갓 지은 솥밥을 즐길 수 있는 곳!</p></div>
+<div class="cg-prod"><div class="cg-ph"><span class="t blue">오니기리</span><!-- 이미지 업로드 후 아래 src에 URL 입력 --><img src="" alt="오니기리 고리짱 텐진점" onerror="this.style.display='none'"></div>
+<small>와타나베토오리역</small><h4>오니기리 고리짱 텐진점</h4><p class="pr">50,000원</p><p class="ds">간편하지만 배부르게 먹을 수 있는 현지 오니기리!</p></div>
+<div class="cg-prod"><div class="cg-ph"><span class="t blue">호텔</span><!-- 이미지 업로드 후 아래 src에 URL 입력 --><img src="" alt="리가로얄호텔 고쿠라" onerror="this.style.display='none'"><span class="g black">BLACK 등급 이상</span></div>
+<small>고쿠라역</small><h4>리가로얄호텔 고쿠라</h4><p class="pr">판매가 비공개</p><p class="ds">고쿠라역에서 도보 3분으로 압도적인 위치! 호텔에서 바라보는 야경은 더할 나위 없는 즐거움.</p></div>
+</div></div></div>
+</div>
+</section>
+<section class="cg-sec" id="cg-3">
+<div class="cg-sec-title" role="heading" aria-level="2" style="font-family:'Noto Sans KR','Noto Sans',sans-serif!important;font-size:clamp(15px,3.8vw,18px)!important;font-weight:800!important;line-height:1.4!important;margin:0 0 12px!important;padding:0!important;letter-spacing:.02em!important;color:#1f2937!important;text-transform:none!important"><span>3</span><i>·</i>미션 조회 (로그인)</div>
+<div class="cg-card">
+<div>
+<h3>크리에이터 미션 확인 접속</h3>
+<p>북마크 크리에이터 내 <b>‘미션확인’</b> 접속 후, 구매한 <b>주문번호</b>와 회원 정보의 <b>휴대폰 번호 뒷자리 4자리</b>를 입력하면 배정된 미션 카드를 즉시 확인할 수 있습니다.</p>
+<span class="cg-tag blue">주문번호 + 휴대폰 뒷 4자리로 간편 로그인</span>
+<p style="margin-top:8px">주문번호는 구매 완료 이메일 또는 홈페이지 마이페이지에서 확인할 수 있습니다.</p>
+</div>
+<div class="cg-mock">
+<div class="cg-mock-tabs"><span>캠페인</span><span class="on">미션확인</span><span>크리에이터 안내서</span></div>
+<div class="cg-panel">
+<div class="cg-mock-logo">BOOKMARK CREATORS</div>
+<span class="cg-input">주문번호</span>
+<span class="cg-input">휴대폰 뒷자리 4자리</span>
+<span class="cg-btn">내 미션 확인하기</span>
+</div></div>
+</div>
+</section>
+<section class="cg-sec" id="cg-4">
+<div class="cg-sec-title" role="heading" aria-level="2" style="font-family:'Noto Sans KR','Noto Sans',sans-serif!important;font-size:clamp(15px,3.8vw,18px)!important;font-weight:800!important;line-height:1.4!important;margin:0 0 12px!important;padding:0!important;letter-spacing:.02em!important;color:#1f2937!important;text-transform:none!important"><span>4</span><i>·</i>방문 일정 예약</div>
+<div class="cg-card">
+<div>
+<h3>날짜 · 시간 · 인원 선택 후 방문 확정</h3>
+<p>달력에서 원하는 일정을 선택합니다. 정기 휴무일·차단일은 자동으로 회색 처리되어 선택이 차단됩니다.</p>
+<p>방문 인원을 정확히 선택한 뒤 <b>이 시간으로 방문 확정</b>을 누르면 <b>‘가예약’</b>이 완료됩니다.</p>
+<span class="cg-tag warn">크리에이터 간 동반 방문 희망 시 — 각자 예약 후 <a href="http://pf.kakao.com/_vFSxfX/chat" target="_blank" rel="noopener" style="color:inherit">카카오톡 고객센터</a> 필수 문의</span>
+</div>
+<div class="cg-two">
+<div class="cg-mock" style="margin-top:0"><div class="cg-panel">
+<div class="cg-mc-head"><span class="cg-badge">예약대기</span><span>가이드 <a href="#cg-4">지도</a></span></div>
+<div class="cg-mc-name">시후도</div>
+<div class="cg-sub"><h5>📅 방문하실 날짜와 시간을 선택하세요</h5>
+<div class="cg-cal"><div class="cg-cal-h">12월 ⌄ 2026</div><div class="cg-cal-g"><span class="w">일</span><span class="w">월</span><span class="w">화</span><span class="w">수</span><span class="w">목</span><span class="w">금</span><span class="w">토</span><span class="x">29</span><span class="x">30</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span class="x">7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span class="x">14</span><span>15</span><span>16</span><span><span class="sel">17</span></span><span>18</span><span>19</span><span>20</span><span class="x">21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span><span class="x">28</span><span>29</span><span>30</span><span>31</span><span class="x">1</span><span class="x">2</span></div></div>
+<div class="cg-slots"><span>11:00</span><span>12:00</span><span class="on">13:00</span><span>15:00</span><span>16:00</span><span>17:00</span><span>20:00</span><span>21:00</span></div>
+<div class="cg-picked">선택된 일정<b>2026-12-17 13:00</b><div class="ppl">방문 인원 <span>1 명</span></div><div class="warn">⚠ 크리에이터 동반 방문 희망 시, 각자 예약 후 필수 문의.</div><span class="cg-btn">이 시간으로 방문 확정</span></div>
+</div></div></div>
+<div><div class="cg-mock" style="margin-top:0"><div class="cg-panel"><div class="cg-sub"><h5>📅 방문하실 날짜와 시간을 선택하세요</h5>
+<div class="cg-cal"><div class="cg-cal-h">6월 ⌄ 2026</div><div class="cg-cal-g"><span class="w">일</span><span class="w">월</span><span class="w">화</span><span class="w">수</span><span class="w">목</span><span class="w">금</span><span class="w">토</span><span class="x">1</span><span class="x">2</span><span class="x">3</span><span class="x">4</span><span class="x">5</span><span class="x">6</span><span class="x">7</span><span class="x">8</span><span class="x">9</span><span class="x">10</span><span class="x">11</span><span class="x">12</span><span class="x">13</span><span class="x">14</span><span class="x">15</span><span class="x">16</span><span class="x">17</span><span class="x">18</span><span class="x">19</span><span class="x">20</span><span class="x">21</span><span class="x">22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span><span>28</span><span class="x">29</span><span><span class="sel">30</span></span><span class="x">1</span><span class="x">2</span><span class="x">3</span><span class="x">4</span><span class="x">5</span></div></div>
+<div class="cg-closed">🚫 당일 체험 마감</div></div></div></div>
+<p class="cg-cap">&lt;체험 인원 마감 시&gt;</p></div>
+</div>
+</div>
+</section>
+<section class="cg-sec" id="cg-5">
+<div class="cg-sec-title" role="heading" aria-level="2" style="font-family:'Noto Sans KR','Noto Sans',sans-serif!important;font-size:clamp(15px,3.8vw,18px)!important;font-weight:800!important;line-height:1.4!important;margin:0 0 12px!important;padding:0!important;letter-spacing:.02em!important;color:#1f2937!important;text-transform:none!important"><span>5</span><i>·</i>가예약 및 예약 확정</div>
+<div class="cg-card">
+<div>
+<h3>방문 예정 날짜/시간 매장에서 확인</h3>
+<p>매장에서 크리에이터가 지정한 일시를 다시 한번 가능여부를 확인 합니다.</p>
+<p><b>현재는 가예약 상태</b>이며 지정한 날짜 또는 시간이 <b>매장측에서 불가할 경우 담당자가 크리에이터님에게 연락</b> 드린 후 재 예약 진행 도와드립니다.</p>
+<div class="cg-flow"><span>예약대기</span><i>›</i><span>예약확인중</span><i>›</i><span>방문전</span><i>›</i><span>방문완료</span></div>
+</div>
+<div class="cg-dim"><div class="cg-modal">
+<h4>⏳ 예약 신청 완료 (확인 대기)</h4>
+<p>현재 단계는 '가예약' 상태이며, 매장에서 확인 후 최종 승인해야 예약이 확정됩니다.</p>
+<div class="red">⚠ 매장 조율 안내</div>
+<p>선택하신 일정이 현지 매장 사정으로 불가할 경우, 운영진이 별도 연락드리겠습니다.</p>
+<span class="cg-btn">확인</span>
+</div></div>
+<div class="cg-mock"><div class="cg-panel">
+<div class="cg-mc-head"><span class="cg-badge">예약확인중</span><span>가이드 <a href="#cg-4">지도</a></span></div>
+<div class="cg-mc-name">시후도</div>
+<div class="cg-wait"><span><b>매장 승인 대기 중</b> · 현지 점포에서 예약을 확인 중입니다.</span></div>
+</div></div>
+</div>
+</section>
+<section class="cg-sec" id="cg-6">
+<div class="cg-sec-title" role="heading" aria-level="2" style="font-family:'Noto Sans KR','Noto Sans',sans-serif!important;font-size:clamp(15px,3.8vw,18px)!important;font-weight:800!important;line-height:1.4!important;margin:0 0 12px!important;padding:0!important;letter-spacing:.02em!important;color:#1f2937!important;text-transform:none!important"><span>6</span><i>·</i>매장 방문 및 현장 인증</div>
+<div class="cg-card">
+<div>
+<h3>확정 일시에 정시 방문</h3>
+<p>매장에서 예약 확인이 완료되면 <b>화면에 확정된 일정이 표시</b>됩니다. 다시 한번 일정 체크 후 시간에 맞춰 방문해주세요. 매장 이름 옆 가이드라인 및 구글맵 링크로 위치와 미션 조건도 사전에 숙지해주세요.</p>
+</div>
+<div class="cg-mock"><div class="cg-panel">
+<div class="cg-mc-head"><span class="cg-badge gray">방문전</span><span>가이드 <a href="#cg-6">지도</a></span></div>
+<div class="cg-mc-name">시후도</div>
+<div class="cg-date"><small>확정된 방문 일정</small><b>📅 2026-07-15 19:00</b></div>
+<span class="cg-btn dark">직원에게 확인받기 (방문인증)</span>
+</div></div>
+<div class="cg-part">
+<h3>직원에게 화면 제시 → 확인완료 버튼 터치 요청</h3>
+<p>매장 도착 후 직원에게 BOOKMARK CREATOR 모바일 화면을 보여주고, 직원이 직접 <b>確認完了 (확인 완료)</b> 버튼을 눌러야 합니다. 직원 인증 즉시 화면이 <b>방문완료</b> 상태로 변경됩니다.</p>
+<span class="cg-tag green">직원 터치 즉시 → 방문완료 상태로 전환</span>
+</div>
+<div class="cg-dim"><div class="cg-modal">
+<span class="pm">PREMIUM SERVICE</span>
+<div class="logo">BOOKMARK CREATOR</div><div class="bar"></div>
+<h4>店舗確認 (매장 확인)</h4>
+<div class="tip"><b>직원에게 이 화면을 보여주세요.</b>매장 확인 없이는 모든 서비스가 제한됩니다.</div>
+<div class="jp">スタッフの方へ<br>お客様のご来店を確認後<br>下の[確認完了]ボタンを押してください。</div>
+<span class="cg-btn">確認完了</span>
+<div class="close">閉じる(닫기)</div>
+</div></div>
+<div class="cg-mock"><div class="cg-panel">
+<div class="cg-mc-head"><span class="cg-badge gold">방문완료</span><span>가이드 <a href="#cg-6">지도</a></span></div>
+<div class="cg-mc-name">시후도</div>
+<p style="font-size:13px;font-weight:700">미션 제출(모두 필수)</p>
+</div></div>
+</div>
+</section>
+<section class="cg-sec" id="cg-7">
+<div class="cg-sec-title" role="heading" aria-level="2" style="font-family:'Noto Sans KR','Noto Sans',sans-serif!important;font-size:clamp(15px,3.8vw,18px)!important;font-weight:800!important;line-height:1.4!important;margin:0 0 12px!important;padding:0!important;letter-spacing:.02em!important;color:#1f2937!important;text-transform:none!important"><span>7</span><i>·</i>현장 결제 안내</div>
+<div class="cg-card">
+<h3>결제 안내</h3>
+<ul class="cg-check"><li>지원 금액 또는 제공 내용 외 초과 주문한 경우 : 차액은 크리에이터 본인이 현장에서 직접 결제합니다.</li></ul>
+</div>
+</section>
+<section class="cg-sec" id="cg-8">
+<div class="cg-sec-title" role="heading" aria-level="2" style="font-family:'Noto Sans KR','Noto Sans',sans-serif!important;font-size:clamp(15px,3.8vw,18px)!important;font-weight:800!important;line-height:1.4!important;margin:0 0 12px!important;padding:0!important;letter-spacing:.02em!important;color:#1f2937!important;text-transform:none!important"><span>8</span><i>·</i>미션 제출 및 수정</div>
+<div class="cg-card">
+<div>
+<h3>필수 제출 항목 3가지 : 모두 입력되어야 제출하기 버튼 활성화</h3>
+<ul class="cg-check">
+<li><span><b>콘텐츠 리뷰 링크</b> : 본인 SNS 채널 게시물 URL</span></li>
+<li><span><b>구글맵 리뷰 링크</b> : 매장 구글 지도에 등록한 리뷰 URL</span></li>
+<li><span><b>매장 솔직 한 줄 후기</b> : 사장님만 볼 수 있는 비공개 피드백 (단순 비방은 X, 한국인 관점에서 아쉬웠던 점, 개선하면 좋을 점 등을 솔직히 적어주시면 많은 도움이 됩니다!)</span></li>
+</ul>
+</div>
+<div class="cg-mock"><div class="cg-panel">
+<div class="cg-mc-head" style="color:#111;font-weight:800;font-size:14px"><span>미션 제출(모두 필수)</span><span style="font-size:10px;font-weight:600;color:#6b7280;background:#f1f2f5;padding:5px 8px;border-radius:6px">💾 자동 임시저장</span></div>
+<span class="cg-field">🔗 콘텐츠 리뷰 링크 (인스타/유튜브 등)</span>
+<span class="cg-field">📍 구글맵 리뷰 링크</span>
+<span class="cg-field">✍️ 매장 솔직 한 줄 후기(피드백)</span>
+<span class="cg-btn line">제출하기</span>
+</div></div>
+<div class="cg-saveic" style="background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:22px 0 0;margin-top:22px"><div class="ic">💾</div><div><h4>자동 임시 저장 기능</h4><p>리뷰 작성 중 화면이 꺼지거나 뒤로 가기를 눌러도 입력 중이던 텍스트가 안전하게 임시 저장됩니다. 제출 후에도 ‘✏️ <b>제출 내용 수정하기</b>’로 언제든 수정·재제출이 가능합니다.</p></div></div>
+</div>
+</section>
+<section class="cg-sec" id="cg-9">
+<div class="cg-sec-title" role="heading" aria-level="2" style="font-family:'Noto Sans KR','Noto Sans',sans-serif!important;font-size:clamp(15px,3.8vw,18px)!important;font-weight:800!important;line-height:1.4!important;margin:0 0 12px!important;padding:0!important;letter-spacing:.02em!important;color:#1f2937!important;text-transform:none!important"><span>9</span><i>·</i>보증금 환급</div>
+<div class="cg-card">
+<h3>미션 제출 완료 후 보증금 환급</h3>
+<p>방문 인증과 미션 제출(3항목)이 모두 완료되고 운영진 검수를 통과하면 <b>보증금 10,000원이 환급</b>됩니다.</p>
+<ul class="cg-check" style="margin-top:10px">
+<li><span><b>환급 시점</b> : 검수 완료 후 7 영업일 기준 이내</span></li>
+<li><span><b>환급 방법</b> : 결제하신 수단으로 환급</span></li>
+<li><span><b>환급 제외</b> : 노쇼 처리 또는 미션 미제출 시 보증금은 환급되지 않습니다.</span></li>
+</ul>
+</div>
+</section>
+<section class="cg-sec" id="cg-10">
+<div class="cg-sec-title" role="heading" aria-level="2" style="font-family:'Noto Sans KR','Noto Sans',sans-serif!important;font-size:clamp(15px,3.8vw,18px)!important;font-weight:800!important;line-height:1.4!important;margin:0 0 12px!important;padding:0!important;letter-spacing:.02em!important;color:#1f2937!important;text-transform:none!important"><span>10</span><i>·</i>취소·변경 및 문의</div>
+<div class="cg-card">
+<h3>사전 취소 · 일정 변경</h3>
+<p>방문이 어려워진 경우, 확정 일시 <b>3일 전까지</b> <a href="http://pf.kakao.com/_vFSxfX/chat" target="_blank" rel="noopener" style="color:var(--blue)">카카오톡 고객센터</a>로 연락해 주세요. 사전 연락 없는 불참은 노쇼로 처리됩니다.</p>
+<ul class="cg-list" style="margin-top:8px"><li>일정 변경은 가예약 단계에서 다시 선택하거나 고객센터로 문의</li></ul>
+<div style="border-top:1px solid var(--line);margin-top:20px;padding-top:20px">
+<h3>카카오톡 고객센터</h3>
+<p>예약·미션·환급 관련 문의는 카카오톡 고객센터로 연락해주세요. 운영시간: 10:00~19:00</p>
+<a class="cg-link" href="http://pf.kakao.com/_vFSxfX/chat" target="_blank" rel="noopener">카카오톡 문의하기</a>
+</div>
+</div>
+</section>
+</div>

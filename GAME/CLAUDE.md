@@ -1,0 +1,24 @@
+# 후쿠오카 8BIT 산책 (GAME/)
+Phaser 3(CDN, 빌드 없음) 정적 웹게임: 실제 후쿠오카 지도(OSM)를 걸으며 명소 발견·쿠폰·동전 미니게임. UI는 ko/ja/en, 사용자에게는 한국어로 답한다.
+
+## 명령
+- 미리보기: `npx serve GAME -l 5173` (launch.json의 `game`). 쿠폰 서버(선택): `node GAME/server/server.js` (`game-server`, 8080). Windows라 python 없음.
+- 지도 재생성: `node GAME/tools/build-map.js` → `src/data/map.js`를 덮어씀(손으로 고치지 말 것). 입력은 `tools/*.json`(OSM, ODbL — 화면의 © OpenStreetMap 표기 유지).
+- 문법 검사: `node --check src/<파일>.js`. 테스트 코드는 없고, 브라우저(preview)에서 JS로 직접 확인한다.
+
+## 구조
+- `index.html` 스크립트 순서가 곧 의존 순서: spots → ads → storage → api → ui → minigame → map → landmarks → WalkScene → main.
+- `src/data/spots.js`: 명소(위경도→GEO 좌표, `FIX`로 수동 좌표/크기 고정, `noArt`=그림 없는 명소(오호리 연못), `SECRETS`=숨은 곳). `ads.js`: 쿠폰 가게(키=명소 id, `hidden`=나카스 섬 포장마차, `menus`→`id#m0` 동전 메뉴 쿠폰 자동 생성).
+- 지도 지오메트리는 대부분 `tools/build-map.js` 안: 직선 격자 도로, 다리, 오호리 연못(`PARK`), 마리존 섬, `STRAY`(지울 샛강), `bulge`(하카타강 확장).
+- `storage.js`(`Store`, localStorage `fukuoka8bit.v1`): 쿠폰은 "누구나 사용"(사용 완료 없음, 기간은 가게 설정 `until`/`validDays`), 동전·하루 한도(`DAILY_CAP`=100)·숨은 곳·체크인. 쿠폰 서버는 `api.js`의 `USE_COUPON_SERVER=false`로 꺼 둠.
+- 미니게임(`minigame.js`: Fishing/Crane/Cats)은 공통 오버레이 `#fish`/`#fishCv`와 `window.MINIGAME_OPEN`을 쓰고 `state()`를 노출한다. 입구는 `ui.js`의 `GAMES` 표.
+
+## 함정
+- 파일 수정: 셸에서 `node -e`/heredoc에 따옴표가 섞이면 깨진다 → `tools/_pN.js`를 Write로 만들고 실행 후 삭제. 교체는 `must(s, 옛, 새)`처럼 정확 일치를 검사.
+- 랜드마크 그림(`landmarks.js`): 좌표는 정수(`roundGfx`), 가장자리는 `crisp()`가 정리. 그림이 `EXTRA[종류]` 높이를 넘으면 위쪽이 잘린다. 이름표는 실제 그려진 높이에 붙는다.
+- 배치: `placeSpots`가 물·도로·다른 명소를 피해 옮긴다(`overlapsSpots`는 솟은 높이까지 계산). 위치를 못 박으려면 `FIX`. 빈 점포는 `layoutSlots`에서 y<650, y>1250, 오호리 공원 구간을 제외.
+- 도달성 검사는 `walls`를 4px 격자로 막고 BFS(여유 5px, 건물 가장자리 26px 이내 접근만 인정). 강 건너편을 인정하면 오탐이 난다.
+- 스크린샷용: 안개 `RenderTexture(3900폭)`를 숨기고 `#hud`를 감춘다. 임시로 그린 디버그 표시는 새로고침하면 사라진다. 시험 뒤 `localStorage.clear()`. `?gps=위도,경도`로 GPS를 흉내.
+- 콘솔의 `Cannot access 'col'` 오류는 예전 줄 번호의 낡은 기록이면 무시.
+- 배포: GitHub Pages에는 `index.html`, `style.css`, `src/`만. `server/`, `tools/`, `admin.html`, `DEPLOY.md`, `deploy.ps1`은 `.gitignore`로 제외(가게 코드 PIN 포함). `deploy.ps1`은 `powershell -ExecutionPolicy Bypass -File`로 실행.
+- 동전·보상 수치(`ads.js` 가격, `minigame.js` 보상, `storage.js` 한도·환영 20)는 기기 저장소라 조작 가능 — 실제 가게 비용과 연결하려면 서버 필요.
