@@ -26,7 +26,7 @@ window.Life = (function () {
   const TX = {
     ko: { title: '워홀 일기', date: (y, w) => y + '년차 · ' + Math.ceil(w / (52 / 12)) + '월 · ' + w + '주', tabs: { week: '이번 주', mis: '미션', farm: '텃밭', me: '내 정보' }, close: '닫기',
       class: '일본어 수업', rest: '휴식·식사', tour: '관광·산책', classD: '일본어↑ · 피로↑', restD: '피로↓ · 향수병↓ (텃밭에서 딴 걸 먹으면 더 좋아요)', tourD: '향수병↓ · 매력↑', jobD: (b) => '기본 약 ' + b + ' 🪙 · 피로↑',
-      plan: '이번 주 일정', planHint: '칸을 누르면 다른 활동으로 바뀌어요. 하루에 한 주씩 진행해요.', go: '이번 주 시작', locked: '🔒 {n}: {s} {v} 필요', wageLine: '수입', capLeft: '오늘 워홀 수입 한도',
+      plan: '이번 주 일정', planHint: '칸을 누르면 다른 활동으로 바뀌어요. 하루에 한 주씩 진행해요. 한 주가 지나면 피로 −5, 향수병 +2가 따로 더해져요.', go: '이번 주 시작', locked: '🔒 {n}: {s} {v} 필요', wageLine: '수입', capLeft: '오늘 워홀 수입 한도',
       done: '오늘의 한 주를 마쳤어요', next: '다음 주는 내일 시작돼요. 그동안 텃밭을 돌봐요 🌱', result: '지난 일정 결과', total: '이번 주 수입', capHit: '오늘 워홀 수입 한도에 도달했어요', bonus: '추가 근무(미니게임)', bonusHint: '직접 일하면 미니게임으로 동전을 더 벌어요.',
       ate: '텃밭에서 딴 {c}을(를) 먹었어요', noate: '먹을 것이 없었어요(텃밭에서 수확하면 먹을 수 있어요)', event: '이번 달 이야기', needCoins: '동전이 부족해요',
       endTitle: '{y}년차 결산', endKind: '올해의 칭호', endBonus: '결산 보너스', endNext: '{n}년차 시작', endNote: '워홀 생활은 계속돼요. 동전과 텃밭, 능력치는 그대로예요.',
@@ -34,7 +34,7 @@ window.Life = (function () {
       unlockJp: '일본어 {n} 이상이면 {c} 씨앗이 열려요' },
     ja: { title: 'ワーホリ日記', date: (y, w) => y + '年目 · ' + Math.ceil(w / (52 / 12)) + '月 · ' + w + '週', tabs: { week: '今週', mis: 'ミッション', farm: '畑', me: 'ステータス' }, close: '閉じる',
       class: '日本語レッスン', rest: '休息・食事', tour: '観光・散歩', classD: '日本語↑ · 疲れ↑', restD: '疲れ↓ · ホームシック↓（畑の作物を食べるともっと効果）', tourD: 'ホームシック↓ · 魅力↑', jobD: (b) => '基本 約' + b + ' 🪙 · 疲れ↑',
-      plan: '今週の予定', planHint: 'マスをタップすると別の活動に変わります。1日に1週ずつ進みます。', go: '今週をスタート', locked: '🔒 {n}：{s} {v} 必要', wageLine: '収入', capLeft: '今日のワーホリ収入の上限',
+      plan: '今週の予定', planHint: 'マスをタップすると別の活動に変わります。1日に1週ずつ進みます。1週間ごとに疲れ −5、ホームシック +2 が別に加わります。', go: '今週をスタート', locked: '🔒 {n}：{s} {v} 必要', wageLine: '収入', capLeft: '今日のワーホリ収入の上限',
       done: '今日の1週間は終わりました', next: '次の週は明日から。畑のお世話をしましょう 🌱', result: '前回の結果', total: '今週の収入', capHit: '今日のワーホリ収入の上限に達しました', bonus: '追加勤務（ミニゲーム）', bonusHint: '自分で働くとミニゲームでコインがもっと稼げます。',
       ate: '畑の{c}を食べました', noate: '食べるものがありませんでした（畑で収穫すると食べられます）', event: '今月のできごと', needCoins: 'コインが足りません',
       endTitle: '{y}年目のまとめ', endKind: '今年の称号', endBonus: 'まとめボーナス', endNext: '{n}年目スタート', endNote: 'ワーホリ生活は続きます。コインも畑も能力もそのままです。',
@@ -42,7 +42,7 @@ window.Life = (function () {
       unlockJp: '日本語 {n} 以上で {c} の種が解放されます' },
     en: { title: 'Working Holiday Diary', date: (y, w) => 'Year ' + y + ' · Month ' + Math.ceil(w / (52 / 12)) + ' · Wk ' + w, tabs: { week: 'This week', mis: 'Missions', farm: 'Garden', me: 'Me' }, close: 'Close',
       class: 'Japanese class', rest: 'Rest & meals', tour: 'Sightseeing', classD: 'Japanese↑ · Fatigue↑', restD: 'Fatigue↓ · Homesick↓ (eating your harvest helps more)', tourD: 'Homesick↓ · Charm↑', jobD: (b) => 'Base ~' + b + ' 🪙 · Fatigue↑',
-      plan: "This week's plan", planHint: 'Tap a slot to change the activity. One week per day.', go: 'Start the week', locked: '🔒 {n}: needs {s} {v}', wageLine: 'Income', capLeft: "Today's working-holiday income limit",
+      plan: "This week's plan", planHint: 'Tap a slot to change the activity. One week per day. Each week also adds Fatigue −5 and Homesick +2.', go: 'Start the week', locked: '🔒 {n}: needs {s} {v}', wageLine: 'Income', capLeft: "Today's working-holiday income limit",
       done: "You've finished today's week", next: 'The next week starts tomorrow. Tend your garden meanwhile 🌱', result: 'Last week', total: "This week's income", capHit: "Today's income limit reached", bonus: 'Extra shift (mini-game)', bonusHint: 'Work it yourself to earn more coins in the mini-game.',
       ate: 'You ate your homegrown {c}', noate: 'Nothing to eat (harvest from your garden first)', event: "This month's story", needCoins: 'Not enough coins',
       endTitle: 'Year {y} wrap-up', endKind: 'Title of the year', endBonus: 'Wrap-up bonus', endNext: 'Start year {n}', endNote: 'Your working holiday goes on. Coins, garden and stats carry over.',
@@ -99,12 +99,16 @@ window.Life = (function () {
     { e: '🧓', n: { ko: '단골손님 아저씨', ja: '常連のおじさん', en: 'A regular customer' }, t: { ko: '{s}, 아세요? 이 동네 사람들이 자주 가는 곳이에요. 한번 가 보세요.', ja: '{s}って知ってる？この辺の人がよく行く場所だよ。ぜひ行ってみて。', en: 'Do you know {s}? Locals go there all the time. Give it a try.' } },
     { e: '🧑‍💼', n: { ko: '부동산 중개인 다나베', ja: '不動産の田辺さん', en: 'Realtor Mr. Tanabe' }, t: { ko: '', ja: '', en: '' } },
     { e: '👩', n: { ko: '이웃 주민 야마다 씨', ja: 'ご近所の山田さん', en: 'Neighbor Ms. Yamada' }, t: { ko: '', ja: '', en: '' } },
+    { e: '🧑‍✈️', n: { ko: '하카타역 역무원 사토', ja: '博多駅の駅員・佐藤', en: 'Station staff Sato' }, t: { ko: '', ja: '', en: '' } },
   ];
 
   // 명소별 사연: s=보낸 사람(SENDERS 번호). 첫 두 곳(하카타역·캐널시티)은 처음부터 열리고, 나머지는 2주(게임 시간)마다 한 곳씩 편지로 열린다.
   const STORY = {
     canal: { s: 1, ko: '학원 다니기 시작했다며? 우리 편의점 알바 잘 하고 있고! 쉬는 날엔 캐널시티에도 들러 봐. 운하 한가운데서 분수 쇼를 하는데 손님들이 다 그 얘기만 해. 구경하다 배고프면 라멘 스타디움도 있어!', ja: '学校に通い始めたんだって？バイトもがんばってるね！休みの日はキャナルシティにも寄ってみて。運河の真ん中で噴水ショーをやってて、お客さんはみんなその話ばかり。お腹が空いたらラーメンスタジアムもあるよ！', en: "I heard you started language school — and you're doing great at the shop too! On your day off, stop by Canal City. They run a fountain show right on the canal and our customers can't stop talking about it. There's a ramen food hall inside too!" },
-    hakata: { s: 0, ko: '후쿠오카에 잘 도착했군요! 집주인 사사키예요. 우리 집 옥상에 작은 텃밭이 있어요. 마음껏 키워도 좋아요. 딸기 모종도 몇 개 놔 뒀답니다. 집에 오기 전에 먼저 하카타역에 가서 교통카드부터 만들어 오세요. 지하철과 버스에 꼭 필요해요.', ja: '福岡に無事着いたのですね！大家の佐々木です。うちの屋上に小さな畑があります。自由に育てて構いませんよ。いちごの苗もいくつか置いておきました。家に来る前に、まず博多駅で交通カードを作っておいで。地下鉄やバスに必ず必要です。', en: "So glad you arrived safely! This is Ms. Sasaki, your landlady. There's a little garden on our roof — grow whatever you like, and I left some strawberry seedlings. Before coming home, go to Hakata Station and get a transit card first; you'll need it for the subway and buses." },
+    garden: { s: 0, ko: '집에 잘 도착했군요! 집주인 사사키예요. 옥상에 작은 텃밭이 있어요. 마음껏 키워도 좋아요. 딸기 모종 2개를 놔 뒀으니, 🧳 버튼의 텃밭 탭에서 심어 보세요. 심는 법과 물 주는 법부터 같이 익혀 봐요.', ja: '無事に着いたのですね！大家の佐々木です。屋上に小さな畑があります。自由に育てて構いませんよ。いちごの苗を2つ置いておいたので、🧳ボタンの畑タブで植えてみてください。植え方と水やりから一緒に覚えましょう。', en: "So glad you arrived safely! This is Ms. Sasaki. There's a little garden on the roof — grow whatever you like. I left 2 strawberry seedlings; plant them in the Garden tab under the 🧳 button. Let's learn planting and watering first." },
+    hakata: { s: 0, ko: '텃밭 가꾸는 법을 익혔군요, 잘했어요! 이제 하카타역에 가서 교통카드를 만들어 오세요. 지하철과 버스에 꼭 필요해요. 역 안에는 먹을 곳도 많으니 구경도 하고 오세요.', ja: '畑の世話の仕方を覚えましたね、えらいわ！次は博多駅で交通カードを作ってきてください。地下鉄やバスに必ず必要です。駅の中は食べるところもたくさんあるので、見物してらっしゃい。', en: "You've learned how to tend the garden — well done! Next, go to Hakata Station and get a transit card; you'll need it for the subway and buses. There are lots of places to eat inside, so look around too." },
+    cats: { s: 7, ko: '안녕하세요, 하카타역 역무원 사토예요. 요즘 역 안에 길고양이가 자꾸 들어와서 곤란해요. 시간 날 때 하카타역에서 고양이 돕기를 도와주지 않을래요? 사례도 드릴게요. (하카타역에 고양이 게임이 열렸어요!)', ja: 'こんにちは、博多駅の駅員の佐藤です。最近、駅の中に野良猫がよく入ってきて困っています。時間のあるときに、博多駅で猫の保護を手伝ってもらえませんか？お礼もします。（博多駅で猫ゲームが遊べるようになりました！）', en: "Hello, this is Sato from Hakata Station. Stray cats keep wandering into the station and we're short-handed. Could you help out when you have time? We'll pay you for it. (The cat game is now open at Hakata Station!)" },
+    crane: { s: 1, ko: '캐널시티 게임센터 인형뽑기 코너에 일손이 부족하대! 쉬는 날 잠깐 도와주면 용돈도 벌 수 있어. 같이 해 보자. (캐널시티에서 인형 알바가 열렸어요!)', ja: 'キャナルシティのゲームセンターのクレーンゲームコーナー、人手が足りないんだって！休みの日に少し手伝えばお小遣いも稼げるよ。一緒にやってみよう。（キャナルシティでぬいぐるみバイトが遊べるようになりました！）', en: "The Canal City arcade crane-game corner is short-handed! If you help out on a day off you can earn some pocket money. Let's try it together. (The plush job is now open at Canal City!)" },
     neighbor: { s: 6, ko: '안녕하세요, 옆집 야마다예요. 이사 오셨다고 들었어요! 일본어를 배우고 싶다면 근처 일본어 학원에 등록해 보세요. 외국인 학생이 많고 선생님이 친절하다고 동네에서 소문이 났어요.', ja: 'こんにちは、隣の山田です。引っ越してきたと聞きました！日本語を学びたいなら、近所の日本語学校に登録してみてください。外国人の生徒さんが多く、先生も親切だとご近所で評判ですよ。', en: "Hello, I'm Yamada from next door. I heard you just moved in! If you want to learn Japanese, try enrolling at the language school nearby. It has lots of foreign students, and the teachers are known around here for being kind." },
     school: { s: 2, ko: '야마다 씨 소개로 등록해 주셔서 감사해요! 일본어 학원 강사 다나카예요. 수업 외에도 알려 드릴 게 있어요. 학원 근처 편의점에서 알바생을 구하는데, 제가 소개해 뒀어요. 이제 이번 주 일정에 편의점 알바를 넣을 수 있어요. 일하면서 일본어도 쓰면 실력이 쑥쑥 늘 거예요.', ja: '山田さんのご紹介で登録してくださり、ありがとうございます！日本語学校講師の田中です。授業のほかにお知らせが。学校の近くのコンビニでバイトを募集していて、私が紹介しておきました。今週の予定にコンビニのバイトを入れられます。働きながら日本語を使えば、ぐんぐん上達しますよ。', en: "Thank you for enrolling through Ms. Yamada! This is Tanaka from the language school. One more thing: the convenience store near school needs a part-timer, and I put in a good word for you. You can now add the convenience store job to your weekly plan. Using Japanese on the job will make you improve fast." },
     tenjin: { s: 3, ko: '나 텐진에서 면접 본 곳에 합격했어! 축하하는 의미로 한턱낼게. 지하상가가 엄청 커서 길 잃기 쉬우니까 조심하고, 도착하면 카페부터 같이 가자.', ja: '天神で受けた面接に合格したよ！お祝いにごちそうするね。地下街がすごく広くて迷いやすいから気をつけて。着いたらまずカフェに行こう。', en: "I passed the interview I had in Tenjin! Let me treat you to celebrate. The underground mall is huge and easy to get lost in, so be careful. Let's grab coffee when you arrive." },
@@ -134,9 +138,9 @@ window.Life = (function () {
     { e: '✈️', t: { ko: '후쿠오카 공항에 도착했어요', ja: '福岡空港に到着しました', en: 'Landed at Fukuoka Airport' }, d: { ko: '1년짜리 워킹홀리데이 비자와 캐리어 하나, 그리고 두근거리는 마음. 오늘부터 후쿠오카가 내 집이에요.', ja: '1年間のワーキングホリデービザとスーツケース一つ、そしてドキドキする気持ち。今日から福岡が私の家です。', en: 'A one-year working holiday visa, one suitcase, and a racing heart. From today Fukuoka is home.' } },
     { e: '🔑', from: SENDERS[5], t: { ko: '환영합니다! 계약이 끝났어요', ja: 'ようこそ！契約が完了しました', en: 'Welcome! Contract signed' }, d: { ko: '후쿠오카에 오신 걸 환영합니다! 계약은 잘 마무리됐고 열쇠는 봉투에 넣어 뒀어요. 먼저 공항 주변을 한 바퀴 둘러보며 도시 분위기를 느껴 보세요. 길은 화면 아래 📍 표시를 따라가면 돼요. — 다나베', ja: '福岡へようこそ！契約は無事に完了し、鍵は封筒に入れておきました。まずは空港のまわりをひと回りして、街の雰囲気を感じてみてください。道は画面下の📍を目印にどうぞ。— 田辺', en: 'Welcome to Fukuoka! The contract is all done and your key is in the envelope. First, take a stroll around the airport and get a feel for the city. Just follow the 📍 at the bottom of the screen. — Tanabe' } },
   ];
-  Object.assign(TX.ko, { jobLock: '🔒 일본어 학원에 등록하면 알바를 소개받아요', goal: '현재 목표', goalNone: '새 문자를 기다리는 중이에요. 한두 주 뒤에 소식이 와요 ✉️', goalAll: '후쿠오카의 명소를 모두 돌아봤어요!', gotIt: '알겠어요, 가 볼게요!', introNext: '다음', introStart: '시작하기', letters: '받은 문자', newMsg: '새 메시지가 도착했어요', questDone: '목표 달성!', noLetters: '아직 받은 문자가 없어요', goLook: '지도 아래 📍을 따라가요' });
-  Object.assign(TX.ja, { jobLock: '🔒 日本語学校に登録するとバイトを紹介してもらえます', goal: '今の目標', goalNone: '新しいメッセージを待っています。1〜2週間後に届きます ✉️', goalAll: '福岡の名所をすべて巡りました！', gotIt: '了解、行ってみます！', introNext: '次へ', introStart: 'はじめる', letters: '届いたメッセージ', newMsg: '新しいメッセージが届きました', questDone: '目標達成！', noLetters: 'まだメッセージはありません', goLook: '画面下の📍を目指そう' });
-  Object.assign(TX.en, { jobLock: '🔒 Enroll at the language school to get a job introduction', goal: 'Current goal', goalNone: 'Waiting for a new text. News arrives in a week or two ✉️', goalAll: "You've visited every landmark in Fukuoka!", gotIt: "Got it, I'll go!", introNext: 'Next', introStart: 'Start', letters: 'Messages', newMsg: 'You got a new message', questDone: 'Goal reached!', noLetters: 'No messages yet', goLook: 'Follow the 📍 at the bottom' });
+  Object.assign(TX.ko, { tutGo: '텃밭 보러 가기', tutGoal: '텃밭에서 딸기를 심고 물을 줘요', tutDone: '텃밭 가꾸기를 익혔어요!', tutTitle: '텃밭 가꾸는 법', tut1: '딸기 모종 심기', tut1d: '아래 빈 밭을 눌러 심어요. 집주인이 준 모종 2개는 공짜예요. 씨앗은 보통 동전을 내고 사요.', tut2: '물 주기', tut2d: '💧 버튼을 누르면 동전을 내고 자라는 시간이 줄어요. (딸기는 2분 단축 · 2동전)', tut3: '기다렸다 수확하기', tut3d: '다 자라면 수확해서 동전을 벌어요. 앱을 꺼 둬도 시간이 지나면 자라요.', jobLock: '🔒 일본어 학원에 등록하면 알바를 소개받아요', goal: '현재 목표', goalNone: '새 문자를 기다리는 중이에요. 한두 주 뒤에 소식이 와요 ✉️', goalAll: '후쿠오카의 명소를 모두 돌아봤어요!', gotIt: '알겠어요, 가 볼게요!', introNext: '다음', introStart: '시작하기', letters: '받은 문자', newMsg: '새 메시지가 도착했어요', questDone: '목표 달성!', noLetters: '아직 받은 문자가 없어요', goLook: '지도 아래 📍을 따라가요' });
+  Object.assign(TX.ja, { tutGo: '畑を見に行く', tutGoal: '畑でいちごを植えて水をやろう', tutDone: '畑の世話を覚えました！', tutTitle: '畑の世話のしかた', tut1: 'いちごの苗を植える', tut1d: '下の空の畑をタップして植えます。大家さんがくれた苗2つは無料です。種は普通コインで買います。', tut2: '水やり', tut2d: '💧ボタンでコインを払うと、育つ時間が縮まります。（いちごは2分短縮・2コイン）', tut3: '待って収穫する', tut3d: '育ったら収穫してコインを稼ぎます。アプリを閉じていても時間が経てば育ちます。', jobLock: '🔒 日本語学校に登録するとバイトを紹介してもらえます', goal: '今の目標', goalNone: '新しいメッセージを待っています。1〜2週間後に届きます ✉️', goalAll: '福岡の名所をすべて巡りました！', gotIt: '了解、行ってみます！', introNext: '次へ', introStart: 'はじめる', letters: '届いたメッセージ', newMsg: '新しいメッセージが届きました', questDone: '目標達成！', noLetters: 'まだメッセージはありません', goLook: '画面下の📍を目指そう' });
+  Object.assign(TX.en, { tutGo: 'Go see the garden', tutGoal: 'Plant strawberries and water them', tutDone: 'You learned the garden basics!', tutTitle: 'How to tend the garden', tut1: 'Plant a strawberry seedling', tut1d: 'Tap an empty plot below. The 2 seedlings from your landlady are free; normally seeds cost coins.', tut2: 'Water it', tut2d: 'Tap 💧 to pay coins and shorten the growing time. (Strawberry: −2 min for 2 coins)', tut3: 'Wait, then harvest', tut3d: 'When it is ready, harvest it for coins. It keeps growing even when the app is closed.', jobLock: '🔒 Enroll at the language school to get a job introduction', goal: 'Current goal', goalNone: 'Waiting for a new text. News arrives in a week or two ✉️', goalAll: "You've visited every landmark in Fukuoka!", gotIt: "Got it, I'll go!", introNext: 'Next', introStart: 'Start', letters: 'Messages', newMsg: 'You got a new message', questDone: 'Goal reached!', noLetters: 'No messages yet', goLook: 'Follow the 📍 at the bottom' });
 
   let tab = 'week';
 
@@ -152,11 +156,14 @@ window.Life = (function () {
       while (l.story.idx < CHAIN.length && l.story.open.includes(CHAIN[l.story.idx])) l.story.idx++;
     }
     if (l.story.neighbor === undefined) l.story.neighbor = !!l.story.school;
+    if (l.story.garden === undefined) { l.story.garden = l.story.tutDone = l.story.idx >= 2 || !!l.story.school; }
+    l.story.tut = l.story.tut || {}; l.story.unlock = l.story.unlock || {};
     if (l.story.jobs === undefined) { l.story.jobs = l.story.school = !!l.story.intro; }
     return l;
   }
   const save = () => Store.set('life', st());
-  const canPlay = () => { const l = st(); return l.lastDay !== today() && !l.end; };
+  const SLOT_MS = 4 * 3600 * 1000;
+  const canPlay = () => { const l = st(); return !l.run && l.lastDay !== today() && !l.end; };
   const meets = (job, l) => !!(l.story && l.story.jobs) && Object.keys(job.need).every((k) => l.stats[k] >= job.need[k]);
   const jobOf = (id) => JOBS.find((j) => j.id === id);
   function pay(n) { const l = st(), g = Math.max(0, Math.min(n, LIFE_CAP - l.daily.earned)); if (g > 0) { l.daily.earned += g; Store.addCoins(g, 'life', true); } save(); UI.refresh(); return g; }
@@ -171,14 +178,15 @@ window.Life = (function () {
   const absWeek = () => { const l = st(); return (l.year - 1) * WEEKS + l.week; };
   const target = () => (targetId() ? spotOf(targetId()) : null);
   const refreshWorld = () => { if (window.refreshShopLabels) window.refreshShopLabels(); };
-  const letterTitle = (id) => (id === 'neighbor' ? tr({ ko: '이웃 주민의 인사', ja: 'ご近所のあいさつ', en: 'Greeting from next door' }) : id === 'school' ? tr({ ko: '일본어 학원 등록', ja: '日本語学校の入学', en: 'Language school' }) : spotName(id));
+  const letterTitle = (id) => (id === 'garden' ? tr({ ko: '옥상 텃밭 안내', ja: '屋上の畑のご案内', en: 'About the roof garden' }) : id === 'cats' ? tr({ ko: '역 고양이 소동', ja: '駅の猫騒動', en: 'Station cat trouble' }) : id === 'crane' ? tr({ ko: '캐널시티 게임센터', ja: 'キャナルシティのゲーセン', en: 'Canal City arcade' }) : id === 'neighbor' ? tr({ ko: '이웃 주민의 인사', ja: 'ご近所のあいさつ', en: 'Greeting from next door' }) : id === 'school' ? tr({ ko: '일본어 학원 등록', ja: '日本語学校の入学', en: 'Language school' }) : spotName(id));
   function letterOf(id) { const sty = STORY[id]; if (sty) return { from: SENDERS[sty.s], text: sty[lang()] || sty.ko }; const i = CHAIN.indexOf(id), snd = SENDERS[(i < 0 ? 0 : i) % SENDERS.length]; return { from: snd, text: tr(snd.t).replace('{s}', spotName(id)) }; }
   function letterHtml(from, title, text, btn, act, page) {
     return '<div class="farm life"><div class="lLetter"><div class="lFrom"><span class="ic">' + from.e + '</span><div><b>' + esc(title) + '</b></div></div><p>' + esc(text) + '</p></div>' +
-      '<div class="fBtns"><button class="btnBig p" data-act="' + act + '"' + (page !== undefined ? ' data-p="' + page + '"' : '') + '>' + esc(btn) + '</button></div></div>';
+      (btn ? '<div class="fBtns"><button class="btnBig p" data-act="' + act + '"' + (page !== undefined ? ' data-p="' + page + '"' : '') + '>' + esc(btn) + '</button></div>' : '') + '</div>';
   }
   function showModalStory(h) { UI.showModal(h); $('modalBody').onclick = onClick; }
   function showIntro(p) {
+    if (p === 0 && window.Cutscene) { Cutscene.story('arrive', () => showIntro(1)); return; }
     const t = T(), pg = INTRO[p], last = p === INTRO.length - 1;
     if (pg.from) { showModalStory(letterHtml(pg.from, tr(pg.t) + ' · ' + tr(pg.from.n), tr(pg.d), last ? t.introStart : t.introNext, 'intro', p)); return; }
     showModalStory('<div class="farm life"><div class="lEnd"><div class="lEndIc">' + pg.e + '</div><h3>' + esc(tr(pg.t)) + '</h3><p>' + esc(tr(pg.d)) + '</p></div><div class="fBtns"><button class="btnBig p" data-act="intro" data-p="' + p + '">' + esc(t.introNext) + '</button></div></div>');
@@ -189,10 +197,30 @@ window.Life = (function () {
     const l = st(), s = l.story; s.intro = true; if (!s.open.includes(CHAIN[0])) s.open.push(CHAIN[0]); s.idx = 1; s.nextAbs = 0;
     save(); UI.closeModal(); refreshWorld(); sfxOk();
   }
+  function showMsg(id, act) { const lt = letterOf(id), t = T(); showModalStory(letterHtml(lt.from, t.newMsg + ' · ' + tr(lt.from.n), lt.text, act === 'tutgo' ? t.tutGo : t.gotIt, act || 'storyok')); }
+  function onFarm(kind) { // 농장에서 심기·물주기를 하면 튜토리얼이 진행된다
+    const s = st().story; if (!s.garden || s.tutDone) return; s.tut[kind] = true;
+    if (s.tut.plant && s.tut.water) { s.tutDone = true; save(); UI.toast('🌱 ' + T().tutDone); } else save();
+  }
+  function tutHtml(l) {
+    const s = l.story, t = T(); if (!s.garden || s.tutDone) return '';
+    const row = (ok, ic, b, d) => '<div class="fRow2"><span class="ic">' + (ok ? '✅' : ic) + '</span><div class="tx"><b>' + esc(b) + '</b><small>' + esc(d) + '</small></div></div>';
+    return '<div class="lTut"><h3>🌱 ' + esc(t.tutTitle) + '</h3><div class="lList">' + row(s.tut.plant, '🌱', t.tut1, t.tut1d) + row(s.tut.water, '💧', t.tut2, t.tut2d) + row(false, '🧺', t.tut3, t.tut3d) + '</div></div>';
+  }
+  const gameOpen = (id) => (id === 'cats' || id === 'crane' ? !!st().story.unlock[id] : true);
   function deliver() { // 목표가 없고 다음 소식이 올 차례면 편지를 한 통 받는다(열릴 곳을 열고 목표로 삼음)
-    const l = st(), s = l.story; if (!s.intro || targetId()) return false;
+    const l = st(), s = l.story; if (!s.intro) return false;
+    if (s.school) { // 미니게임 입구는 이야기로 하나씩 열린다
+      for (const [k, wk] of [['cats', 5], ['crane', 9]]) if (!s.unlock[k] && absWeek() >= wk) { s.unlock[k] = true; s.letters.push(k); save(); showMsg(k); sfxOk(); return true; }
+    }
+    if (targetId()) return false;
+    if (!s.garden) { // 공항을 다녀오면: 집주인이 텃밭 모종을 알리고 심는 법을 배우게 한다
+      s.garden = true; s.letters.push('garden'); const fm = window.Farm && Farm.state(); if (fm) { fm.free = (fm.free || 0) + 2; Store.set('farm', fm); }
+      save(); showMsg('garden', 'tutgo'); sfxOk(); return true;
+    }
+    if (!s.tutDone) return false;
     if (s.idx >= 2 && !s.neighbor) { s.neighbor = true; s.letters.push('neighbor'); save(); const lt1 = letterOf('neighbor'), t1 = T(); showModalStory(letterHtml(lt1.from, t1.newMsg + ' · ' + tr(lt1.from.n), lt1.text, t1.gotIt, 'storyok')); sfxOk(); return true; }
-    if (s.idx >= 2 && !s.school) { s.school = true; s.jobs = true; s.letters.push('school'); s.nextAbs = absWeek() + GAP; save(); const lt0 = letterOf('school'), t0 = T(); showModalStory(letterHtml(lt0.from, t0.newMsg + ' · ' + tr(lt0.from.n), lt0.text, t0.gotIt, 'storyok')); sfxOk(); return true; }
+    if (s.idx >= 2 && !s.school) { s.school = true; s.jobs = true; s.letters.push('school'); s.nextAbs = absWeek() + GAP; save(); const lt0 = letterOf('school'), t0 = T(), fin0 = () => showModalStory(letterHtml(lt0.from, t0.newMsg + ' · ' + tr(lt0.from.n), lt0.text, t0.gotIt, 'storyok')); if (window.Cutscene) Cutscene.story('school', fin0); else fin0(); sfxOk(); return true; }
     if (s.idx >= CHAIN.length) return false;
     const early = s.idx < 2; // 공항을 다녀오면 곧바로 다음 문자(하카타역)
     if (!early && absWeek() < (s.nextAbs || 0)) return false;
@@ -302,34 +330,77 @@ window.Life = (function () {
 
   // ---- 주 진행 ----
   function pickEvent(l) { const n = (l.year - 1) * 13 + Math.floor((l.week - 1) / 4); return n % EVENTS.length; }
+  // 하루 = 한 주. 일정 3칸이 실제 시간으로 4시간씩 차례로 진행되고, 칸이 끝날 때마다 그 칸의 결과가 반영된다(접속하지 않아도 시간이 지나면 처리).
   function startWeek() {
     const l = st(); if (!canPlay()) return;
     planOk(l);
-    const d = { jp: 0, sta: 0, svc: 0, chm: 0, fat: 0, hs: 0 }, add = (o) => Object.keys(o).forEach((k) => { d[k] += o[k]; });
-    const wageMul = l.fat >= 80 ? 0.6 : l.fat >= 60 ? 0.85 : 1, classMul = l.hs >= 80 ? 0.5 : 1;
-    const lines = []; let wage = 0; const pantry = Object.assign({}, l.pantry);
-    l.plan.forEach((a) => {
-      if (a === 'class') { const g = { jp: Math.round(4 * classMul), fat: 8 }; add(g); lines.push({ a, d: g }); }
-      else if (a === 'rest') {
-        const g = { fat: -25, hs: -6 }; let eat = null;
-        for (const c of EAT_ORDER) { if ((pantry[c] || 0) > 0) { eat = c; pantry[c]--; break; } }
-        if (eat) add(EAT[eat]); add(g); lines.push({ a, d: g, eat });
-      } else if (a === 'tour') { const g = { hs: -14, chm: 3, fat: 6 }; add(g); lines.push({ a, d: g }); }
-      else { const j = jobOf(a.slice(4)); const w = Math.round(j.base * (1 + (l.stats.jp + l.stats.svc) / 200) * wageMul); wage += w; const g = Object.assign({ fat: 12, hs: 3 }, j.gain); add(g); lines.push({ a, d: g, wage: w }); }
-    });
-    d.fat -= 5; d.hs += 2; // 한 주를 보내며 자연스럽게 생기는 변화
-    l.pantry = pantry;
-    ['jp', 'sta', 'svc', 'chm'].forEach((k) => { l.stats[k] = clamp(l.stats[k] + d[k]); });
-    l.fat = clamp(l.fat + d.fat); l.hs = clamp(l.hs + d.hs);
-    const paid = pay(wage);
-    l.last = { year: l.year, week: l.week, lines, wage, paid, capHit: paid < wage, jobs: l.plan.filter((a) => a.startsWith('job:')).map((a) => a.slice(4)).filter((v, i, arr) => arr.indexOf(v) === i) };
-    l.lastDay = today(); track('week', 1); lines.forEach((ln) => { if (ln.a === 'class') track('class', 1); else if (ln.a.startsWith('job:')) track('job', 1); });
-    if (l.week >= WEEKS) { l.end = makeEnding(l); } else {
-      l.week++;
-      if ((l.week - 1) % 4 === 0) l.ev = { i: pickEvent(l) };
-    }
-    save(); sfxOk(); render();
+    l.run = { t0: Date.now(), plan: l.plan.slice(), n: 0, res: { year: l.year, week: l.week, lines: [], wage: 0, paid: 0, capHit: false, jobs: l.plan.filter((x) => x.startsWith('job:')).map((x) => x.slice(4)).filter((v, i, arr) => arr.indexOf(v) === i) } };
+    l.lastDay = today(); save(); settle(); sfxOk(); render();
   }
+  function applySlot(l, r) {
+    const a = r.plan[r.n], wageMul = l.fat >= 80 ? 0.6 : l.fat >= 60 ? 0.85 : 1, classMul = l.hs >= 80 ? 0.5 : 1;
+    let g, wage = 0, eat = null;
+    if (a === 'class') g = { jp: Math.round(4 * classMul), fat: 8 };
+    else if (a === 'rest') { g = { fat: -25, hs: -6 }; for (const c of EAT_ORDER) { if ((l.pantry[c] || 0) > 0) { eat = c; l.pantry[c]--; break; } } }
+    else if (a === 'tour') g = { hs: -14, chm: 3, fat: 6 };
+    else { const j = jobOf(a.slice(4)); wage = Math.round(j.base * (1 + (l.stats.jp + l.stats.svc) / 200) * wageMul); g = Object.assign({ fat: 12, hs: 3 }, j.gain); }
+    const d = Object.assign({}, g); if (eat) Object.keys(EAT[eat]).forEach((k) => { d[k] = (d[k] || 0) + EAT[eat][k]; });
+    ['jp', 'sta', 'svc', 'chm'].forEach((k) => { l.stats[k] = clamp(l.stats[k] + (d[k] || 0)); });
+    l.fat = clamp(l.fat + (d.fat || 0)); l.hs = clamp(l.hs + (d.hs || 0));
+    r.res.lines.push({ a, d: g, eat, wage: wage || undefined });
+    if (wage) { const p = pay(wage); r.res.wage += wage; r.res.paid += p; if (p < wage) r.res.capHit = true; }
+    if (a === 'class') track('class', 1); else if (a.startsWith('job:')) track('job', 1);
+  }
+  function finishWeek(l, r) {
+    l.fat = clamp(l.fat - 5); l.hs = clamp(l.hs + 2); // 한 주를 보내며 자연스럽게 생기는 변화
+    l.last = r.res; l.run = null; track('week', 1);
+    if (l.week >= WEEKS) { l.end = makeEnding(l); } else { l.week++; if ((l.week - 1) % 4 === 0) l.ev = { i: pickEvent(l) }; }
+    sfxOk();
+  }
+  function settle() { // 지난 시간만큼 칸을 처리. 바뀐 게 있으면 true
+    const l = st(), r = l.run; if (!r) return false; let ch = false;
+    while (r.n < SLOTS && Date.now() >= r.t0 + (r.n + 1) * SLOT_MS) { applySlot(l, r); r.n++; ch = true; }
+    if (r.n >= SLOTS) { finishWeek(l, r); ch = true; }
+    if (ch) save(); return ch;
+  }
+  const RT = {
+    now: MP('지금', '今', 'Now'), ing: MP('{n} 중', '{n}中', '{n} in progress'), next: MP('다음 칸까지 {t}', '次のマスまで {t}', 'Next slot in {t}'),
+    hint: MP('칸마다 실제 시간으로 4시간씩 걸려요. 앱을 꺼 두어도 시간이 지나면 진행돼요.', '1マスにつき実時間で4時間かかります。アプリを閉じていても時間が経てば進みます。', 'Each slot takes 4 real hours. It keeps going even when the app is closed.'),
+    wait: MP('대기', '待機', 'Waiting'), doing: MP('진행 중', '進行中', 'In progress'),
+  };
+  function fmtMs(ms) { const m = Math.max(1, Math.ceil(ms / 60000)), h = Math.floor(m / 60), mm = m % 60, L = lang(); return L === 'ja' ? (h ? h + '時間' : '') + mm + '分' : L === 'en' ? (h ? h + 'h ' : '') + mm + 'm' : (h ? h + '시간 ' : '') + mm + '분'; }
+  // 도트 아이콘(16x16): 이모지 대신 코드로 그린 픽셀 그림. 지도 위 말풍선과 허브 카드가 같이 쓴다.
+  const K = '#2b2b3a';
+  const ICON_DRAW = {
+    class(p) { p(1, 3, 14, 11, K); p(2, 4, 6, 8, '#fff7e0'); p(8, 4, 6, 8, '#fff7e0'); p(7, 4, 2, 8, '#d9c9a3'); [6, 8, 10].forEach((y) => { p(3, y, 4, 1, '#94a3b8'); p(9, y, 4, 1, '#94a3b8'); }); p(1, 12, 14, 2, '#3b82f6'); p(1, 14, 14, 1, K); },
+    store(p) { p(2, 2, 12, 12, K); p(3, 7, 10, 6, '#eef2f7'); for (let i = 0; i < 6; i++) p(3 + i * 2, 3, 2, 4, i % 2 ? '#fff' : '#e5484d'); p(6, 9, 4, 4, '#7dd3fc'); p(4, 8, 1, 2, '#94a3b8'); p(11, 8, 1, 2, '#94a3b8'); p(2, 14, 12, 1, K); },
+    fish(p) { p(2, 5, 10, 7, K); p(3, 6, 8, 5, '#38bdf8'); p(4, 6, 6, 1, '#7dd3fc'); p(12, 4, 3, 9, K); p(12, 5, 2, 7, '#38bdf8'); p(5, 7, 1, 1, K); p(3, 12, 2, 1, K); },
+    work(p) { p(6, 3, 4, 3, K); p(7, 4, 2, 1, '#fff'); p(2, 6, 12, 8, K); p(3, 7, 10, 6, '#b7791f'); p(3, 9, 10, 1, K); p(7, 9, 2, 2, '#ffd84d'); },
+    rest(p) { for (let y = 2; y <= 12; y++) { const h = Math.floor((y - 2) * 0.62) + 1; p(8 - h - 1, y, h * 2 + 2, 1, K); p(8 - h, y, h * 2, 1, '#fff'); } p(2, 13, 12, 1, K); p(6, 9, 4, 4, '#1f2937'); p(7, 7, 2, 1, '#cbd5e1'); },
+    tour(p) { p(4, 3, 4, 2, K); p(2, 5, 12, 9, K); p(3, 6, 10, 7, '#64748b'); p(5, 7, 6, 5, K); p(6, 8, 4, 3, '#7dd3fc'); p(7, 8, 2, 1, '#fff'); p(11, 6, 2, 1, '#ffd84d'); },
+  };
+  const pixOf = (a) => (a === 'class' ? 'class' : a === 'rest' ? 'rest' : a === 'tour' ? 'tour' : a === 'job:crane' ? 'store' : a === 'job:fishing' ? 'fish' : 'work');
+  const iconCache = {};
+  function iconCanvas(key) { // 16x16 캔버스(캐시 없음, 호출한 쪽이 보관)
+    const c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d');
+    (ICON_DRAW[key] || ICON_DRAW.work)((a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); }); return c;
+  }
+  const iconUrl = (key) => iconCache[key] || (iconCache[key] = iconCanvas(key).toDataURL());
+  function activity() { // 지금 하고 있는 활동(지도 위 캐릭터·허브 카드에 보여 줌). 없으면 null
+    const l = st(), r = l.run; if (!r) return null; const a = r.plan[Math.min(r.n, SLOTS - 1)];
+    return { a, kind: a.startsWith('job:') ? 'job' : a, icon: actIcon(a), pix: pixOf(a), name: actName(a), i: r.n };
+  }
+  function runHtml(l) {
+    const r = l.run, ac = activity(), left = r.t0 + (r.n + 1) * SLOT_MS - Date.now(), f = Math.max(0, Math.min(1, 1 - left / SLOT_MS));
+    let h = '<div class="lNow"><div class="lNowIc k_' + ac.kind + '"><img class="lPix" src="' + iconUrl(ac.pix) + '" alt=""></div><div class="tx"><small>' + esc(tr(RT.now)) + '</small><b>' + esc(tr(RT.ing).replace('{n}', ac.name)) + '</b><div class="fBar"><i id="lRunBar" style="width:' + Math.round(f * 100) + '%"></i></div><small id="lRunTime">' + esc(tr(RT.next).replace('{t}', fmtMs(left))) + '</small></div></div>';
+    h += '<div class="lList">' + r.plan.map((a, i) => {
+      const done = i < r.n, cur = i === r.n, ln = r.res.lines[i];
+      const sub = done && ln ? dText(ln.d) + (ln.wage ? ' · +' + ln.wage + ' 🪙' : '') : planDesc(a, l);
+      return '<div class="fRow2"><span class="ic">' + (done ? '✅' : actIcon(a)) + '</span><div class="tx"><b>' + esc(actName(a)) + '</b><small>' + esc(sub) + '</small></div><span class="chev">' + esc(done ? '' : cur ? tr(RT.doing) : tr(RT.wait)) + '</span></div>';
+    }).join('') + '</div><p class="fHint">' + esc(tr(RT.hint)) + '</p>';
+    return h;
+  }
+  function updateRun() { const r = st().run, bar = $('lRunBar'); if (!r || !bar) return; const left = r.t0 + (r.n + 1) * SLOT_MS - Date.now(); bar.style.width = Math.round(Math.max(0, Math.min(1, 1 - left / SLOT_MS)) * 100) + '%'; const tm = $('lRunTime'); if (tm) tm.textContent = tr(RT.next).replace('{t}', fmtMs(left)); }
   function makeEnding(l) {
     const s = l.stats; let key = 'steady';
     const best = [['interp', s.jp], ['host', s.svc], ['athlete', s.sta], ['traveler', s.chm]].sort((a, b) => b[1] - a[1])[0];
@@ -363,6 +434,14 @@ window.Life = (function () {
   const actIcon = (a) => (a === 'class' ? '📖' : a === 'rest' ? '🍙' : a === 'tour' ? '🚶' : jobOf(a.slice(4)).e);
   const actDesc = (a) => (a.startsWith('job:') ? T().jobD(jobOf(a.slice(4)).base) : T()[a + 'D']);
   function dText(d) { return ['jp', 'sta', 'svc', 'chm', 'fat', 'hs'].filter((k) => d[k]).map((k) => tr(STAT[k].n) + ' ' + (d[k] > 0 ? '+' : '') + d[k]).join(' · '); }
+  function planDesc(a, l) { // 칸마다 이번 주에 변하는 수치를 미리 보여 줌(startWeek 과 같은 계산)
+    const wageMul = l.fat >= 80 ? 0.6 : l.fat >= 60 ? 0.85 : 1, classMul = l.hs >= 80 ? 0.5 : 1; let d, extra = '';
+    if (a === 'class') d = { jp: Math.round(4 * classMul), fat: 8 };
+    else if (a === 'rest') { d = { fat: -25, hs: -6 }; const eat = EAT_ORDER.find((c) => (l.pantry[c] || 0) > 0); if (eat) { Object.keys(EAT[eat]).forEach((k) => { d[k] = (d[k] || 0) + EAT[eat][k]; }); extra = ' · ' + cropName(eat); } }
+    else if (a === 'tour') d = { hs: -14, chm: 3, fat: 6 };
+    else { const j = jobOf(a.slice(4)); d = Object.assign({ fat: 12, hs: 3 }, j.gain); extra = ' · ≈' + Math.round(j.base * (1 + (l.stats.jp + l.stats.svc) / 200) * wageMul) + ' 🪙'; }
+    return dText(d) + extra;
+  }
   function bar(label, v, color) { return '<div class="lBar"><span>' + esc(label) + '</span><div class="fBar"><i style="width:' + v + '%' + (color ? ';background:' + color : '') + '"></i></div><b>' + v + '</b></div>'; }
   function crops() { return (window.Farm && Farm.CROPS) || []; }
   const cropName = (id) => { const c = crops().find((x) => x.id === id); return c ? c.e + ' ' + tr(c.n) : id; };
@@ -382,10 +461,11 @@ window.Life = (function () {
     }
     let h = '';
     { const tg = target(), s = l.story;
-      h += '<div class="lGoal"><small>📍 ' + esc(t.goal) + '</small><b>' + esc(tg ? spotName(tg.id) : (s.idx >= CHAIN.length ? t.goalAll : t.goalNone)) + '</b></div>'; }
-    if (canPlay()) {
+      h += '<div class="lGoal"><small>📍 ' + esc(t.goal) + '</small><b>' + esc(s.garden && !s.tutDone ? t.tutGoal : tg ? spotName(tg.id) : (s.idx >= CHAIN.length ? t.goalAll : t.goalNone)) + '</b></div>'; }
+    if (l.run) h += runHtml(l);
+    else if (canPlay()) {
       planOk(l);
-      h += '<h3>' + esc(t.plan) + '</h3><div class="lList">' + l.plan.map((a, i) => '<div class="fRow2 tap" data-act="slot" data-i="' + i + '"><span class="ic">' + actIcon(a) + '</span><div class="tx"><b>' + esc(actName(a)) + '</b><small>' + esc(actDesc(a)) + '</small></div><span class="chev">⇄</span></div>').join('') + '</div>';
+      h += '<h3>' + esc(t.plan) + '</h3><div class="lList">' + l.plan.map((a, i) => '<div class="fRow2 tap" data-act="slot" data-i="' + i + '"><span class="ic">' + actIcon(a) + '</span><div class="tx"><b>' + esc(actName(a)) + '</b><small>' + esc(planDesc(a, l)) + '</small></div><span class="chev">⇄</span></div>').join('') + '</div>';
       const lock = l.story.jobs ? JOBS.find((j) => !meets(j, l)) : null;
       if (!l.story.jobs) h += '<p class="fSeedInfo">' + esc(t.jobLock) + '</p>';
       if (lock) { const k = Object.keys(lock.need)[0]; h += '<p class="fSeedInfo">' + esc(t.locked.replace('{n}', tr(lock.n)).replace('{s}', tr(STAT[k].n)).replace('{v}', lock.need[k])) + '</p>'; }
@@ -417,12 +497,16 @@ window.Life = (function () {
     return h;
   }
   function render() {
-    const l = st(), t = T();
+    settle(); const l = st(), t = T();
+    if (tab === 'week' && window.Cutscene) { // 새 이벤트·연말 결산은 도트 컷신을 먼저 보여 준다
+      if (l.end && !l.end.seen) { l.end.seen = true; save(); Cutscene.story('newyear', () => render()); return; }
+      if (!l.end && l.ev && !l.ev.seen) { l.ev.seen = true; save(); Cutscene.event(l.ev.i, () => render()); return; }
+    }
     const sc = $('modalBody').scrollTop;
     let h = '<div class="farm life"><div class="fHead"><div><h2>' + esc(t.title) + '</h2><p>' + esc(t.date(l.year, l.week)) + '</p></div><div class="fCoin">🪙 ' + Store.coins() + '</div></div>';
     h += '<div class="lTabs">' + ['week', 'mis', 'farm', 'me'].map((k) => '<button class="lTab' + (tab === k ? ' sel' : '') + '" data-act="tab" data-t="' + k + '">' + esc(t.tabs[k]) + ((k === 'week' && canPlay()) ? ' <i class="dot"></i>' : '') + ((k === 'mis' && misClaimable()) ? ' <i class="dot"></i>' : '') + ((k === 'farm' && window.Farm && Farm.readyCount() ? ' <i class="dot"></i>' : '')) + '</button>').join('') + '</div>';
-    h += tab === 'week' ? weekHtml(l) : tab === 'mis' ? misHtml() : tab === 'farm' ? Farm.html(true) : meHtml(l);
-    h += '<div class="fBtns"><button class="btnBig g" data-act="close">' + esc(t.close) + '</button></div></div>';
+    h += tab === 'week' ? weekHtml(l) : tab === 'mis' ? misHtml() : tab === 'farm' ? tutHtml(l) + Farm.html(true) : meHtml(l);
+    h += '</div>';
     UI.showModal(h); $('modalBody').onclick = onClick; $('modalBody').scrollTop = sc;
   }
   function onClick(e) {
@@ -438,13 +522,15 @@ window.Life = (function () {
     else if (a === 'close') UI.closeModal();
     else if (a === 'intro') introStep(+el.dataset.p);
     else if (a === 'storyok') UI.closeModal();
-    else if (a === 'letter') { const lt = letterOf(el.dataset.id), t = T(); showModalStory(letterHtml(lt.from, tr(lt.from.n), lt.text, t.close, 'close')); }
+    else if (a === 'tutgo') open('farm');
+    else if (a === 'letter') { const lt = letterOf(el.dataset.id), t = T(); showModalStory(letterHtml(lt.from, tr(lt.from.n), lt.text, '', 'close')); }
     else if (tab === 'farm' && window.Farm) Farm.handle(el);
   }
   function open(k) { if (k) tab = k; render(); }
 
   // ---- 허브 버튼의 배지: 수확할 작물 수 + 새 주 진행 가능 ----
   function tick() {
+    if (settle()) { if (UI.isOpen() && $('modalBody').querySelector('.lTabs')) render(); } else updateRun();
     if (!UI.isOpen() && !window.MINIGAME_OPEN) { const s = st().story; if (!s.intro) showIntro(0); else deliver(); }
     const b = $('btnLife'); if (!b) return; const n = (window.Farm ? Farm.readyCount() : 0) + ((canPlay() || st().ev || st().end) ? 1 : 0) + misClaimable(); b.dataset.n = n; }
   function init() {
@@ -453,6 +539,6 @@ window.Life = (function () {
     const at = $('attrib'); if (at) { at.onclick = () => { at.classList.toggle('open'); clearTimeout(at._t); if (at.classList.contains('open')) at._t = setTimeout(() => at.classList.remove('open'), 5000); }; }
     st(); planOk(st()); tick(); setInterval(tick, 1500);
   }
-  return { init, open, render, stat, perk, onHarvest, isOpen, target, onVisit, updateQuest, state: () => st() };
+  return { init, open, render, activity, iconCanvas, onFarm, gameOpen, stat, perk, onHarvest, isOpen, target, onVisit, updateQuest, state: () => st() };
 })();
 Life.init();

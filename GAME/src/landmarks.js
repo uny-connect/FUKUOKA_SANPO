@@ -967,10 +967,12 @@ window.Landmarks = (function () {
       const g = roundGfx(scene.make.graphics({ add: false }));
       g.fillStyle(0xffffff).fillCircle(4, 4, 3).fillRect(1, 3, 6, 2); g.generateTexture('puff', 8, 8); g.destroy();
     }
+    const arr = [];
     for (let i = 0; i < 3; i++) {
-      const p = scene.add.image(x + (i - 1) * 3, y, 'puff').setDepth(depth).setAlpha(0);
+      const p = scene.add.image(x + (i - 1) * 3, y, 'puff').setDepth(depth).setAlpha(0); arr.push(p);
       scene.tweens.add({ targets: p, y: y - 22, x: p.x + (i % 2 ? 4 : -4), alpha: { from: 0.8, to: 0 }, scale: { from: 0.6, to: 1.3 }, duration: 1800, delay: i * 600, repeat: -1, ease: 'Sine.easeOut' });
     }
+    return arr;
   }
 
   return { make, shop, randomShop, special, specialOrigin, TOWER_ORIGIN_Y, yatai, steam, SHOP_ORIGIN_Y, SHOP_SCALE: 1 / SS, SHOP_CATS: CATS.length, YATAI_ORIGIN_Y, YATAI_VARIANTS: YATAI_VAR.length, EXTRA };

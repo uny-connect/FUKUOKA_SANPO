@@ -428,7 +428,7 @@ class WalkScene extends Phaser.Scene {
   }
 
   drawShops() {
-    this.shops = []; this.vacant = [];
+    this.shops = []; this.vacant = []; this.lockShops = []; // 아직 열리지 않은 곳의 점포는 빈 점포 모습으로 둔다
     Object.keys(ADS).forEach((id, i) => {
       const s = SPOTS.find((q) => q.id === id); if (!s) return;
       let best = null, bd = 1e9;
@@ -437,8 +437,9 @@ class WalkScene extends Phaser.Scene {
       best.taken = true;
       const kind = { hakata: 'ramen', dazaifu: 'mochi', tenjin: 'cafe' }[id] || i;
       const spr = this.add.image(best.x, best.y, Landmarks.shop(this, kind)).setOrigin(0.5, Landmarks.SHOP_ORIGIN_Y).setScale(Landmarks.SHOP_SCALE).setDepth(6);
-      if (kind === 'ramen') Landmarks.steam(this, best.x + 24, best.y - 20, 7);
-      if (kind === 'cafe') Landmarks.steam(this, best.x - 14, best.y + 4, 7);
+      const fx = []; if (kind === 'ramen') fx.push(...Landmarks.steam(this, best.x + 24, best.y - 20, 7));
+      if (kind === 'cafe') fx.push(...Landmarks.steam(this, best.x - 14, best.y + 4, 7));
+      this.lockShops.push({ id, img: spr, real: spr.texture.key, oy: Landmarks.SHOP_ORIGIN_Y, gray: Landmarks.randomShop(this, 41 + i * 13), fx });
       this.wall(best.x, best.y + 6, 56, 34);
       const label = this.add.text(best.x, best.y - 44, '', { fontFamily: FONT, fontSize: '10px', fontStyle: 'bold', color: '#fff', stroke: '#000', strokeThickness: 3, align: 'center' })
         .setOrigin(0.5, 1).setDepth(21).setResolution(2);
@@ -451,7 +452,8 @@ class WalkScene extends Phaser.Scene {
       this.slots.forEach((q) => { if (q.taken) return; const d = Math.hypot(q.x - s.x, q.y - s.y); if (d < bd) { bd = d; best = q; } });
       if (!best) return;
       best.taken = true;
-      this.add.image(best.x, best.y, Landmarks.special(this, which)).setOrigin(0.5, Landmarks.specialOrigin(which)).setScale(Landmarks.SHOP_SCALE).setDepth(6);
+      const im = this.add.image(best.x, best.y, Landmarks.special(this, which)).setOrigin(0.5, Landmarks.specialOrigin(which)).setScale(Landmarks.SHOP_SCALE).setDepth(6);
+      this.lockShops.push({ id, img: im, real: im.texture.key, oy: Landmarks.specialOrigin(which), gray: Landmarks.randomShop(this, 97 + this.lockShops.length * 17), fx: [] });
       this.wall(best.x, best.y + 6, 56, 34);
     });
     // 나머지는 입점 가능한 빈 점포
@@ -530,7 +532,12 @@ class WalkScene extends Phaser.Scene {
     if (!this.pin) this.pin = this.add.text(0, 0, '📍', { fontFamily: FONT, fontSize: '28px' }).setOrigin(0.5, 1).setDepth(25).setResolution(2);
     this.pin.setVisible(!!tg && !Store.has(tg.id));
     if (tg) { const ex = (Landmarks.EXTRA[tg.art || tg.id] || 20); this.pinBase = tg.y - tg.h / 2 - ex - 22; this.pin.setX(tg.x); }
-    (this.shops || []).forEach((q) => q.label.setText((Store.hasCoupon(q.id) ? '✔ ' : '🎟 ') + ADS[q.id].sponsor[l]));
+    (this.shops || []).forEach((q) => { const open = Life.isOpen(q.id) || Store.has(q.id); q.label.setText(open ? (Store.hasCoupon(q.id) ? '✔ ' : '🎟 ') + ADS[q.id].sponsor[l] : '').setVisible(open); });
+    (this.lockShops || []).forEach((q) => { // 열린 곳의 점포만 제 모습(색칠된 그림)으로
+      const open = Life.isOpen(q.id) || Store.has(q.id), tex = open ? q.real : q.gray;
+      if (q.img.texture.key !== tex) q.img.setTexture(tex).setOrigin(0.5, open ? q.oy : Landmarks.SHOP_ORIGIN_Y).setDepth(open ? 6 : 3);
+      (q.fx || []).forEach((p) => p.setVisible(open));
+    });
     (this.geo || []).forEach((q) => q.t.setText(q.names[l]));
   }
 
@@ -712,6 +719,23 @@ class WalkScene extends Phaser.Scene {
     }
 
     Life.updateQuest(this.player.x, this.player.y);
+    { const ac = Life.activity(), z = this.cameras.main.zoom; // 진행 중인 일정 활동: 도트 말풍선
+      if (!this.actBub) this.actBub = this.add.image(0, 0, '__DEFAULT').setOrigin(0.5, 1).setDepth(26).setVisible(false);
+      if (!ac || this.mapMode) this.actBub.setVisible(false);
+      else {
+        const key = 'act_' + ac.pix;
+        if (!this.textures.exists(key)) { // 20x24 말풍선 + 16x16 도트 아이콘(최근접 확대)
+          const cv = document.createElement('canvas'); cv.width = 20; cv.height = 24; const x = cv.getContext('2d'), P = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(a, b, w, h); };
+          P(0, 0, 20, 20, '#2b2b3a'); P(1, 1, 18, 18, '#ffffff'); [[0, 0], [19, 0], [0, 19], [19, 19]].forEach(([a, b]) => x.clearRect(a, b, 1, 1));
+          P(8, 19, 4, 1, '#2b2b3a'); P(9, 19, 2, 1, '#ffffff'); P(8, 20, 1, 1, '#2b2b3a'); P(9, 20, 2, 1, '#ffffff'); P(11, 20, 1, 1, '#2b2b3a'); P(9, 21, 2, 1, '#2b2b3a');
+          x.drawImage(Life.iconCanvas(ac.pix), 2, 2); this.textures.addCanvas(key, cv); this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
+        }
+        const tm = this.time.now; if (this.actBub.texture.key !== key) this.actBub.setTexture(key);
+        let ox = 0, oy = Math.sin(tm * 0.008) * 2, rot = 0, sc = 1;
+        if (ac.kind === 'class') rot = Math.sin(tm * 0.01) * 0.12; else if (ac.kind === 'job') ox = Math.round(Math.sin(tm * 0.03)); else if (ac.kind === 'rest') { oy = Math.sin(tm * 0.003) * 3; sc = 1 + Math.sin(tm * 0.004) * 0.06; } else oy = -Math.abs(Math.sin(tm * 0.012)) * 4;
+        this.actBub.setVisible(true).setScale(Math.max(1, 0.9 / z) * sc).setRotation(rot).setPosition(Math.round(this.player.x + ox), Math.round(this.player.y - 14 + oy));
+      }
+    }
     if (this.pin && this.pin.visible) this.pin.y = (this.pinBase || 0) + Math.sin(this.time.now * 0.006) * 4;
     const s = this.nearestSpot();
     if (UI.isOpen()) UI.hint(null);

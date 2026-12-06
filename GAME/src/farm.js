@@ -53,14 +53,15 @@ window.Farm = (function () {
   // ---- 행동 ----
   function plant(i) {
     const f = st(), c = crop(f.sel); if (!c || f.plots[i] || !isOpen(c, f)) return;
-    if (!Store.spend(c.cost)) { UI.toast(L().notEnough); return; }
-    f.plots[i] = { c: c.id, t0: Date.now(), cut: 0 }; save(); sfx(520, 0.06); UI.refresh(); render();
+    if (c.id === 'strawberry' && (f.free || 0) > 0) f.free--; // 집주인이 준 모종은 공짜
+    else if (!Store.spend(c.cost)) { UI.toast(L().notEnough); return; }
+    f.plots[i] = { c: c.id, t0: Date.now(), cut: 0 }; save(); sfx(520, 0.06); UI.refresh(); if (window.Life) Life.onFarm('plant'); render();
   }
   // 물주기: 동전을 내면 작물마다 정해진 분(wm)만큼 남은 시간이 줄어든다(몇 번이든 가능, 남은 시간이 바닥나면 수확)
   function water(i, quiet) {
     const f = st(), p = f.plots[i]; if (!p || state(p) !== 'grow') return false;
     const c = crop(p.c); if (!Store.spend(waterCost(c))) { if (!quiet) UI.toast(L().notEnough); return false; }
-    p.cut = cutOf(p) + Math.min(c.wm * 60000, Math.max(0, readyAt(p) - Date.now())); save(); sfx(600, 0.05); UI.refresh();
+    p.cut = cutOf(p) + Math.min(c.wm * 60000, Math.max(0, readyAt(p) - Date.now())); save(); sfx(600, 0.05); UI.refresh(); if (window.Life) Life.onFarm('water');
     if (!quiet) { UI.toast(L().watered); render(); } return true;
   }
   function waterAll() {
@@ -101,7 +102,7 @@ window.Farm = (function () {
   const signature = () => st().plots.map((p) => (p ? p.c + ':' + state(p) : '-')).join(',') + '|' + st().sel;
   function plotHtml(p, i) {
     const l = lang(), T = L(), f = st();
-    if (!p) { const c = crop(f.sel); return '<div class="fRow2 tap" data-act="plant" data-i="' + i + '"><span class="ic gray">＋</span><div class="tx"><b>' + esc(T.empty) + '</b><small>' + esc(c.n[l]) + ' · 🪙 ' + c.cost + '</small></div><span class="chev">›</span></div>'; }
+    if (!p) { const c = crop(f.sel); return '<div class="fRow2 tap" data-act="plant" data-i="' + i + '"><span class="ic gray">＋</span><div class="tx"><b>' + esc(T.empty) + '</b><small>' + esc(c.n[l]) + ' · ' + (c.id === 'strawberry' && f.free > 0 ? ({ ko: '모종 무료 ×', ja: '苗 無料 ×', en: 'Free seedling ×' })[l] + f.free : '🪙 ' + c.cost) + '</small></div><span class="chev">›</span></div>'; }
     const c = crop(p.c), s = state(p);
     if (s === 'ready') return '<div class="fRow2 ready"><span class="ic bounce">' + c.e + '</span><div class="tx"><b>' + esc(c.n[l]) + '</b><small class="blue">' + esc(T.ready) + '</small></div><button class="btnP" data-act="harvest" data-i="' + i + '">' + esc(T.harvest) + ' +' + c.sell + '</button></div>';
     const pr = progress(p);

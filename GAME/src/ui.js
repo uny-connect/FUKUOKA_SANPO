@@ -96,8 +96,7 @@ window.UI = (function () {
     const c = Store.couponOf(id), ad = ADS[id], l = lang();
     if (!c || Store.statusOf(c) !== 'active') { openDex(); return; }
     showModal('<div class="useScreen"><div class="useStripe"></div><div class="useOk">🎟</div><h2>' + esc(t('showTitle')) + '</h2><b>' + esc(ad.sponsor[l]) + '</b><div class="coupon">🎟 ' + esc(ad.coupon[l]) +
-      '</div><div class="clock" id="uClock"></div><p>' + esc(t('useShow')) + '</p><button class="primary" id="mClose">' + esc(t('close')) + '</button></div>');
-    $('mClose').onclick = closeModal;
+      '</div><div class="clock" id="uClock"></div><p>' + esc(t('useShow')) + '</p></div>');
     const el = $('uClock'), tick = () => { el.textContent = new Date().toLocaleTimeString(); };
     tick(); const iv = setInterval(() => { if (!document.body.contains(el)) { clearInterval(iv); return; } tick(); }, 250);
   }
@@ -120,8 +119,8 @@ window.UI = (function () {
     const sec = newSecret ? SECRETS.find((x) => x.id === shop.id) : null;
     const secretBlock = sec ? '<div class="emblemGet secretGet"><span class="emb secret">' + sec.emblem + '</span><span>' + esc(t('secretGot')) + '<br>' + esc(sec.name[l]) + '</span></div>' : '';
     showModal(secretBlock + '<div class="eyebrow">' + esc(eyebrow) + '</div><h2>' + esc(ad.sponsor[l]) + '</h2>' + (c ? couponCardHtml(c) : adHtml(shop)) + note + menuHtml(shop.id) +
-      (sp ? '<p class="nearShop">📍 ' + esc(sp.name[l]) + '</p>' : '') + '<button id="mClose">' + esc(t('close')) + '</button>');
-    $('mClose').onclick = closeModal; bindUse(); bindBuy(shop);
+      (sp ? '<p class="nearShop">📍 ' + esc(sp.name[l]) + '</p>' : ''));
+    bindUse(); bindBuy(shop);
   }
 
   // 동전으로 받는 메뉴 목록과 구매
@@ -147,15 +146,13 @@ window.UI = (function () {
     }; });
   }
   function openVacant() {
-    showModal('<div class="eyebrow">🏪</div><h2>' + esc(t('vacantTitle')) + '</h2><p>' + esc(t('vacantBody')) + '</p><button class="primary" id="mClose">' + esc(t('close')) + '</button>');
-    $('mClose').onclick = closeModal;
+    showModal('<div class="eyebrow">🏪</div><h2>' + esc(t('vacantTitle')) + '</h2><p>' + esc(t('vacantBody')) + '</p>');
   }
 
   function openSpot(spot, isNew) {
     const l = lang();
     showModal('<div class="eyebrow">' + (isNew ? esc(t('newSpot')) : esc(t('visit'))) + '</div><h2>' + esc(spot.name[l]) + '</h2><p>' +
-      esc(spot.desc[l]) + '</p>' + (isNew ? emblemHtml(spot) : '') + nearShopHtml(spot) + (GAMES[spot.id] ? '<button class="primary gameBtn" id="mGame">' + esc(t(GAME_BTN[GAMES[spot.id]])) + '</button>' : '') + '<button class="primary" id="mClose">' + esc(t('close')) + '</button>');
-    $('mClose').onclick = closeModal;
+      esc(spot.desc[l]) + '</p>' + (isNew ? emblemHtml(spot) : '') + nearShopHtml(spot) + (GAMES[spot.id] && (!window.Life || Life.gameOpen(GAMES[spot.id])) ? '<button class="primary gameBtn" id="mGame">' + esc(t(GAME_BTN[GAMES[spot.id]])) + '</button>' : ''));
     if ($('mGame')) $('mGame').onclick = () => { closeModal(); ({ fishing: Fishing, crane: Crane, cats: Cats, hurdle: Hurdle, wash: Wash })[GAMES[spot.id]].start(); };
     if (isNew && Store.get().visited.length === SPOTS.length) setTimeout(() => toast(t('done')), 300);
   }
@@ -181,9 +178,8 @@ window.UI = (function () {
       h += '<li class="' + (got ? 'got' : '') + '"><span>' + (got ? '✔' : '·') + '</span><div><b>' + esc(got ? s.name[l] : '???') + '</b>' +
         (ADS[s.id] ? ' <em>🎟</em>' : '') + '<small>' + esc(got ? s.desc[l] : t('unknown')) + '</small></div></li>';
     });
-    h += '</ul><div class="row"><button id="mReset">' + esc(t('reset')) + '</button><button class="primary" id="mClose">' + esc(t('close')) + '</button></div>';
+    h += '</ul><div class="row"><button id="mReset">' + esc(t('reset')) + '</button></div>';
     showModal(h);
-    $('mClose').onclick = closeModal;
     bindUse();
     $('mReset').onclick = () => { if (confirm(t('resetAsk'))) { Store.reset(); location.reload(); } };
   }
