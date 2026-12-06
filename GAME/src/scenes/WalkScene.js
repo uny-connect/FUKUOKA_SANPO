@@ -35,7 +35,6 @@ class WalkScene extends Phaser.Scene {
     this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SHIFT,E,SPACE,ESC');
     window.doAction = () => this.interact();
     window.toggleMap = () => this.toggleMap();
-    window.checkinSpot = (sp) => this.discover(sp, true);
     window.refreshShopLabels = () => this.refreshLabels();
     window.sfx = (f, d) => this.beep(f, d); // 미니게임 효과음
     this.mapMode = false;
@@ -526,20 +525,15 @@ class WalkScene extends Phaser.Scene {
     if (s) { this.discover(s); return; }
   }
 
-  discover(s, real) {
-    const isNew = real ? !Store.has(s.id) : Store.visit(s.id);
-    const newReal = real ? Store.checkin(s.id) : false;
-    if (newReal) { Store.addCoins(20, 'checkin', true); UI.refresh(); setTimeout(() => UI.toast(UI.t('checkinBonus')), 400); } // 현지 방문 보너스 동전
-    if (real && this.mapMode) this.toggleMap();
-    if (real) { const p = this.freeSpot(s.x, s.y); this.player.setPosition(p.x, p.y); }
+  discover(s) {
+    const isNew = Store.visit(s.id);
     if (isNew) {
       let r = 40;
       this.time.addEvent({ delay: 50, repeat: 11, callback: () => { r += 22; this.erase(s.x, s.y, r); } });
       this.refreshLabels(); UI.refresh();
       this.beep(523, 0.1); this.time.delayedCall(110, () => this.beep(784, 0.18));
     }
-    if (newReal && !isNew) { this.beep(523, 0.1); this.time.delayedCall(110, () => this.beep(784, 0.18)); }
-    UI.openSpot(s, isNew, real);
+    UI.openSpot(s, isNew);
   }
 
   beep(freq, dur) {

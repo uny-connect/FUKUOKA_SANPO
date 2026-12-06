@@ -1,12 +1,13 @@
 // localStorage 래퍼. 막혀 있어도 게임이 동작하도록 메모리에 폴백합니다.
 window.Store = (function () {
   const KEY = 'fukuoka8bit.v1';
-  let state = { visited: [], checkins: [], secrets: [], coins: 20, daily: { date: '', earned: 0 }, lang: 'ko', sound: true, coupons: [], deviceId: '' };
+  let state = { visited: [], secrets: [], coins: 20, daily: { date: '', earned: 0 }, lang: 'ko', sound: true, coupons: [], deviceId: '' };
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) state = Object.assign(state, JSON.parse(raw));
   } catch (e) {}
-  if (window.SPOTS) { const ids = SPOTS.map((p) => p.id); state.visited = state.visited.filter((id) => ids.includes(id)); state.checkins = (state.checkins || []).filter((id) => ids.includes(id)); }
+  delete state.checkins; // 예전 현지 방문 인증 기록은 버림
+  if (window.SPOTS) { const ids = SPOTS.map((p) => p.id); state.visited = state.visited.filter((id) => ids.includes(id)); }
   // 쿠폰: { id, got(받은 시각), exp(만료 시각), used(사용 시각, 0이면 미사용) }. 예전 형식(문자열 id)은 7일짜리로 바꿔 줌.
   // 기기 익명 ID(서버가 쿠폰을 기기별로 구분하는 데만 쓰는 임의 값, 개인정보 아님)
   if (!state.deviceId) state.deviceId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
@@ -38,8 +39,6 @@ window.Store = (function () {
     spend(n) { if ((state.coins || 0) < n) return false; state.coins -= n; save(); return true; },
     hasSecret: (id) => (state.secrets || []).includes(id),
     secret(id) { state.secrets = state.secrets || []; if (!state.secrets.includes(id)) { state.secrets.push(id); save(); return true; } return false; },
-    hasCheckin: (id) => state.checkins.includes(id),
-    checkin(id) { if (!state.visited.includes(id)) state.visited.push(id); if (!state.checkins.includes(id)) { state.checkins.push(id); save(); return true; } save(); return false; },
     coupons: () => state.coupons,
     setSkew(ms) { skew = ms; },
     // 서버가 알려 준 쿠폰 목록으로 교체(서버가 기준)
@@ -58,6 +57,6 @@ window.Store = (function () {
       state.coupons = state.coupons.filter((x) => x.id !== id); state.coupons.push({ id, got: t, exp, used: 0 }); save(); return true;
     },
     set(k, v) { state[k] = v; save(); },
-    reset() { state.visited = []; state.checkins = []; state.secrets = []; state.coins = 0; state.daily = { date: '', earned: 0 }; state.coupons = []; save(); },
+    reset() { state.visited = []; state.secrets = []; state.coins = 0; state.daily = { date: '', earned: 0 }; state.coupons = []; save(); },
   };
 })();

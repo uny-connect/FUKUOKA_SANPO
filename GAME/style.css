@@ -58,7 +58,6 @@ button.primary { background: #e03c3c; }
 .nearShop { background: #fff3c4; border: 2px dashed #c9a100; padding: 6px 10px; font-size: 13px; font-weight: 700; }
 
 .realBadge { background: #fff0b8; border: 2px solid #d9a21b; padding: 6px 10px; font-size: 13px; font-weight: 700; }
-.emb.real { outline: 3px solid #f2b705; outline-offset: -3px; }
 
 /* 쿠폰 상태 */
 .chip { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; color: #fff; background: #2f8f3f; }

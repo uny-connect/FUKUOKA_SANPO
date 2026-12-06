@@ -1,5 +1,21 @@
 // 미니게임: 모모치 낚시. 화면을 한 번씩 누르기만 하는 모바일 친화 게임 (5판, 약 40초).
 // 흐름: 던지기 → 기다림 → 입질(빨리 누르기) → 초록 칸에서 멈추기 → 동전. 하루에 벌 수 있는 동전에는 한도가 있습니다(Store.addCoins).
+// 캔버스를 320x480 논리 좌표 그대로 쓰되, 화면에 보이는 크기에 맞춰 내부 해상도를 키운다.
+// (작은 캔버스를 CSS로 늘리면 글씨가 깍두기처럼 깨져 보인다)
+window.fitCanvas = function (cv, ctx) {
+  const apply = () => {
+    if (!cv.isConnected) { window.removeEventListener('resize', apply); return; } // 게임이 닫혔으면 정리
+    const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    const k = Math.min(6, Math.max(1, Math.ceil((r.width * dpr) / 320)));
+    if (cv.width !== 320 * k) { cv.width = 320 * k; cv.height = 480 * k; }
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+  };
+  apply();
+  window.addEventListener('resize', apply);
+  return apply;
+};
+
 window.Fishing = (function () {
   const FISH = [
     { e: '🐟', n: { ko: '전갱이', ja: 'アジ', en: 'Horse mackerel' }, coins: 4, zone: 84, speed: 210, w: 60 },
@@ -24,7 +40,7 @@ window.Fishing = (function () {
     ov.innerHTML = '<div class="fishWrap"><canvas id="fishCv" width="320" height="480"></canvas><button id="fishX" aria-label="close">✕</button><div id="fishBtns" hidden><button id="fishAgain" class="primary"></button><button id="fishClose"></button></div></div>';
     document.body.appendChild(ov);
     window.MINIGAME_OPEN = true;
-    const cv = document.getElementById('fishCv'), ctx = cv.getContext('2d');
+    const cv = document.getElementById('fishCv'), ctx = cv.getContext('2d'); window.fitCanvas(cv, ctx);
     const sfx = (f, d) => { if (window.sfx) window.sfx(f, d); };
     const buzz = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* 지원 안 하면 무시 */ } };
 
@@ -187,7 +203,7 @@ window.Crane = (function () {
     ov.innerHTML = '<div class="fishWrap"><canvas id="fishCv" width="320" height="480"></canvas><button id="fishX" aria-label="close">✕</button><div id="fishBtns" hidden><button id="fishAgain" class="primary"></button><button id="fishClose"></button></div></div>';
     document.body.appendChild(ov);
     window.MINIGAME_OPEN = true;
-    const cv = document.getElementById('fishCv'), ctx = cv.getContext('2d');
+    const cv = document.getElementById('fishCv'), ctx = cv.getContext('2d'); window.fitCanvas(cv, ctx);
     const sfx = (f, d) => { if (window.sfx) window.sfx(f, d); };
     const buzz = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* 지원 안 하면 무시 */ } };
     const FONT = '"Noto Sans KR","Noto Sans JP","Noto Sans",sans-serif';
@@ -328,7 +344,7 @@ window.Cats = (function () {
     ov.innerHTML = '<div class="fishWrap"><canvas id="fishCv" width="320" height="480"></canvas><button id="fishX" aria-label="close">✕</button><div id="fishBtns" hidden><button id="fishAgain" class="primary"></button><button id="fishClose"></button></div></div>';
     document.body.appendChild(ov);
     window.MINIGAME_OPEN = true;
-    const cv = document.getElementById('fishCv'), ctx = cv.getContext('2d');
+    const cv = document.getElementById('fishCv'), ctx = cv.getContext('2d'); window.fitCanvas(cv, ctx);
     const sfx = (f, d) => { if (window.sfx) window.sfx(f, d); };
     const buzz = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* 지원 안 하면 무시 */ } };
     const FONT = '"Noto Sans KR","Noto Sans JP","Noto Sans",sans-serif';

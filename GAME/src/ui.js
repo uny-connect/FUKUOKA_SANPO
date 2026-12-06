@@ -18,15 +18,6 @@ window.UI = (function () {
           reset: 'Reset progress', resetAsk: 'Erase all visit records?',
           move: 'Move: arrows/WASD · Shift to slow down · E to interact' },
   };
-  const G = {
-    ko: { gpsLocating: '내 위치를 확인하는 중…', gpsDenied: '위치 권한이 꺼져 있어요. 브라우저 설정에서 허용해 주세요.', gpsFail: '위치를 가져오지 못했어요. 잠시 뒤 다시 시도해 주세요.', gpsUnsupported: '이 환경에서는 위치 확인을 쓸 수 없어요. (HTTPS 주소가 필요해요)',
-          gpsFar: '근처에 명소가 없어요. 가장 가까운 곳: ', checkedIn: '현지 방문 인증 완료!', tipGps: '현지에서 📍 버튼을 누르면 방문 인증 배지를 받아요.', realCount: '현지 방문' },
-    ja: { gpsLocating: '現在地を確認中…', gpsDenied: '位置情報が許可されていません。ブラウザの設定で許可してください。', gpsFail: '位置情報を取得できませんでした。', gpsUnsupported: 'この環境では位置情報を使えません（HTTPSが必要です）',
-          gpsFar: '近くに名所がありません。最寄り: ', checkedIn: '現地訪問を認証しました！', tipGps: '現地で📍ボタンを押すと訪問認証バッジがもらえます。', realCount: '現地訪問' },
-    en: { gpsLocating: 'Finding your location…', gpsDenied: 'Location permission is off. Please allow it in your browser.', gpsFail: 'Could not get your location. Try again.', gpsUnsupported: 'Location is unavailable here (HTTPS required).',
-          gpsFar: 'No landmark nearby. Closest: ', checkedIn: 'Verified on location!', tipGps: 'Tap 📍 when you are there to earn a verified badge.', realCount: 'On location' },
-  };
-  Object.keys(G).forEach((k) => Object.assign(T[k], G[k]));
   const G2 = {
     ko: { couponUse: '사용하기', couponUsed: '사용 완료', couponExpired: '기간 만료', couponActive: '사용 가능', validUntil: '유효기간', leftDays: '{n}일 남음', leftHours: '{n}시간 남음',
           useAsk: '쿠폰을 사용할까요?', useWarn: '가게 직원이 보는 앞에서 눌러 주세요. 한 번 사용하면 되돌릴 수 없어요.', useCancel: '취소', useDone: '사용 완료!', useShow: '이 화면을 가게 직원에게 보여 주면 혜택을 받을 수 있어요.',
@@ -47,9 +38,9 @@ window.UI = (function () {
   Object.assign(T.en, { secretTitle: 'Hidden spots', secretGot: 'Hidden spot found!', secretUnknown: 'Not found yet', hintBench: 'E · Rest on the bench', rested: 'You rested on the bench for a moment. Phew~ 🍃' });
   const GAMES = { marizon: 'fishing', canal: 'crane', hakata: 'cats' }; // 명소 → 미니게임
   const GAME_BTN = { fishing: 'playFishing', crane: 'playCrane', cats: 'playCats' };
-  Object.assign(T.ko, { myCoins: '보유', menuTitle: '동전으로 받는 메뉴', menuHave: '받음 ✔', menuEarn: '🎣 낚시로 동전을 벌어 보세요', notEnough: '동전이 부족해요', menuBought: '메뉴 쿠폰을 받았어요! (하루 동안 유효)', playFishing: '🎣 낚시하기', playCrane: '🧸 인형 알바 하기', playCats: '🐱 고양이 잡기', checkinBonus: '현지 방문 보너스 +20 🪙' });
-  Object.assign(T.ja, { myCoins: '所持', menuTitle: 'コインでもらうメニュー', menuHave: 'もらった ✔', menuEarn: '🎣 釣りでコインを稼ごう', notEnough: 'コインが足りません', menuBought: 'メニュークーポンをゲット！（1日有効）', playFishing: '🎣 釣りをする', playCrane: '🧸 ぬいぐるみバイトをする', playCats: '🐱 ねこをつかまえる', checkinBonus: '現地訪問ボーナス +20 🪙' });
-  Object.assign(T.en, { myCoins: 'Coins', menuTitle: 'Menu for coins', menuHave: 'Got it ✔', menuEarn: '🎣 Earn coins by fishing', notEnough: 'Not enough coins', menuBought: 'Menu coupon received! (valid for a day)', playFishing: '🎣 Go fishing', playCrane: '🧸 Work the plush job', playCats: '🐱 Catch the cats', checkinBonus: 'On-location bonus +20 🪙' });
+  Object.assign(T.ko, { myCoins: '보유', menuTitle: '동전으로 받는 메뉴', menuHave: '받음 ✔', menuEarn: '🎣 낚시로 동전을 벌어 보세요', notEnough: '동전이 부족해요', menuBought: '메뉴 쿠폰을 받았어요! (하루 동안 유효)', playFishing: '🎣 낚시하기', playCrane: '🧸 인형 알바 하기', playCats: '🐱 고양이 잡기' });
+  Object.assign(T.ja, { myCoins: '所持', menuTitle: 'コインでもらうメニュー', menuHave: 'もらった ✔', menuEarn: '🎣 釣りでコインを稼ごう', notEnough: 'コインが足りません', menuBought: 'メニュークーポンをゲット！（1日有効）', playFishing: '🎣 釣りをする', playCrane: '🧸 ぬいぐるみバイトをする', playCats: '🐱 ねこをつかまえる' });
+  Object.assign(T.en, { myCoins: 'Coins', menuTitle: 'Menu for coins', menuHave: 'Got it ✔', menuEarn: '🎣 Earn coins by fishing', notEnough: 'Not enough coins', menuBought: 'Menu coupon received! (valid for a day)', playFishing: '🎣 Go fishing', playCrane: '🧸 Work the plush job', playCats: '🐱 Catch the cats' });
   const $ = (id) => document.getElementById(id);
   const lang = () => Store.get().lang;
   const t = (k) => T[lang()][k];
@@ -160,10 +151,10 @@ window.UI = (function () {
     $('mClose').onclick = closeModal;
   }
 
-  function openSpot(spot, isNew, real) {
+  function openSpot(spot, isNew) {
     const l = lang();
     showModal('<div class="eyebrow">' + (isNew ? esc(t('newSpot')) : esc(t('visit'))) + '</div><h2>' + esc(spot.name[l]) + '</h2><p>' +
-      esc(spot.desc[l]) + '</p>' + (isNew ? emblemHtml(spot) : '') + (Store.hasCheckin(spot.id) ? '<p class="realBadge">📍 ' + esc(t('checkedIn')) + '</p>' : '<p class="nearShop">📍 ' + esc(t('tipGps')) + '</p>') + nearShopHtml(spot) + (GAMES[spot.id] ? '<button class="primary gameBtn" id="mGame">' + esc(t(GAME_BTN[GAMES[spot.id]])) + '</button>' : '') + '<button class="primary" id="mClose">' + esc(t('close')) + '</button>');
+      esc(spot.desc[l]) + '</p>' + (isNew ? emblemHtml(spot) : '') + nearShopHtml(spot) + (GAMES[spot.id] ? '<button class="primary gameBtn" id="mGame">' + esc(t(GAME_BTN[GAMES[spot.id]])) + '</button>' : '') + '<button class="primary" id="mClose">' + esc(t('close')) + '</button>');
     $('mClose').onclick = closeModal;
     if ($('mGame')) $('mGame').onclick = () => { closeModal(); ({ fishing: Fishing, crane: Crane, cats: Cats })[GAMES[spot.id]].start(); };
     if (isNew && Store.get().visited.length === SPOTS.length) setTimeout(() => toast(t('done')), 300);
@@ -171,8 +162,8 @@ window.UI = (function () {
 
   function openDex() {
     const l = lang();
-    let h = '<h2>' + esc(t('dexTitle')) + ' ' + Store.get().visited.length + '/' + SPOTS.length + '</h2><p class="realBadge">📍 ' + esc(t('realCount')) + ' ' + Store.get().checkins.length + '/' + SPOTS.length + '</p><div class="emblems">';
-    SPOTS.forEach((s) => { h += '<div class="emb' + (Store.has(s.id) ? '' : ' off') + (Store.hasCheckin(s.id) ? ' real' : '') + '" title="' + esc(Store.has(s.id) ? s.name[l] : '???') + '">' + (Store.has(s.id) ? s.emblem : '?') + '</div>'; });
+    let h = '<h2>' + esc(t('dexTitle')) + ' ' + Store.get().visited.length + '/' + SPOTS.length + '</h2><div class="emblems">';
+    SPOTS.forEach((s) => { h += '<div class="emb' + (Store.has(s.id) ? '' : ' off') + '" title="' + esc(Store.has(s.id) ? s.name[l] : '???') + '">' + (Store.has(s.id) ? s.emblem : '?') + '</div>'; });
     h += '</div>';
     // 숨은 곳 배지
     const secFound = SECRETS.filter((x) => Store.hasSecret(x.id)).length;
@@ -187,7 +178,7 @@ window.UI = (function () {
     SPOTS.forEach((s) => {
       const got = Store.has(s.id);
       h += '<li class="' + (got ? 'got' : '') + '"><span>' + (got ? '✔' : '·') + '</span><div><b>' + esc(got ? s.name[l] : '???') + '</b>' +
-        (ADS[s.id] ? ' <em>🎟</em>' : '') + (Store.hasCheckin(s.id) ? ' <em>📍</em>' : '') + '<small>' + esc(got ? s.desc[l] : t('unknown')) + '</small></div></li>';
+        (ADS[s.id] ? ' <em>🎟</em>' : '') + '<small>' + esc(got ? s.desc[l] : t('unknown')) + '</small></div></li>';
     });
     h += '</ul><div class="row"><button id="mReset">' + esc(t('reset')) + '</button><button class="primary" id="mClose">' + esc(t('close')) + '</button></div>';
     showModal(h);
@@ -224,31 +215,7 @@ window.UI = (function () {
     joy.addEventListener('pointercancel', end);
   }
 
-  // ---- GPS 체크인: 위치는 이 기기 안에서 거리 계산에만 쓰고 저장·전송하지 않음 ----
-  function meters(lat1, lng1, lat2, lng2) {
-    const R = 6371000, r = Math.PI / 180, dLat = (lat2 - lat1) * r, dLng = (lng2 - lng1) * r;
-    const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(dLng / 2) ** 2;
-    return 2 * R * Math.asin(Math.sqrt(a));
-  }
-  function onPosition(lat, lng, acc) {
-    let best = null, bd = 1e12;
-    SPOTS.forEach((s) => { if (s.lat == null) return; const d = meters(lat, lng, s.lat, s.lng); if (d < bd) { bd = d; best = s; } });
-    if (best && bd <= best.radius + Math.min(acc || 0, 100)) { window.checkinSpot && window.checkinSpot(best); return; }
-    toast(t('gpsFar') + (best ? best.name[lang()] + ' ' + (bd >= 1000 ? (bd / 1000).toFixed(1) + 'km' : Math.round(bd) + 'm') : ''));
-  }
-  function checkin() {
-    const fake = new URLSearchParams(location.search).get('gps'); // 테스트용: ?gps=위도,경도
-    if (fake) { const [la, ln] = fake.split(',').map(Number); if (isFinite(la) && isFinite(ln)) { onPosition(la, ln, 0); return; } }
-    if (!navigator.geolocation) { toast(t('gpsUnsupported')); return; }
-    toast(t('gpsLocating'));
-    navigator.geolocation.getCurrentPosition(
-      (p) => onPosition(p.coords.latitude, p.coords.longitude, p.coords.accuracy),
-      (e) => toast(e && e.code === 1 ? t('gpsDenied') : t('gpsFail')),
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 });
-  }
-
   function init() {
-    $('btnGps').onclick = checkin;
     $('btnDex').onclick = openDex;
     $('btnMap').onclick = () => window.toggleMap && window.toggleMap();
     $('btnLang').onclick = () => { const o = ['ko', 'ja', 'en']; Store.set('lang', o[(o.indexOf(lang()) + 1) % 3]); refresh(); if (modalOpen) closeModal(); };
