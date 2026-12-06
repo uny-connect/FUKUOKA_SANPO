@@ -218,3 +218,12 @@ button.primary:hover { background: var(--blue2); }
 .farm .btnBig.s { background: var(--blueL); color: var(--blue); }
 .farm .btnBig.s:hover { background: #d3e8ff; }
 .farm .btnBig.g { background: var(--bg); color: var(--sub); }
+
+/* 미니게임 겉틀 */
+#fish { background: #191f28; }
+#fishX { top: 10px; right: 10px; width: 36px; height: 36px; min-height: 0; border-radius: 50%; background: rgba(25, 31, 40, .55); color: #fff; font-size: 15px; font-weight: 600; padding: 0; }
+#fishBtns { left: 16px; right: 16px; bottom: 16px; flex-direction: column; gap: 8px; }
+#fishBtns button { width: 100%; min-height: 54px; border-radius: 16px; font-size: 16px; font-weight: 700; }
+#fishBtns button.primary { background: #3182f6; color: #fff; }
+#fishBtns button.primary:hover { background: #1b64da; }
+#fishBtns button:not(.primary) { background: #fff; color: #4e5968; }
