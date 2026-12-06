@@ -97,32 +97,33 @@ window.Farm = (function () {
   let sig = '';
   const signature = () => st().plots.map((p) => (p ? p.c + ':' + state(p) : '-')).join(',') + '|' + st().sel;
   function plotHtml(p, i) {
-    const l = lang(), T = L();
-    if (!p) return '<div class="fPlot empty" data-act="plant" data-i="' + i + '"><div class="fArt">🟫</div><small>' + esc(T.empty) + '</small></div>';
+    const l = lang(), T = L(), f = st();
+    if (!p) { const c = crop(f.sel); return '<div class="fRow2 tap" data-act="plant" data-i="' + i + '"><span class="ic gray">＋</span><div class="tx"><b>' + esc(T.empty) + '</b><small>' + esc(c.n[l]) + ' · 🪙 ' + c.cost + '</small></div><span class="chev">›</span></div>'; }
     const c = crop(p.c), s = state(p);
-    if (s === 'ready') return '<div class="fPlot ready" data-act="harvest" data-i="' + i + '"><div class="fArt bounce">' + c.e + '</div><b>' + esc(c.n[l]) + '</b><small>' + esc(T.ready) + '</small><button data-act="harvest" data-i="' + i + '">' + esc(T.harvest) + ' +' + c.sell + '</button></div>';
-    const pr = progress(p), art = pr < 0.34 ? '🌱' : '🌿';
-    return '<div class="fPlot grow" data-i="' + i + '"><div class="fArt">' + art + '</div><b>' + esc(c.n[l]) + '</b><div class="fBar"><i style="width:' + Math.round(pr * 100) + '%" data-bar="' + i + '"></i></div><small>' + esc(T.left) + ' <span data-left="' + i + '">' + fmt(readyAt(p) - Date.now()) + '</span></small>' +
-      '<button class="wbtn" data-act="water" data-i="' + i + '">💧 −' + c.wm + esc(T.mu) + ' · 🪙' + c.wc + '</button></div>';
+    if (s === 'ready') return '<div class="fRow2 ready"><span class="ic bounce">' + c.e + '</span><div class="tx"><b>' + esc(c.n[l]) + '</b><small class="blue">' + esc(T.ready) + '</small></div><button class="btnP" data-act="harvest" data-i="' + i + '">' + esc(T.harvest) + ' +' + c.sell + '</button></div>';
+    const pr = progress(p);
+    return '<div class="fRow2"><span class="ic">' + (pr < 0.34 ? '🌱' : '🌿') + '</span><div class="tx"><b>' + esc(c.n[l]) + '</b><small>' + esc(T.left) + ' <span data-left="' + i + '">' + fmt(readyAt(p) - Date.now()) + '</span></small><div class="fBar"><i style="width:' + Math.round(pr * 100) + '%" data-bar="' + i + '"></i></div></div>' +
+      '<button class="btnS" data-act="water" data-i="' + i + '">💧 −' + c.wm + esc(T.mu) + ' · 🪙' + c.wc + '</button></div>';
   }
   function render() {
-    const f = st(), T = L(), l = lang();
-    let h = '<div class="farm"><h2>' + esc(T.title) + '</h2>';
-    h += '<div class="fTop"><span>👨‍🌾 ' + esc(T.lvl) + ' Lv.' + level(f) + '</span><span>🪙 ' + Store.coins() + '</span></div>';
-    h += '<div class="fInfo">' + esc(T.cap) + ' <b>' + f.daily.earned + '/' + DAILY_CAP + '</b> · 📋 ' + esc(T.mission.replace('{n}', MISSION)) + ' <b>' + (f.daily.claimed ? '✔ ' + esc(T.done) : Math.min(f.daily.harvest, MISSION) + '/' + MISSION) + '</b></div>';
-    h += '<div class="fGrid">' + f.plots.map(plotHtml).join('');
-    if (f.plots.length < MAXP) h += '<div class="fPlot buy" data-act="buy"><div class="fArt">➕</div><small>' + esc(T.buyPlot) + '</small><b>🪙 ' + PLOT_COST[f.plots.length - START] + '</b></div>';
+    const f = st(), T = L(), l = lang(), sc = crop(f.sel);
+    const title = T.title.replace(/^🌱\s*/, '');
+    let h = '<div class="farm"><div class="fHead"><div><h2>' + esc(title) + '</h2><p>' + esc(T.lvl) + ' Lv.' + level(f) + '</p></div><div class="fCoin">🪙 ' + Store.coins() + '</div></div>';
+    h += '<div class="fStats"><div><small>' + esc(T.cap) + '</small><b>' + f.daily.earned + '<i> / ' + DAILY_CAP + '</i></b></div><div><small>' + esc(T.mission.replace('{n}', MISSION)) + '</small><b>' + (f.daily.claimed ? esc(T.done) : Math.min(f.daily.harvest, MISSION) + '<i> / ' + MISSION + '</i>') + '</b></div></div>';
+    h += '<div class="fList">' + f.plots.map(plotHtml).join('');
+    if (f.plots.length < MAXP) h += '<div class="fRow2 tap" data-act="buy"><span class="ic gray">＋</span><div class="tx"><b>' + esc(T.buyPlot) + '</b><small>🪙 ' + PLOT_COST[f.plots.length - START] + '</small></div><span class="chev">›</span></div>';
     h += '</div>';
     const anyReady = f.plots.some((p) => state(p) === 'ready'), anyWater = f.plots.some((p) => p && state(p) === 'grow');
-    h += '<div class="row fRow">' + (anyWater ? '<button class="fBtn" data-act="waterAll">' + esc(T.waterAll) + '</button>' : '') + (anyReady ? '<button class="fBtn primary" data-act="harvestAll">🧺 ' + esc(T.harvestAll) + '</button>' : '') + '</div>';
-    h += '<h3>' + esc(T.seeds) + '</h3><div class="fSeeds">';
+    h += '<h3>' + esc(T.seeds) + '</h3><div class="fChips">';
     CROPS.forEach((c) => {
       const lock = (f.total || 0) < c.need;
-      h += '<div class="fSeed' + (f.sel === c.id ? ' sel' : '') + (lock ? ' lock' : '') + '" data-act="sel" data-id="' + c.id + '"><span class="fe">' + c.e + '</span><b>' + esc(c.n[l]) + '</b>' +
-        (lock ? '<small>' + esc(T.locked.replace('{n}', c.need)) + '</small>' : '<small>🪙 ' + c.cost + ' → ' + c.sell + '</small><small>⏱ ' + (c.min >= 60 ? (c.min / 60) + 'h' : c.min + 'm') + '</small>') +
-        (f.harvested[c.id] ? '<em>×' + f.harvested[c.id] + '</em>' : '') + '</div>';
+      h += '<button class="fChip' + (f.sel === c.id ? ' sel' : '') + (lock ? ' lock' : '') + '" data-act="sel" data-id="' + c.id + '">' + (lock ? '🔒' : c.e) + ' ' + esc(c.n[l]) + '</button>';
     });
-    h += '</div><p class="nearShop">' + esc(T.hint) + '</p><button class="primary" id="mClose">' + esc(T.close) + '</button></div>';
+    h += '</div><p class="fSeedInfo">' + esc(sc.n[l]) + ' · 🪙 ' + sc.cost + ' → ' + sc.sell + ' · ⏱ ' + (sc.min >= 60 ? (sc.min / 60) + 'h' : sc.min + esc(T.mu)) + (f.harvested[sc.id] ? ' · ×' + f.harvested[sc.id] : '') + '</p>';
+    h += '<p class="fHint">' + esc(T.hint) + '</p><div class="fBtns">' +
+      (anyReady ? '<button class="btnBig p" data-act="harvestAll">' + esc(T.harvestAll) + '</button>' : '') +
+      (anyWater ? '<button class="btnBig s" data-act="waterAll">' + esc(T.waterAll) + '</button>' : '') +
+      '<button class="btnBig g" id="mClose">' + esc(T.close) + '</button></div></div>';
     UI.showModal(h); sig = signature();
     $('mClose').onclick = UI.closeModal;
     $('modalBody').onclick = onClick;
@@ -133,7 +134,7 @@ window.Farm = (function () {
     const a = el.dataset.act, i = +el.dataset.i;
     if (a === 'plant') plant(i); else if (a === 'water') water(i); else if (a === 'harvest') harvest(i);
     else if (a === 'waterAll') waterAll(); else if (a === 'harvestAll') harvestAll(); else if (a === 'buy') buyPlot();
-    else if (a === 'sel') { const c = crop(el.dataset.id), f = st(); if (c && (f.total || 0) >= c.need) { f.sel = c.id; save(); render(); } }
+    else if (a === 'sel') { const c = crop(el.dataset.id), f = st(); if (c && (f.total || 0) >= c.need) { f.sel = c.id; save(); render(); } else if (c) UI.toast(L().locked.replace('{n}', c.need)); }
   }
   function open() { render(); }
 
