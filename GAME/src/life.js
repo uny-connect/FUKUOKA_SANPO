@@ -108,6 +108,7 @@ window.Life = (function () {
     garden: { s: 0, ko: "사사키 할미다. 옥상에 텃밭이 있단다. 딸기 모종 2개 놔뒀으니 🧳 텃밭 탭에서 심고 물도 줘 보렴.", ja: "佐々木です。屋上に畑があります。いちごの苗を2つ置いたので、🧳の畑タブで植えて水もやってね。", en: "Ms. Sasaki here. The roof has a garden. I left 2 strawberry seedlings; plant and water them in the 🧳 Garden tab." },
     hakata: { s: 0, ko: "텃밭 가꾸기를 익혔구나, 장하다! 이제 하카타역에 가서 교통카드를 만들어 오렴.", ja: "畑を覚えましたね！次は博多駅で交通カードを作ってきてね。", en: "Nice garden work! Now go to Hakata Station and get a transit card." },
     cats: { s: 7, ko: "하카타역 사토예요. 길고양이가 들어와 곤란해요. 도와줄래요? (고양이 게임이 열렸어요!)", ja: "博多駅の佐藤です。野良猫が入って困っています。手伝ってくれませんか？（猫ゲームが開きました！）", en: "Sato at Hakata Station. Stray cats keep wandering in. Can you help? (Cat game unlocked!)" },
+    catsdone: { s: 7, ko: '고양이를 다 잡아 줘서 고마워요! 덕분에 역이 조용해졌어요. 사례로 이 동네 이야기를 하나씩 보내 줄게요.', ja: '猫を全部つかまえてくれてありがとう！おかげで駅が静かになりました。お礼に、この街の話を少しずつ送りますね。', en: 'Thanks for catching all the cats! The station is calm again. As a thank-you, I will send you stories about this town.' },
     crane: { s: 1, ko: "캐널시티 인형뽑기 코너에 일손이 부족하대! 같이 알바해 보자. (인형 알바가 열렸어요!)", ja: "キャナルシティのクレーンゲームが人手不足だって！一緒にバイトしよう。（ぬいぐるみバイトが開きました！）", en: "The Canal City crane corner needs help! Let's work there. (Plush job unlocked!)" },
     neighbor: { s: 6, ko: "옆집 야마다예요. 일본어를 배우고 싶다면 근처 학원에 등록해 보세요. 선생님이 친절해요.", ja: "隣の山田です。日本語を学ぶなら近所の学校に登録してみて。先生が親切ですよ。", en: "Yamada from next door. To learn Japanese, try the nearby school. The teachers are kind." },
     school: { s: 2, ko: "등록해 주셔서 감사해요. 다나카예요. 근처 편의점에 알바 자리를 소개해 뒀어요. 이제 알바를 할 수 있어요!", ja: "登録ありがとう、田中です。近くのコンビニにバイトを紹介しました。バイトができます！", en: "Thanks for enrolling! Tanaka here. I found you a job at the nearby convenience store. You can work now!" },
@@ -215,6 +216,9 @@ window.Life = (function () {
     showModalStory('<div class="farm life"><div class="lEnd"><div class="lEndIc">🌸</div><h3>' + esc(t.freeTitle) + '</h3><p>' + esc(t.freeText) + '</p></div><div class="fBtns"><button class="btnBig p" data-act="sfree">' + esc(t.freeStart) + '</button></div></div>');
   }
   function showMsg(id, act) { const lt = letterOf(id), t = T(); showModalStory(letterHtml(lt.from, t.newMsg + ' · ' + tr(lt.from.n), lt.text, act === 'tutgo' ? t.tutGo : t.gotIt, act || 'storyok')); }
+  function onCats() { // 고양이 게임을 처음 마치면: 사토의 감사 문자 + 다음 이야기가 바로 이어진다
+    const s = st().story; if (s.catsDone) return; s.catsDone = true; s.pend = 'catsdone'; s.letters.push('catsdone'); s.nextAbs = 0; save();
+  }
   function onFarm(kind) { // 농장에서 심기·물주기를 하면 튜토리얼이 진행된다
     const s = st().story; if (!s.garden || s.tutDone) return; s.tut[kind] = true;
     if (s.tut.plant && s.tut.water && s.tut.harvest) { s.tutDone = true; save(); UI.toast('🌱 ' + T().tutDone); }
@@ -227,8 +231,9 @@ window.Life = (function () {
   function deliver() { // 목표가 없고 다음 소식이 올 차례면 편지를 한 통 받는다(열릴 곳을 열고 목표로 삼음)
     const l = st(), s = l.story; if (!s.intro) return false;
     if (s.school) { // 미니게임 입구는 이야기로 하나씩 열린다
-      for (const [k, wk] of [['cats', 5], ['crane', 9]]) if (!s.unlock[k] && absWeek() >= wk) { s.unlock[k] = true; s.letters.push(k); save(); showMsg(k); sfxOk(); return true; }
+      for (const [k, wk] of [['cats', 0], ['crane', 3]]) if (!s.unlock[k] && absWeek() >= wk) { s.unlock[k] = true; s.letters.push(k); save(); showMsg(k); sfxOk(); return true; }
     }
+    if (s.pend) { const id0 = s.pend; s.pend = null; save(); showMsg(id0); sfxOk(); return true; } // 미니게임을 마친 뒤에 오는 문자
     if (targetId()) return false;
     if (!s.garden) { // 공항을 다녀오면: 집주인이 텃밭 모종을 알리고 심는 법을 배우게 한다
       s.garden = true; s.letters.push('garden'); const fm = window.Farm && Farm.state(); if (fm) { fm.free = (fm.free || 0) + 2; fm.sel = 'strawberry'; Store.set('farm', fm); }
@@ -609,7 +614,7 @@ window.Life = (function () {
   }
   function init() {
     const b = $('btnLife'); if (b) b.onclick = () => open();
-    const _ac = Store.addCoins; Store.addCoins = function (n, src, bypass) { const g = _ac.call(Store, n, src, bypass); if (src !== 'mission' && g > 0) { track('earn', g); if (['fishing', 'crane', 'cats', 'hurdle', 'wash'].includes(src)) track('play', 1); } return g; };
+    const _ac = Store.addCoins; Store.addCoins = function (n, src, bypass) { const g = _ac.call(Store, n, src, bypass); if (src === 'cats') onCats(); if (src !== 'mission' && g > 0) { track('earn', g); if (['fishing', 'crane', 'cats', 'hurdle', 'wash'].includes(src)) track('play', 1); } return g; };
     const at = $('attrib'); if (at) { at.onclick = () => { at.classList.toggle('open'); clearTimeout(at._t); if (at.classList.contains('open')) at._t = setTimeout(() => at.classList.remove('open'), 5000); }; }
     st(); planOk(st()); tick(); setInterval(tick, 1500); setInterval(tutGuide, 250);
   }

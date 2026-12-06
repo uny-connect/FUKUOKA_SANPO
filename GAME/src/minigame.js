@@ -360,10 +360,10 @@ window.Crane = (function () {
   return { start, state: () => (cur ? cur() : null) };
 })();
 
-// 미니게임: 하카타역 고양이 잡기. 광장을 가로질러 도망 다니는 고양이를 30초 동안 터치해서 잡습니다(강아지를 건드리면 시간이 줄어요).
+// 미니게임: 하카타역 고양이 잡기. 광장을 가로질러 도망 다니는 고양이를 15초 동안 터치해서 잡습니다(강아지를 건드리면 시간이 줄어요).
 // 동전 = 2.3 × √점수(점수가 높을수록 완만하게 늘어남), 한 판 최대 40개(하루 한도에도 포함). 실력으로만 정해지고 운으로 정해지는 상품은 없습니다.
 window.Cats = (function () {
-  const TIME = 30, MAX_COINS = 40, HIT_R = 30;
+  const TIME = 15, MAX_COINS = 40, HIT_R = 30;
   const KINDS = [
     { k: 'cat', e: '🐱', w: 60, v: 2, sp: [90, 130] }, { k: 'calico', e: '🐈', w: 24, v: 4, sp: [150, 190] },
     { k: 'gold', e: '😺', w: 6, v: 8, sp: [200, 240] }, { k: 'dog', e: '🐕', w: 10, v: 0, sp: [95, 125] },
@@ -428,13 +428,33 @@ window.Cats = (function () {
       S.left -= dt; S.comboT += dt;
       if (S.left <= 0) { S.left = 0; finish(); return; }
       S.spawnT -= dt;
-      const maxN = S.t > 15 ? 5 : 4;
-      if (S.spawnT <= 0 && S.ents.length < maxN) { spawn(); S.spawnT = Math.max(0.45, 0.95 - S.t * 0.015); }
+      const maxN = S.t > 7 ? 5 : 4;
+      if (S.spawnT <= 0 && S.ents.length < maxN) { spawn(); S.spawnT = Math.max(0.4, 0.8 - S.t * 0.025); }
       S.ents.forEach((e) => { e.t += dt; e.x += e.vx * dt; e.y = e.y0 + Math.sin(e.t * e.fq + e.ph) * e.amp; });
       S.ents = S.ents.filter((e) => e.x > -40 && e.x < 360);
     }
 
     const txt = (s, x, y, size, color, align) => MG.txt(ctx, s, x, y, size, color, align);
+    // 도트 동물(정면). 왼쪽 절반만 적고 좌우로 거울처럼 붙인다. 고양이=뾰족한 귀·수염·주황 줄무늬·꼬리, 강아지=늘어진 갈색 귀·큰 검은 코·내민 혀·빨간 목줄
+    const U = 3, mir = (rows) => rows.map((h) => h + h.split('').reverse().join(''));
+    const CAT = mir(['..o.....', '..po....', '.oppooo.', 'occccdcd', 'occccccc', 'oceecccc', 'oceecccc', 'occcwwwn', 'occccwww', '.occcccc', '.ocdccdc', '.occcccc', '.owwo...', '.oooo...']);
+    const DOG = mir(['...ooooo', '..occccc', '.obbcccc', 'obbbcccc', 'obbbcecc', 'obbbcecc', 'obbbcwww', 'obbbcwnn', 'obbbcwwp', '.obbcwwp', '.orrrrrr', '.obbcccc', '.obbcccc', '.obbo...', '.oooo...']);
+    function pet(e) {
+      const dog = e.k === 'dog', rows = dog ? DOG : CAT, cal = e.k === 'calico', gold = e.k === 'gold';
+      const pal = dog ? { o: '#3a2412', c: '#b8803f', b: '#6b3f1a', w: '#f7ecd8', e: '#111', n: '#111', p: '#f06a7a', r: '#e5484d' }
+        : { o: '#4a2a0c', c: gold ? '#ffd84a' : cal ? '#ffffff' : '#f0a040', d: gold ? '#e0a820' : cal ? '#f0a040' : '#c07418', p: '#ff9db4', w: '#ffffff', e: '#222', n: '#ff7a9a' };
+      const R = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x * U), Math.round(y * U), w * U, h * U); };
+      const bob = Math.floor(e.t * 8) % 2 ? -1 : 0, sway = Math.floor(e.t * 6) % 2;
+      ctx.save(); ctx.translate(0, bob * U * 0.5);
+      const Q = (c, x, y, w, h) => R(c, x - 8, y - 7, w, h); // 스프라이트 칸 좌표로 그리기
+      // 꼬리(몸 뒤)
+      if (dog) { Q(pal.o, 14, 8 - sway, 2, 1); Q(pal.c, 14, 9 - sway, 2, 3); Q(pal.o, 16, 8 - sway, 1, 5); Q(pal.o, 14, 12 - sway, 2, 1); }
+      else { Q(pal.o, 15, 6, 3, 1); Q(pal.c, 15 + sway, 7, 2, 5); Q(pal.o, 14 + sway, 7, 1, 5); Q(pal.o, 17 + sway, 7, 1, 5); Q(pal.o, 15 + sway, 12, 2, 1); }
+      rows.forEach((row, y) => { for (let x = 0; x < 16; x++) { const ch = row[x]; if (ch !== '.' && pal[ch]) R(pal[ch], x - 8, y - 7, 1, 1); } });
+      if (cal) { Q('#2b2b2b', 4, 2, 3, 3); Q('#f0a040', 9, 3, 3, 3); }
+      if (!dog) { ctx.fillStyle = '#fff'; ctx.fillRect(-11 * U, 0.4 * U, 3 * U, 1); ctx.fillRect(-11 * U, 1.6 * U, 3 * U, 1); ctx.fillRect(8 * U, 0.4 * U, 3 * U, 1); ctx.fillRect(8 * U, 1.6 * U, 3 * U, 1); } // 수염
+      ctx.restore();
+    }
     function draw() {
       // 역 광장: 건물 윗부분 + 타일 바닥
       ctx.fillStyle = '#e8dcc6'; ctx.fillRect(0, 0, 320, 80); ctx.fillStyle = '#7fb4d6'; ctx.fillRect(18, 18, 284, 44);
@@ -450,8 +470,7 @@ window.Cats = (function () {
       // 고양이·강아지
       S.ents.forEach((e) => {
         if (e.k === 'gold') { ctx.fillStyle = '#ffd84a66'; ctx.beginPath(); ctx.arc(e.x, e.y, 26 + Math.sin(S.time * 8) * 3, 0, 7); ctx.fill(); }
-        ctx.save(); ctx.translate(e.x, e.y); if (e.vx > 0 && e.k !== 'cat' && e.k !== 'gold') ctx.scale(-1, 1);
-        ctx.font = '36px ' + FONT; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText(e.e, 0, 12); ctx.restore();
+        ctx.save(); ctx.translate(e.x, e.y); pet(e); ctx.restore();
       });
       S.pops.forEach((p) => txt(p.text, p.x, p.y - p.t * 50, 18, p.color));
       if (S.phase === 'play' && S.combo >= 2) txt(L.combo + ' ' + S.combo, 160, 134, 15, '#9be89b');
