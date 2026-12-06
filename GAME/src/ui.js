@@ -62,8 +62,15 @@ window.UI = (function () {
     $('coins').textContent = '🪙 ' + Store.coins();
   }
 
-  function showModal(html) { $('modalBody').innerHTML = html; $('modal').classList.add('open'); modalOpen = true; }
-  function closeModal() { $('modal').classList.remove('open'); modalOpen = false; }
+  function showModal(html) { $('modalBody').innerHTML = html; $('modalBody').style.transform = ''; $('modal').classList.add('open'); modalOpen = true; }
+  function closeModal() { $('modal').classList.remove('open'); $('modalBody').style.transform = ''; modalOpen = false; }
+  function initSheetDrag() { // 창을 아래로 밀면 닫힘(닫기 버튼 대신)
+    const body = $('modalBody'); let y0 = null, dy = 0, drag = false;
+    body.addEventListener('touchstart', (e) => { y0 = e.touches[0].clientY; dy = 0; drag = false; }, { passive: true });
+    body.addEventListener('touchmove', (e) => { if (y0 == null) return; const d = e.touches[0].clientY - y0; if (!drag) { if (d > 8 && body.scrollTop <= 0) drag = true; else return; } dy = Math.max(0, d); body.style.transition = 'none'; body.style.transform = 'translateY(' + dy + 'px)'; }, { passive: true });
+    const end = () => { if (y0 == null) return; y0 = null; body.style.transition = 'transform .18s'; const close = drag && dy > 90; drag = false; if (close) closeModal(); else body.style.transform = ''; };
+    body.addEventListener('touchend', end); body.addEventListener('touchcancel', end);
+  }
 
   function adHtml(spot) {
     const ad = ADS[spot.id];
@@ -200,6 +207,7 @@ window.UI = (function () {
     $('btnSnd').onclick = () => { Store.set('sound', !Store.get().sound); refresh(); };
     $('btnAct').onclick = () => window.doAction && window.doAction();
     $('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); });
+    initSheetDrag();
     refresh();
   }
 

@@ -14,8 +14,8 @@ function startGame() {
 
 // Phaser 텍스트는 만들 때 폰트가 정해지므로, Noto Sans가 로드된 뒤(최대 2.5초) 게임을 시작합니다.
 const fontsReady = document.fonts
-  ? Promise.all(['400 12px "Noto Sans"', '700 12px "Noto Sans KR"', '700 12px "Noto Sans JP"', '12px "Noto Color Emoji"']
-      .map((f) => document.fonts.load(f, '가あA🎟').catch(() => null)))
+  ? Promise.all(['400 12px "Noto Sans"', '700 12px "Noto Sans KR"', '700 12px "Noto Sans JP"']
+      .map((f) => document.fonts.load(f, '가あA').catch(() => null)))
   : Promise.resolve();
 Promise.race([Promise.all([fontsReady, Api.init()]), new Promise((r) => setTimeout(r, 3000))]).then(startGame);
 

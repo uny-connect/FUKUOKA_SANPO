@@ -1,5 +1,5 @@
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #7ec850; font-family: 'Noto Sans', 'Noto Sans KR', 'Noto Sans JP', 'Noto Color Emoji', 'Malgun Gothic', sans-serif; touch-action: none; user-select: none; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #7ec850; font-family: 'Noto Sans', 'Noto Sans KR', 'Noto Sans JP', 'Malgun Gothic', 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; touch-action: none; user-select: none; }
 #game { position: fixed; inset: 0; }
 #game canvas { image-rendering: pixelated; }
 
@@ -129,7 +129,7 @@ button.primary { background: #e03c3c; }
 
 /* ===== UI 테마(뒤에 오는 규칙이 위 기본 스타일을 덮는다): 토스·카카오 풍 — 평평한 면, 큰 글씨, 단색 파랑 포인트, 목록형 레이아웃 ===== */
 :root { --ink: #191f28; --sub: #6b7684; --mute: #8b95a1; --bg: #f2f4f6; --line: #e5e8eb; --blue: #3182f6; --blue2: #1b64da; --blueL: #e8f3ff; --red: #f04452; }
-html, body { font-family: 'Pretendard', 'Noto Sans KR', 'Noto Sans JP', 'Noto Sans', 'Noto Color Emoji', system-ui, sans-serif; }
+html, body { font-family: 'Pretendard', 'Noto Sans KR', 'Noto Sans JP', 'Noto Sans', system-ui, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; }
 button { border: 0; border-radius: 12px; background: rgba(255, 255, 255, .14); color: #fff; font-weight: 600; min-height: 36px; padding: 6px 12px; transition: transform .1s, background .15s; }
 button:hover { background: rgba(255, 255, 255, .24); }
 button:active { transform: scale(.97); }
@@ -150,7 +150,7 @@ button.primary:hover { background: var(--blue2); }
 #modal { background: rgba(0, 0, 0, .5); align-items: center; }
 .card { border: 0; border-radius: 24px; background: #fff; color: var(--ink); box-shadow: none; padding: 26px 22px 20px; animation: sheetIn .22s ease-out; }
 @keyframes sheetIn { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (max-width: 520px) { #modal { align-items: flex-end; padding: 0; } .card { max-width: none; border-radius: 24px 24px 0 0; max-height: 92vh; padding-bottom: calc(20px + env(safe-area-inset-bottom)); } }
+@media (max-width: 520px) { #modal { align-items: flex-end; padding: 0; } .card { max-width: none; border-radius: 24px 24px 0 0; max-height: 80vh; max-height: 80dvh; padding-bottom: calc(20px + env(safe-area-inset-bottom)); } .card::before { content: ''; display: block; width: 40px; height: 4px; border-radius: 2px; background: #d1d6db; margin: -12px auto 14px; } }
 .card h2 { font-size: 22px; font-weight: 700; letter-spacing: -.5px; }
 .card button { background: var(--bg); color: var(--ink); border-radius: 12px; }
 .card button:hover { background: #e5e8eb; }
@@ -289,3 +289,7 @@ button.primary:hover { background: var(--blue2); }
 .life .lTut { background: var(--blueL); border-radius: 18px; padding: 4px 12px 12px; margin-bottom: 10px; }
 .life .lTut h3 { margin: 10px 4px 8px; }
 .life .lTut .fRow2 { background: #fff; }
+.life .lFrom .ic .lPix { width: 30px; height: 30px; }
+.fRow2 .ic .lPix { width: 30px; height: 30px; image-rendering: pixelated; }
+@keyframes pulseBtn { 0%, 100% { box-shadow: 0 0 0 0 rgba(49,130,246,.55); } 50% { box-shadow: 0 0 0 7px rgba(49,130,246,0); } }
+.farm .btnS.pulse { animation: pulseBtn 1s ease-out infinite; background: var(--blueL); color: var(--blue); }

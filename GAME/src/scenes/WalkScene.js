@@ -1,4 +1,4 @@
-const FONT = "'Noto Sans', 'Noto Sans KR', 'Noto Sans JP', 'Noto Color Emoji', sans-serif";
+const FONT = "'Noto Sans', 'Noto Sans KR', 'Noto Sans JP', 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif";
 
 class WalkScene extends Phaser.Scene {
   constructor() { super('walk'); }
@@ -529,10 +529,17 @@ class WalkScene extends Phaser.Scene {
       u.label.setVisible(open); u.mark.setVisible(open && !got);
     });
     const tg = Life.target();
-    if (!this.pin) this.pin = this.add.text(0, 0, '📍', { fontFamily: FONT, fontSize: '28px' }).setOrigin(0.5, 1).setDepth(25).setResolution(2);
+    if (!this.textures.exists('pin_px')) { // 도트 위치 핀(16x20을 2배로)
+      const cv = document.createElement('canvas'); cv.width = 16; cv.height = 20; const x = cv.getContext('2d'); const P = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(a, b, w, h); };
+      for (let yy = 0; yy < 20; yy++) for (let xx = 0; xx < 16; xx++) { const d = Math.hypot(xx - 7.5, yy - 7.5), tail = yy >= 12 && Math.abs(xx - 7.5) <= (19 - yy) * 0.8; if (d <= 7.5 || tail) P(xx, yy, 1, 1, (d > 6 && yy < 12) || (tail && (Math.abs(xx - 7.5) > (19 - yy) * 0.8 - 1)) || yy === 19 ? '#2b2b3a' : '#e5484d'); }
+      P(5, 5, 6, 6, '#2b2b3a'); P(6, 6, 4, 4, '#ffffff');
+      const big = document.createElement('canvas'); big.width = 32; big.height = 40; const bx = big.getContext('2d'); bx.imageSmoothingEnabled = false; bx.drawImage(cv, 0, 0, 32, 40);
+      this.textures.addCanvas('pin_px', big); this.textures.get('pin_px').setFilter(Phaser.Textures.FilterMode.NEAREST);
+    }
+    if (!this.pin) this.pin = this.add.image(0, 0, 'pin_px').setOrigin(0.5, 1).setDepth(25);
     this.pin.setVisible(!!tg && !Store.has(tg.id));
     if (tg) { const ex = (Landmarks.EXTRA[tg.art || tg.id] || 20); this.pinBase = tg.y - tg.h / 2 - ex - 22; this.pin.setX(tg.x); }
-    (this.shops || []).forEach((q) => { const open = Life.isOpen(q.id) || Store.has(q.id); q.label.setText(open ? (Store.hasCoupon(q.id) ? '✔ ' : '🎟 ') + ADS[q.id].sponsor[l] : '').setVisible(open); });
+    (this.shops || []).forEach((q) => { const open = Life.isOpen(q.id) || Store.has(q.id); q.label.setText(open ? (Store.hasCoupon(q.id) ? '✔ ' : ({ ko: '쿠폰 ', ja: 'クーポン ', en: 'Coupon ' })[l]) + ADS[q.id].sponsor[l] : '').setVisible(open); });
     (this.lockShops || []).forEach((q) => { // 열린 곳의 점포만 제 모습(색칠된 그림)으로
       const open = Life.isOpen(q.id) || Store.has(q.id), tex = open ? q.real : q.gray;
       if (q.img.texture.key !== tex) q.img.setTexture(tex).setOrigin(0.5, open ? q.oy : Landmarks.SHOP_ORIGIN_Y).setDepth(open ? 6 : 3);

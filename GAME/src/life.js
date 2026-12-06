@@ -92,55 +92,55 @@ window.Life = (function () {
   const CHAIN = ['airport', 'hakata', 'canal', 'tenjin', 'nakasu', 'kushida', 'tochoji', 'riverain', 'akarenga', 'cityhall', 'ohori', 'maizuru', 'dazaifu', 'stadium', 'kenbi', 'zoo', 'library', 'fam', 'museum', 'tower', 'marizon', 'hawks', 'marinemesse', 'porttower'];
   const GAP = 2; // 게임 시간으로 2주마다 새 장소(22곳 × 2주 = 44주, 첫 해 안에 모두 열림)
   const SENDERS = [
-    { e: '👵', n: { ko: '집주인 사사키 할머니', ja: '大家の佐々木さん', en: 'Landlady Ms. Sasaki' }, t: { ko: '{s}, 가 본 적 있나요? 후쿠오카에 산다면 한 번은 꼭 들러 봐야 해요. 날씨 좋은 날 다녀와요.', ja: '{s}には行ったことがありますか？福岡に住むなら一度は寄ってみてね。天気のいい日にどうぞ。', en: 'Have you been to {s}? If you live in Fukuoka you should visit once. Go on a sunny day.' } },
-    { e: '🧑‍🍳', n: { ko: '알바 동료 하루카', ja: 'バイト仲間のはるか', en: 'Coworker Haruka' }, t: { ko: '이번 휴일에 {s} 가 봤어? 난 거기 정말 좋아해. 분명 마음에 들 거야!', ja: '今度の休みに{s}行ってみた？私すごく好きなんだ。きっと気に入るよ！', en: 'Ever been to {s} on a day off? I love it there. You will too!' } },
-    { e: '👩‍🏫', n: { ko: '일본어 선생님 다나카', ja: '日本語の田中先生', en: 'Teacher Tanaka' }, t: { ko: '다음 수업 주제는 「{s}」예요. 직접 가서 간판과 안내문을 읽어 보면 일본어가 훨씬 빨리 늘어요.', ja: '次の授業のテーマは「{s}」です。実際に行って看板や案内を読むと、日本語がぐんと上達しますよ。', en: 'Our next lesson is "{s}". Go there and read the signs, and your Japanese will improve faster.' } },
-    { e: '🧑', n: { ko: '워홀 동기 민수', ja: 'ワーホリ仲間のミンス', en: 'Fellow WH Minsu' }, t: { ko: '나 방금 {s} 다녀왔는데 사진이 너무 잘 나왔어! 너도 꼭 가 봐.', ja: 'さっき{s}に行ってきたんだけど、写真がめっちゃ綺麗に撮れた！君も行ってみて。', en: 'I just visited {s} and the photos came out great! You should go too.' } },
-    { e: '🧓', n: { ko: '단골손님 아저씨', ja: '常連のおじさん', en: 'A regular customer' }, t: { ko: '{s}, 아세요? 이 동네 사람들이 자주 가는 곳이에요. 한번 가 보세요.', ja: '{s}って知ってる？この辺の人がよく行く場所だよ。ぜひ行ってみて。', en: 'Do you know {s}? Locals go there all the time. Give it a try.' } },
-    { e: '🧑‍💼', n: { ko: '부동산 중개인 다나베', ja: '不動産の田辺さん', en: 'Realtor Mr. Tanabe' }, t: { ko: '', ja: '', en: '' } },
-    { e: '👩', n: { ko: '이웃 주민 야마다 씨', ja: 'ご近所の山田さん', en: 'Neighbor Ms. Yamada' }, t: { ko: '', ja: '', en: '' } },
-    { e: '🧑‍✈️', n: { ko: '하카타역 역무원 사토', ja: '博多駅の駅員・佐藤', en: 'Station staff Sato' }, t: { ko: '', ja: '', en: '' } },
+    { e: '👵', av: { hair: '#eeeeee', top: '#d6728a', bun: true }, n: { ko: '집주인 사사키 할머니', ja: '大家の佐々木さん', en: 'Landlady Ms. Sasaki' }, t: { ko: "{s}, 가 봤나요? 날씨 좋은 날 다녀와요.", ja: "{s}には行きましたか？天気のいい日にどうぞ。", en: "Been to {s}? Go on a sunny day." } },
+    { e: '🧑‍🍳', av: { hair: '#6b3f26', top: '#2fbf71' }, n: { ko: '알바 동료 하루카', ja: 'バイト仲間のはるか', en: 'Coworker Haruka' }, t: { ko: "{s} 가 봤어? 나 거기 정말 좋아해!", ja: "{s}行ってみた？私すごく好きなんだ！", en: "Been to {s}? I love it there!" } },
+    { e: '👩‍🏫', av: { hair: '#222222', top: '#4a5568', glasses: true }, n: { ko: '일본어 선생님 다나카', ja: '日本語の田中先生', en: 'Teacher Tanaka' }, t: { ko: "다음 수업 주제는 「{s}」예요. 가서 간판을 읽어 보세요.", ja: "次の授業は「{s}」です。看板を読んできてください。", en: "Next lesson: \"{s}\". Go read the signs there." } },
+    { e: '🧑', av: { hair: '#222222', top: '#3b82f6' }, n: { ko: '워홀 동기 민수', ja: 'ワーホリ仲間のミンス', en: 'Fellow WH Minsu' }, t: { ko: "나 {s} 다녀왔어! 너도 꼭 가 봐.", ja: "{s}に行ってきた！君もぜひ。", en: "I just went to {s}! You should go too." } },
+    { e: '🧓', av: { hair: '#eeeeee', top: '#7d6b4f', hat: '#556070' }, n: { ko: '단골손님 아저씨', ja: '常連のおじさん', en: 'A regular customer' }, t: { ko: "{s}, 아세요? 동네 사람들이 자주 가요. 가 보세요.", ja: "{s}って知ってる？地元の人がよく行くよ。", en: "Know {s}? Locals go often. Try it." } },
+    { e: '🧑‍💼', av: { hair: '#222222', top: '#374151' }, n: { ko: '부동산 중개인 다나베', ja: '不動産の田辺さん', en: 'Realtor Mr. Tanabe' }, t: { ko: '', ja: '', en: '' } },
+    { e: '👩', av: { hair: '#bdbdbd', top: '#8e5bd1', bun: true }, n: { ko: '이웃 주민 야마다 씨', ja: 'ご近所の山田さん', en: 'Neighbor Ms. Yamada' }, t: { ko: '', ja: '', en: '' } },
+    { e: '🧑‍✈️', av: { hair: '#222222', top: '#1e3a8a', hat: '#1e3a8a' }, n: { ko: '하카타역 역무원 사토', ja: '博多駅の駅員・佐藤', en: 'Station staff Sato' }, t: { ko: '', ja: '', en: '' } },
   ];
 
   // 명소별 사연: s=보낸 사람(SENDERS 번호). 첫 두 곳(하카타역·캐널시티)은 처음부터 열리고, 나머지는 2주(게임 시간)마다 한 곳씩 편지로 열린다.
   const STORY = {
-    canal: { s: 1, ko: '학원 다니기 시작했다며? 우리 편의점 알바 잘 하고 있고! 쉬는 날엔 캐널시티에도 들러 봐. 운하 한가운데서 분수 쇼를 하는데 손님들이 다 그 얘기만 해. 구경하다 배고프면 라멘 스타디움도 있어!', ja: '学校に通い始めたんだって？バイトもがんばってるね！休みの日はキャナルシティにも寄ってみて。運河の真ん中で噴水ショーをやってて、お客さんはみんなその話ばかり。お腹が空いたらラーメンスタジアムもあるよ！', en: "I heard you started language school — and you're doing great at the shop too! On your day off, stop by Canal City. They run a fountain show right on the canal and our customers can't stop talking about it. There's a ramen food hall inside too!" },
-    garden: { s: 0, ko: '집에 잘 도착했군요! 집주인 사사키예요. 옥상에 작은 텃밭이 있어요. 마음껏 키워도 좋아요. 딸기 모종 2개를 놔 뒀으니, 🧳 버튼의 텃밭 탭에서 심어 보세요. 심는 법과 물 주는 법부터 같이 익혀 봐요.', ja: '無事に着いたのですね！大家の佐々木です。屋上に小さな畑があります。自由に育てて構いませんよ。いちごの苗を2つ置いておいたので、🧳ボタンの畑タブで植えてみてください。植え方と水やりから一緒に覚えましょう。', en: "So glad you arrived safely! This is Ms. Sasaki. There's a little garden on the roof — grow whatever you like. I left 2 strawberry seedlings; plant them in the Garden tab under the 🧳 button. Let's learn planting and watering first." },
-    hakata: { s: 0, ko: '텃밭 가꾸는 법을 익혔군요, 잘했어요! 이제 하카타역에 가서 교통카드를 만들어 오세요. 지하철과 버스에 꼭 필요해요. 역 안에는 먹을 곳도 많으니 구경도 하고 오세요.', ja: '畑の世話の仕方を覚えましたね、えらいわ！次は博多駅で交通カードを作ってきてください。地下鉄やバスに必ず必要です。駅の中は食べるところもたくさんあるので、見物してらっしゃい。', en: "You've learned how to tend the garden — well done! Next, go to Hakata Station and get a transit card; you'll need it for the subway and buses. There are lots of places to eat inside, so look around too." },
-    cats: { s: 7, ko: '안녕하세요, 하카타역 역무원 사토예요. 요즘 역 안에 길고양이가 자꾸 들어와서 곤란해요. 시간 날 때 하카타역에서 고양이 돕기를 도와주지 않을래요? 사례도 드릴게요. (하카타역에 고양이 게임이 열렸어요!)', ja: 'こんにちは、博多駅の駅員の佐藤です。最近、駅の中に野良猫がよく入ってきて困っています。時間のあるときに、博多駅で猫の保護を手伝ってもらえませんか？お礼もします。（博多駅で猫ゲームが遊べるようになりました！）', en: "Hello, this is Sato from Hakata Station. Stray cats keep wandering into the station and we're short-handed. Could you help out when you have time? We'll pay you for it. (The cat game is now open at Hakata Station!)" },
-    crane: { s: 1, ko: '캐널시티 게임센터 인형뽑기 코너에 일손이 부족하대! 쉬는 날 잠깐 도와주면 용돈도 벌 수 있어. 같이 해 보자. (캐널시티에서 인형 알바가 열렸어요!)', ja: 'キャナルシティのゲームセンターのクレーンゲームコーナー、人手が足りないんだって！休みの日に少し手伝えばお小遣いも稼げるよ。一緒にやってみよう。（キャナルシティでぬいぐるみバイトが遊べるようになりました！）', en: "The Canal City arcade crane-game corner is short-handed! If you help out on a day off you can earn some pocket money. Let's try it together. (The plush job is now open at Canal City!)" },
-    neighbor: { s: 6, ko: '안녕하세요, 옆집 야마다예요. 이사 오셨다고 들었어요! 일본어를 배우고 싶다면 근처 일본어 학원에 등록해 보세요. 외국인 학생이 많고 선생님이 친절하다고 동네에서 소문이 났어요.', ja: 'こんにちは、隣の山田です。引っ越してきたと聞きました！日本語を学びたいなら、近所の日本語学校に登録してみてください。外国人の生徒さんが多く、先生も親切だとご近所で評判ですよ。', en: "Hello, I'm Yamada from next door. I heard you just moved in! If you want to learn Japanese, try enrolling at the language school nearby. It has lots of foreign students, and the teachers are known around here for being kind." },
-    school: { s: 2, ko: '야마다 씨 소개로 등록해 주셔서 감사해요! 일본어 학원 강사 다나카예요. 수업 외에도 알려 드릴 게 있어요. 학원 근처 편의점에서 알바생을 구하는데, 제가 소개해 뒀어요. 이제 이번 주 일정에 편의점 알바를 넣을 수 있어요. 일하면서 일본어도 쓰면 실력이 쑥쑥 늘 거예요.', ja: '山田さんのご紹介で登録してくださり、ありがとうございます！日本語学校講師の田中です。授業のほかにお知らせが。学校の近くのコンビニでバイトを募集していて、私が紹介しておきました。今週の予定にコンビニのバイトを入れられます。働きながら日本語を使えば、ぐんぐん上達しますよ。', en: "Thank you for enrolling through Ms. Yamada! This is Tanaka from the language school. One more thing: the convenience store near school needs a part-timer, and I put in a good word for you. You can now add the convenience store job to your weekly plan. Using Japanese on the job will make you improve fast." },
-    tenjin: { s: 3, ko: '나 텐진에서 면접 본 곳에 합격했어! 축하하는 의미로 한턱낼게. 지하상가가 엄청 커서 길 잃기 쉬우니까 조심하고, 도착하면 카페부터 같이 가자.', ja: '天神で受けた面接に合格したよ！お祝いにごちそうするね。地下街がすごく広くて迷いやすいから気をつけて。着いたらまずカフェに行こう。', en: "I passed the interview I had in Tenjin! Let me treat you to celebrate. The underground mall is huge and easy to get lost in, so be careful. Let's grab coffee when you arrive." },
-    nakasu: { s: 4, ko: '일 끝나면 나카스 강변 야타이에 한번 가 보세요. 라멘이랑 오뎅 냄새가 끝내줘요. 일본어로 직접 주문해 보면 사장님이 덤을 줄지도 몰라요. 허허.', ja: '仕事が終わったら中洲の屋台に行ってみて。ラーメンとおでんの香りがたまらないよ。日本語で自分で注文したら、大将がおまけしてくれるかもね。', en: "After work, try the food stalls along the Nakasu river. The smell of ramen and oden is unbeatable. Order in Japanese yourself and the owner might throw in something extra." },
-    kushida: { s: 2, ko: '이번 수업은 「お祭り(마쓰리)」예요. 하카타의 여름 축제 야마카사의 중심, 쿠시다 신사에 가서 거대한 가마(가자리야마)를 직접 보고 오세요. 책으로 배운 단어가 훨씬 오래 남을 거예요.', ja: '今回の授業は「お祭り」です。博多の夏祭り山笠の中心、櫛田神社に行って、大きな飾り山を実際に見てきてください。本で学んだ言葉がずっと記憶に残りますよ。', en: 'This lesson is "festivals". Visit Kushida Shrine, the heart of the Hakata Yamakasa summer festival, and see the giant decorated floats in person. Words you see for real stay with you much longer.' },
-    tochoji: { s: 0, ko: '도초지라는 오래된 절이 있어요. 오층탑이 있고 큰 부처님도 계신답니다. 낯선 곳에서 마음이 무거울 땐 거기 조용히 앉았다 오면 한결 가벼워져요.', ja: '東長寺という古いお寺があります。五重塔があって、大きな仏様もいらっしゃるんですよ。慣れない土地で気持ちが重いときは、静かに座ってくるといくらか軽くなります。', en: "There's an old temple called Tochoji, with a five-story pagoda and a great Buddha. When you feel low in an unfamiliar place, sit there quietly for a while — it helps." },
-    riverain: { s: 1, ko: '강가에 리버레인 몰이라는 복합 건물이 있대. 안에 하카타자라는 극장도 있어서 뮤지컬도 한대. 월급 받으면 같이 보러 가자!', ja: '川沿いにリバレインという複合ビルがあるんだって。中に博多座っていう劇場もあって、ミュージカルもやるらしいよ。お給料が出たら一緒に観に行こう！', en: "There's a riverside complex called Riverain, with a theater inside (Hakataza) that shows musicals. Let's go see one together when we get paid!" },
-    akarenga: { s: 2, ko: '붉은 벽돌의 아카렌가 문화관은 메이지 시대에 지어진 건물이에요. 안내문에는 옛 한자와 오래된 표현이 많아서 읽기 연습으로 딱 좋아요. 모르는 글자는 적어 오세요.', ja: '赤煉瓦文化館は明治時代に建てられた建物です。案内文には旧字体や古い表現が多く、読む練習にぴったり。わからない字は書き留めてきてください。', en: "The red-brick Akarenga Cultural Center was built in the Meiji era. The signs use old kanji and phrasing, which makes it perfect reading practice. Jot down any characters you don't know." },
-    cityhall: { s: 0, ko: '시청에 가서 국민건강보험이랑 연금 안내를 받아 오세요. 외국인도 꼭 알아 두어야 하는 일이에요. 앞 광장은 산책하기도 좋으니 일 보고 쉬었다 와요.', ja: '市役所で国民健康保険と年金の案内を受けてきてくださいね。外国人も必ず知っておくべきことです。前の広場は散歩にもいいので、用事のあとにひと休みしてらっしゃい。', en: 'Please stop by City Hall for the national health insurance and pension info — everyone living here should know it. The plaza out front is lovely for a stroll afterwards.' },
-    ohori: { s: 3, ko: '오호리 공원 한 바퀴 돌자! 연못 가운데 작은 정자에서 보는 풍경이 그렇게 좋대. 내가 도시락 싸 갈게, 너는 돗자리 챙겨 와.', ja: '大濠公園を一周しよう！池の真ん中の小さな東屋からの景色がすごくいいんだって。お弁当は僕が作っていくから、君はレジャーシートを持ってきてね。', en: "Let's walk around Ohori Park! They say the view from the little gazebo in the middle of the pond is amazing. I'll bring lunch — you bring a picnic mat." },
-    maizuru: { s: 1, ko: '마이즈루 공원은 후쿠오카성이 있던 터래. 봄에는 벚꽃이 엄청 예쁘대! 돌담 위에 서면 도시가 한눈에 보인다니까 쉬는 날 같이 올라가 보자.', ja: '舞鶴公園は福岡城があった場所なんだって。春は桜がすごくきれいらしいよ！石垣の上に立つと街が一望できるって。休みの日に一緒に登ってみよう。', en: "Maizuru Park is where Fukuoka Castle once stood. The cherry blossoms there are supposed to be gorgeous in spring! You can see the whole city from the stone walls — let's climb up on a day off." },
-    dazaifu: { s: 2, ko: '일본어 시험이 가까워졌죠? 다자이후 텐만구는 학문의 신을 모신 신사예요. 가서 합격을 빌고, 명물 우메가에모치도 꼭 먹어 보세요. 길가의 매화나무도 놓치지 말고요.', ja: '日本語の試験が近づいてきましたね。太宰府天満宮は学問の神様をまつる神社です。合格をお祈りして、名物の梅ヶ枝餅もぜひ食べてみてください。道沿いの梅の木もお見逃しなく。', en: "Your Japanese test is getting close, isn't it? Dazaifu Tenmangu enshrines the god of learning. Pray for good luck, and be sure to try the famous plum-branch mochi. Don't miss the plum trees along the way." },
-    stadium: { s: 4, ko: '헤이와다이 육상경기장 알아요? 아침마다 동네 사람들이 달리러 와요. 젊은이도 체력을 길러야죠. 가서 허들도 한번 뛰어 봐요. 허허.', ja: '平和台の陸上競技場は知ってる？毎朝、近所の人が走りに来るんだ。若い人も体力をつけなきゃね。行ってハードルも跳んでごらん。', en: "Know the Heiwadai athletics stadium? Locals come to run there every morning. Young folks should build some stamina too — go try the hurdles while you're at it." },
-    kenbi: { s: 2, ko: '후쿠오카현립미술관에 다녀오세요. 전시 설명을 일본어로 읽다 보면 어휘가 확 늘어요. 다음 수업 전까지 마음에 든 작품 하나를 골라 소감을 일본어로 적어 오세요.', ja: '福岡県立美術館に行ってきてください。展示の説明を日本語で読むと語彙がぐんと増えます。次の授業までに、気に入った作品を一つ選んで感想を日本語で書いてきてくださいね。', en: "Visit the Fukuoka Prefectural Museum of Art. Reading the exhibit captions in Japanese will boost your vocabulary. By our next lesson, pick one piece you like and write your impressions in Japanese." },
-    zoo: { s: 1, ko: '이번 주말에 동식물원 다녀왔는데 동물들이 너무 귀여웠어! 사자랑 코끼리도 있고, 펭귄이 특히 귀여웠어. 다음엔 너도 같이 가자!', ja: '今週末に動植物園に行ってきたんだけど、動物たちがすごくかわいかった！ライオンやゾウもいて、ペンギンが特にかわいかったよ。次は一緒に行こう！', en: 'I went to the zoo and botanical garden this weekend and the animals were so cute! Lions, elephants, and the penguins especially. Come with me next time!' },
-    library: { s: 0, ko: '시립 종합도서관에서 다양한 나라의 책을 빌릴 수 있어요. 외국인도 카드를 만들 수 있으니 신분증을 챙겨 가 보세요. 조용히 책 읽는 시간도 가끔은 필요하답니다.', ja: '市立総合図書館では、いろいろな国の本を借りられますよ。外国人もカードを作れるので、身分証を持って行ってごらんなさい。静かに本を読む時間もたまには必要です。', en: 'The city library lends books from many countries, and foreigners can get a card too — bring your ID. A quiet hour with a book is good for the soul now and then.' },
-    fam: { s: 3, ko: '리버레인 안에 후쿠오카 아시아 미술관이 있대. 한국 작가 작품도 있다던데 한번 보러 가자. 낯선 땅에서 고향 작품을 만나면 기분이 묘할 것 같아.', ja: 'リバレインの中に福岡アジア美術館があるんだって。韓国の作家の作品もあるらしいから、観に行ってみよう。知らない土地で故郷の作品に出会うと、不思議な気持ちになりそうだね。', en: "There's an Asian art museum inside Riverain, and apparently it has works by Korean artists. Let's go see it. Running into art from home in a foreign city must feel kind of special." },
-    museum: { s: 4, ko: '후쿠오카시 박물관에는 「금인」이 있어요. 금으로 만든 작은 도장인데 국보랍니다. 옛날 이 땅과 바다 건너 나라들이 얼마나 가까웠는지 알려 주는 물건이죠.', ja: '福岡市博物館には「金印」があります。金でできた小さな印で、国宝なんですよ。昔この土地と海の向こうの国々がどれほど近かったかを伝えてくれる品です。', en: 'The Fukuoka City Museum holds the "Gold Seal" — a small seal made of gold, and a national treasure. It shows how close this land once was to the countries across the sea.' },
-    tower: { s: 3, ko: '벌써 이 도시에 꽤 익숙해졌지? 후쿠오카 타워에 올라가서 야경을 같이 보자. 한국에서 가족이 오면 안내할 수 있게 미리 가 봐야지!', ja: 'もうこの街にだいぶ慣れてきたよね？福岡タワーに登って夜景を一緒に見よう。韓国から家族が来たら案内できるように、先に行っておかなきゃ！', en: "You're getting used to this city, right? Let's go up Fukuoka Tower and watch the night view together. We should check it out before family visits from Korea so we can show them around!" },
-    marizon: { s: 1, ko: '마리존 쪽 바다는 노을이 정말 예뻐! 요트가 가득하고 낚시하는 사람들도 많아. 쉬는 날 낚싯대 들고 같이 가 볼래?', ja: 'マリゾンの海は夕焼けがほんとうにきれいなの！ヨットがいっぱいで、釣りをしている人もたくさん。休みの日に釣り竿を持って一緒に行かない？', en: 'The sunsets over the sea near Marizon are so pretty! Lots of yachts and people fishing. Want to bring a rod and go on our day off?' },
-    hawks: { s: 4, ko: '소프트뱅크 호크스 경기가 있는 날이면 온 동네가 노랗게 물들어요. 돔 구장 구경만 해도 후쿠오카 사람이 다 된 기분이 들 거예요. 허허.', ja: 'ソフトバンクホークスの試合の日は、街じゅうが黄色に染まるんだ。ドーム球場を眺めるだけで、福岡の人になった気分になれるよ。', en: "On Softbank Hawks game days the whole town turns yellow. Just seeing the dome will make you feel like a true Fukuoka local." },
-    marinemesse: { s: 2, ko: '마린 메세 후쿠오카에서는 큰 행사와 전시회가 자주 열려요. 일본어로 대화할 기회가 아주 많으니 용기 내서 말을 걸어 보세요. 실전만큼 좋은 수업은 없답니다.', ja: 'マリンメッセ福岡では大きなイベントや展示会がよく開かれます。日本語で話すチャンスがたくさんあるので、勇気を出して話しかけてみてください。実践に勝る授業はありません。', en: 'Marine Messe Fukuoka hosts big events and expos often. There are plenty of chances to speak Japanese there, so be brave and start a conversation. Nothing beats real practice.' },
-    porttower: { s: 0, ko: '하카타 포트타워에 올라가면 항구와 도시가 한눈에 보인대요. 이 도시에서 지낸 시간을 천천히 돌아보기에 좋은 곳이에요. 쉬는 날 다녀와요.', ja: '博多ポートタワーに登ると、港と街が一望できるそうですよ。この街で過ごした時間をゆっくり振り返るのにいい場所です。お休みの日に行ってらっしゃい。', en: "From Hakata Port Tower you can see the harbor and the whole city. It's a good place to look back slowly on your time here. Go on a day off." },
-    airport: { s: 5, ko: '후쿠오카 공항에 무사히 도착하셨네요! 이 공항은 시내와 아주 가까워서 지하철로 하카타역까지 몇 분이면 가요. 짐이 많으니 천천히 오세요. 집주인 사사키 할머니가 기다리고 계십니다. — 다나베', ja: '福岡空港に無事に到着されましたね！この空港は市街地にとても近く、地下鉄で博多駅まで数分です。荷物が多いのでゆっくりいらしてください。大家の佐々木さんがお待ちです。— 田辺', en: "You made it to Fukuoka Airport! It's very close to the city — Hakata Station is just a few minutes away by subway. Take your time with the luggage. Your landlady Ms. Sasaki is expecting you. — Tanabe" },
+    canal: { s: 1, ko: "쉬는 날엔 캐널시티에 가 봐! 분수 쇼가 끝내줘.", ja: "休みの日はキャナルシティへ！噴水ショーがすごいよ。", en: "Visit Canal City on your day off! The fountain show is great." },
+    garden: { s: 0, ko: "사사키예요. 옥상에 텃밭이 있어요. 딸기 모종 2개 놔뒀으니 🧳 텃밭 탭에서 심고 물도 줘 봐요.", ja: "佐々木です。屋上に畑があります。いちごの苗を2つ置いたので、🧳の畑タブで植えて水もやってね。", en: "Ms. Sasaki here. The roof has a garden. I left 2 strawberry seedlings; plant and water them in the 🧳 Garden tab." },
+    hakata: { s: 0, ko: "텃밭을 익혔군요, 잘했어요! 이제 하카타역에 가서 교통카드를 만들어 와요.", ja: "畑を覚えましたね！次は博多駅で交通カードを作ってきてね。", en: "Nice garden work! Now go to Hakata Station and get a transit card." },
+    cats: { s: 7, ko: "하카타역 사토예요. 길고양이가 들어와 곤란해요. 도와줄래요? (고양이 게임이 열렸어요!)", ja: "博多駅の佐藤です。野良猫が入って困っています。手伝ってくれませんか？（猫ゲームが開きました！）", en: "Sato at Hakata Station. Stray cats keep wandering in. Can you help? (Cat game unlocked!)" },
+    crane: { s: 1, ko: "캐널시티 인형뽑기 코너에 일손이 부족하대! 같이 알바해 보자. (인형 알바가 열렸어요!)", ja: "キャナルシティのクレーンゲームが人手不足だって！一緒にバイトしよう。（ぬいぐるみバイトが開きました！）", en: "The Canal City crane corner needs help! Let's work there. (Plush job unlocked!)" },
+    neighbor: { s: 6, ko: "옆집 야마다예요. 일본어를 배우고 싶다면 근처 학원에 등록해 보세요. 선생님이 친절해요.", ja: "隣の山田です。日本語を学ぶなら近所の学校に登録してみて。先生が親切ですよ。", en: "Yamada from next door. To learn Japanese, try the nearby school. The teachers are kind." },
+    school: { s: 2, ko: "등록해 줘서 고마워요, 다나카예요. 근처 편의점에 알바 자리를 소개해 뒀어요. 이제 알바를 할 수 있어요!", ja: "登録ありがとう、田中です。近くのコンビニにバイトを紹介しました。バイトができます！", en: "Thanks for enrolling! Tanaka here. I found you a job at the nearby convenience store. You can work now!" },
+    tenjin: { s: 3, ko: "나 텐진 면접 합격했어! 지하상가가 넓으니 길 조심하고, 도착하면 카페부터 가자.", ja: "天神の面接に受かったよ！地下街は広いから迷わないでね。まずカフェに行こう。", en: "I passed my Tenjin interview! The underground mall is huge. Coffee first when you arrive." },
+    nakasu: { s: 4, ko: "일 끝나면 나카스 야타이에 가 봐요. 일본어로 주문하면 덤을 줄지도 몰라요.", ja: "仕事の後は中洲の屋台へ。日本語で注文したらおまけがあるかもね。", en: "After work, try the Nakasu food stalls. Order in Japanese for a freebie, maybe." },
+    kushida: { s: 2, ko: "이번 수업은 「お祭り」예요. 쿠시다 신사에서 큰 가자리야마를 보고 오세요.", ja: "今回は「お祭り」。櫛田神社で大きな飾り山を見てきてください。", en: "This lesson: \"festivals\". See the giant floats at Kushida Shrine." },
+    tochoji: { s: 0, ko: "도초지에는 오층탑과 큰 부처님이 있어요. 마음이 무거울 땐 조용히 앉았다 와요.", ja: "東長寺には五重塔と大仏があります。気が重い時は静かに座ってきてね。", en: "Tochoji has a pagoda and a great Buddha. Sit quietly there when you feel low." },
+    riverain: { s: 1, ko: "강가 리버레인 안에 하카타자 극장이 있대. 월급 받으면 뮤지컬 보러 가자!", ja: "川沿いのリバレインに博多座があるって。お給料が出たらミュージカル観に行こう！", en: "Riverain has a theater, Hakataza. Let's see a musical on payday!" },
+    akarenga: { s: 2, ko: "아카렌가 문화관 안내문엔 옛 한자가 많아요. 읽기 연습에 딱이에요.", ja: "赤煉瓦文化館の案内には旧字体が多く、読む練習にぴったりです。", en: "The Akarenga signs use old kanji. Perfect reading practice." },
+    cityhall: { s: 0, ko: "시청에서 건강보험과 연금 안내를 받아 와요. 앞 광장은 산책하기 좋아요.", ja: "市役所で健康保険と年金の案内を受けてきてね。前の広場は散歩にいいわよ。", en: "Get health insurance and pension info at City Hall. The plaza out front is nice for a stroll." },
+    ohori: { s: 3, ko: "오호리 공원 한 바퀴 돌자! 도시락은 내가 쌀게, 돗자리 부탁해.", ja: "大濠公園を一周しよう！お弁当は僕が作るよ。シートお願い。", en: "Let's walk around Ohori Park! I'll bring lunch, you bring a mat." },
+    maizuru: { s: 1, ko: "마이즈루 공원은 후쿠오카성 터래. 돌담에서 보는 경치가 좋대!", ja: "舞鶴公園は福岡城の跡だって。石垣からの眺めがいいらしいよ！", en: "Maizuru Park is the old castle site. The view from the walls is great!" },
+    dazaifu: { s: 2, ko: "시험이 가까우니 다자이후 텐만구에서 합격을 빌고, 우메가에모치도 드세요.", ja: "試験が近いので、太宰府天満宮で合格祈願を。梅ヶ枝餅もぜひ。", en: "Test coming up! Pray at Dazaifu Tenmangu and try the plum-branch mochi." },
+    stadium: { s: 4, ko: "헤이와다이 경기장은 아침마다 사람들이 달려요. 허들도 한번 뛰어 봐요. 허허.", ja: "平和台の競技場では毎朝みんな走ってるよ。ハードルも跳んでごらん。", en: "Locals run at Heiwadai stadium every morning. Try the hurdles!" },
+    kenbi: { s: 2, ko: "현립미술관에 다녀오세요. 마음에 든 작품의 소감을 일본어로 적어 오세요.", ja: "県立美術館へ行ってきて。気に入った作品の感想を日本語で書いてきてね。", en: "Visit the Prefectural Museum of Art. Write your thoughts on a piece in Japanese." },
+    zoo: { s: 1, ko: "동식물원 다녀왔는데 펭귄이 너무 귀여웠어! 다음엔 같이 가자.", ja: "動植物園に行ったらペンギンがかわいかった！次は一緒に行こう。", en: "The zoo penguins were so cute! Come with me next time." },
+    library: { s: 0, ko: "시립도서관에서 외국인도 카드를 만들 수 있어요. 신분증을 챙겨 가요.", ja: "市立図書館は外国人もカードを作れます。身分証を持ってね。", en: "The city library gives cards to foreigners too. Bring your ID." },
+    fam: { s: 3, ko: "리버레인 안 아시아 미술관에 한국 작가 작품도 있대. 보러 가자!", ja: "リバレインのアジア美術館に韓国の作家の作品もあるって。観に行こう！", en: "The Asian art museum in Riverain has Korean artists. Let's go!" },
+    museum: { s: 4, ko: "시립 박물관에는 국보 「금인」이 있어요. 한번 보고 와요.", ja: "市博物館には国宝「金印」があります。見てくるといいよ。", en: "The city museum has the national treasure \"Gold Seal\". Go see it." },
+    tower: { s: 3, ko: "이제 도시에 익숙해졌지? 후쿠오카 타워에서 야경 같이 보자!", ja: "もう街に慣れたよね？福岡タワーで夜景を見よう！", en: "You've settled in, right? Let's see the night view from Fukuoka Tower!" },
+    marizon: { s: 1, ko: "마리존 노을이 정말 예뻐! 쉬는 날 낚싯대 들고 같이 가자.", ja: "マリゾンの夕焼けがきれいなの！休みに釣り竿持って行こう。", en: "Marizon sunsets are gorgeous! Let's go fishing on a day off." },
+    hawks: { s: 4, ko: "호크스 경기 날엔 동네가 노랗게 물들어요. 돔 구경만 해도 후쿠오카 사람 된 기분이에요.", ja: "ホークスの試合の日は街が黄色に染まるよ。ドームを見るだけで地元気分。", en: "On Hawks game days the town turns yellow. Just seeing the dome feels local." },
+    marinemesse: { s: 2, ko: "마린 메세엔 행사가 많아요. 용기 내서 일본어로 말을 걸어 보세요.", ja: "マリンメッセはイベントが多いです。勇気を出して日本語で話しかけてみて。", en: "Marine Messe has many events. Be brave and chat in Japanese." },
+    porttower: { s: 0, ko: "포트타워에 오르면 항구와 도시가 보여요. 지난 시간을 돌아보기 좋아요.", ja: "ポートタワーからは港と街が見えます。これまでを振り返るのにいい場所です。", en: "Port Tower shows the harbor and city. A good place to look back." },
+    airport: { s: 5, ko: "공항에 무사히 도착하셨네요! 천천히 오세요. 사사키 할머니가 기다리세요. — 다나베", ja: "空港に無事到着ですね！ゆっくりどうぞ。佐々木さんがお待ちです。— 田辺", en: "You made it! Take your time. Ms. Sasaki is waiting. — Tanabe" },
   };
   const INTRO = [
     { e: '✈️', t: { ko: '후쿠오카 공항에 도착했어요', ja: '福岡空港に到着しました', en: 'Landed at Fukuoka Airport' }, d: { ko: '1년짜리 워킹홀리데이 비자와 캐리어 하나, 그리고 두근거리는 마음. 오늘부터 후쿠오카가 내 집이에요.', ja: '1年間のワーキングホリデービザとスーツケース一つ、そしてドキドキする気持ち。今日から福岡が私の家です。', en: 'A one-year working holiday visa, one suitcase, and a racing heart. From today Fukuoka is home.' } },
-    { e: '🔑', from: SENDERS[5], t: { ko: '환영합니다! 계약이 끝났어요', ja: 'ようこそ！契約が完了しました', en: 'Welcome! Contract signed' }, d: { ko: '후쿠오카에 오신 걸 환영합니다! 계약은 잘 마무리됐고 열쇠는 봉투에 넣어 뒀어요. 먼저 공항 주변을 한 바퀴 둘러보며 도시 분위기를 느껴 보세요. 길은 화면 아래 📍 표시를 따라가면 돼요. — 다나베', ja: '福岡へようこそ！契約は無事に完了し、鍵は封筒に入れておきました。まずは空港のまわりをひと回りして、街の雰囲気を感じてみてください。道は画面下の📍を目印にどうぞ。— 田辺', en: 'Welcome to Fukuoka! The contract is all done and your key is in the envelope. First, take a stroll around the airport and get a feel for the city. Just follow the 📍 at the bottom of the screen. — Tanabe' } },
+    { e: '🔑', from: SENDERS[5], t: { ko: '', ja: '', en: '' }, d: { ko: '후쿠오카에 오신 걸 환영해요. 열쇠는 봉투에 있어요. 먼저 화면 아래 📍을 따라 공항 주변을 둘러보세요. — 다나베', ja: '福岡へようこそ。鍵は封筒の中です。まず画面下の📍を目印に空港のまわりを歩いてみてください。— 田辺', en: 'Welcome to Fukuoka. Your key is in the envelope. Follow the 📍 at the bottom to look around the airport first. — Tanabe' } },
   ];
-  Object.assign(TX.ko, { tutGo: '텃밭 보러 가기', tutGoal: '텃밭에서 딸기를 심고 물을 줘요', tutDone: '텃밭 가꾸기를 익혔어요!', tutTitle: '텃밭 가꾸는 법', tut1: '딸기 모종 심기', tut1d: '아래 빈 밭을 눌러 심어요. 집주인이 준 모종 2개는 공짜예요. 씨앗은 보통 동전을 내고 사요.', tut2: '물 주기', tut2d: '💧 버튼을 누르면 동전을 내고 자라는 시간이 줄어요. (딸기는 2분 단축 · 2동전)', tut3: '기다렸다 수확하기', tut3d: '다 자라면 수확해서 동전을 벌어요. 앱을 꺼 둬도 시간이 지나면 자라요.', jobLock: '🔒 일본어 학원에 등록하면 알바를 소개받아요', goal: '현재 목표', goalNone: '새 문자를 기다리는 중이에요. 한두 주 뒤에 소식이 와요 ✉️', goalAll: '후쿠오카의 명소를 모두 돌아봤어요!', gotIt: '알겠어요, 가 볼게요!', introNext: '다음', introStart: '시작하기', letters: '받은 문자', newMsg: '새 메시지가 도착했어요', questDone: '목표 달성!', noLetters: '아직 받은 문자가 없어요', goLook: '지도 아래 📍을 따라가요' });
-  Object.assign(TX.ja, { tutGo: '畑を見に行く', tutGoal: '畑でいちごを植えて水をやろう', tutDone: '畑の世話を覚えました！', tutTitle: '畑の世話のしかた', tut1: 'いちごの苗を植える', tut1d: '下の空の畑をタップして植えます。大家さんがくれた苗2つは無料です。種は普通コインで買います。', tut2: '水やり', tut2d: '💧ボタンでコインを払うと、育つ時間が縮まります。（いちごは2分短縮・2コイン）', tut3: '待って収穫する', tut3d: '育ったら収穫してコインを稼ぎます。アプリを閉じていても時間が経てば育ちます。', jobLock: '🔒 日本語学校に登録するとバイトを紹介してもらえます', goal: '今の目標', goalNone: '新しいメッセージを待っています。1〜2週間後に届きます ✉️', goalAll: '福岡の名所をすべて巡りました！', gotIt: '了解、行ってみます！', introNext: '次へ', introStart: 'はじめる', letters: '届いたメッセージ', newMsg: '新しいメッセージが届きました', questDone: '目標達成！', noLetters: 'まだメッセージはありません', goLook: '画面下の📍を目指そう' });
-  Object.assign(TX.en, { tutGo: 'Go see the garden', tutGoal: 'Plant strawberries and water them', tutDone: 'You learned the garden basics!', tutTitle: 'How to tend the garden', tut1: 'Plant a strawberry seedling', tut1d: 'Tap an empty plot below. The 2 seedlings from your landlady are free; normally seeds cost coins.', tut2: 'Water it', tut2d: 'Tap 💧 to pay coins and shorten the growing time. (Strawberry: −2 min for 2 coins)', tut3: 'Wait, then harvest', tut3d: 'When it is ready, harvest it for coins. It keeps growing even when the app is closed.', jobLock: '🔒 Enroll at the language school to get a job introduction', goal: 'Current goal', goalNone: 'Waiting for a new text. News arrives in a week or two ✉️', goalAll: "You've visited every landmark in Fukuoka!", gotIt: "Got it, I'll go!", introNext: 'Next', introStart: 'Start', letters: 'Messages', newMsg: 'You got a new message', questDone: 'Goal reached!', noLetters: 'No messages yet', goLook: 'Follow the 📍 at the bottom' });
+  Object.assign(TX.ko, { tutGo: '텃밭 보러 가기', tutGoal: '딸기를 심고, 물을 주고, 수확해요', tutDone: '텃밭 가꾸기를 익혔어요!', tutTitle: '텃밭 가꾸는 법', tut1: '딸기 모종 심기', tut1d: '아래 빈 밭을 눌러 심어요. 모종 2개는 공짜예요. 딸기는 2분이면 자라요.', tut2: '물 주기', tut2d: '💧 버튼을 누르면 동전을 내고 자라는 시간이 줄어요. (딸기는 1분 단축 · 첫 번째는 공짜!)', tut3: '기다렸다 수확하기', tut3d: '다 자라면 눌러서 수확해요. 약 2분이면 돼요.', jobLock: '🔒 일본어 학원에 등록하면 알바를 소개받아요', goal: '현재 목표', goalNone: '새 문자를 기다리는 중이에요. 한두 주 뒤에 소식이 와요 ✉️', goalAll: '후쿠오카의 명소를 모두 돌아봤어요!', gotIt: '알겠어요, 가 볼게요!', introNext: '다음', introStart: '시작하기', letters: '받은 문자', newMsg: '새 메시지가 도착했어요', questDone: '목표 달성!', noLetters: '아직 받은 문자가 없어요', goLook: '지도 아래 📍을 따라가요', tutWaterOk: '좋아요! 다 자라면 수확해 봐요', planNext: '이번 주 일정은 🧳 버튼 → 이번 주 탭에서 칸 3개를 골라요. 수업·알바·휴식·관광 중에서요. 한 칸은 실제 4시간이에요.', planGo: '일정 짜러 가기', freeTitle: '이제부터 네 일본 생활이에요', freeText: '일정은 마음대로. 공부하고, 일하고, 놀고, 텃밭도 가꿔요. 어떤 후쿠오카를 만들지는 너에게 달렸어요.', freeStart: '시작하기' });
+  Object.assign(TX.ja, { tutGo: '畑を見に行く', tutGoal: '苗を植えて、水をやって、収穫しよう', tutDone: '畑の世話を覚えました！', tutTitle: '畑の世話のしかた', tut1: 'いちごの苗を植える', tut1d: '下の空の畑をタップして植えます。苗2つは無料。いちごは2分で育ちます。', tut2: '水やり', tut2d: '💧ボタンでコインを払うと、育つ時間が縮まります。（いちごは1分短縮・最初の1回は無料！）', tut3: '待って収穫する', tut3d: '育ったらタップして収穫。約2分です。', jobLock: '🔒 日本語学校に登録するとバイトを紹介してもらえます', goal: '今の目標', goalNone: '新しいメッセージを待っています。1〜2週間後に届きます ✉️', goalAll: '福岡の名所をすべて巡りました！', gotIt: '了解、行ってみます！', introNext: '次へ', introStart: 'はじめる', letters: '届いたメッセージ', newMsg: '新しいメッセージが届きました', questDone: '目標達成！', noLetters: 'まだメッセージはありません', goLook: '画面下の📍を目指そう', tutWaterOk: 'いいね！育ったら収穫しよう', planNext: '今週の予定は🧳ボタン→今週タブで3マス選びます。授業・バイト・休み・観光から。1マスは実時間で4時間です。', planGo: '予定を立てに行く', freeTitle: 'ここからはあなたの日本生活', freeText: '予定は自由。勉強して、働いて、遊んで、畑も育てて。どんな福岡にするかはあなた次第です。', freeStart: 'はじめる' });
+  Object.assign(TX.en, { tutGo: 'Go see the garden', tutGoal: 'Plant, water, and harvest strawberries', tutDone: 'You learned the garden basics!', tutTitle: 'How to tend the garden', tut1: 'Plant a strawberry seedling', tut1d: 'Tap an empty plot below. The 2 seedlings are free. Strawberries grow in 2 minutes.', tut2: 'Water it', tut2d: 'Tap 💧 to pay coins and shorten the growing time. (Strawberry: −1 min; the first one is free!)', tut3: 'Wait, then harvest', tut3d: 'When it is ready, tap to harvest. About 2 minutes.', jobLock: '🔒 Enroll at the language school to get a job introduction', goal: 'Current goal', goalNone: 'Waiting for a new text. News arrives in a week or two ✉️', goalAll: "You've visited every landmark in Fukuoka!", gotIt: "Got it, I'll go!", introNext: 'Next', introStart: 'Start', letters: 'Messages', newMsg: 'You got a new message', questDone: 'Goal reached!', noLetters: 'No messages yet', goLook: 'Follow the 📍 at the bottom', tutWaterOk: 'Nice! Harvest it when it is ready', planNext: 'Plan your week: tap 🧳 → This week and pick 3 slots: class, job, rest or sightseeing. Each slot takes 4 real hours.', planGo: 'Plan my week', freeTitle: 'Your life in Japan starts now', freeText: 'Plan as you like: study, work, play, tend the garden. What kind of Fukuoka you build is up to you.', freeStart: 'Start' });
 
   let tab = 'week';
 
@@ -180,8 +180,19 @@ window.Life = (function () {
   const refreshWorld = () => { if (window.refreshShopLabels) window.refreshShopLabels(); };
   const letterTitle = (id) => (id === 'garden' ? tr({ ko: '옥상 텃밭 안내', ja: '屋上の畑のご案内', en: 'About the roof garden' }) : id === 'cats' ? tr({ ko: '역 고양이 소동', ja: '駅の猫騒動', en: 'Station cat trouble' }) : id === 'crane' ? tr({ ko: '캐널시티 게임센터', ja: 'キャナルシティのゲーセン', en: 'Canal City arcade' }) : id === 'neighbor' ? tr({ ko: '이웃 주민의 인사', ja: 'ご近所のあいさつ', en: 'Greeting from next door' }) : id === 'school' ? tr({ ko: '일본어 학원 등록', ja: '日本語学校の入学', en: 'Language school' }) : spotName(id));
   function letterOf(id) { const sty = STORY[id]; if (sty) return { from: SENDERS[sty.s], text: sty[lang()] || sty.ko }; const i = CHAIN.indexOf(id), snd = SENDERS[(i < 0 ? 0 : i) % SENDERS.length]; return { from: snd, text: tr(snd.t).replace('{s}', spotName(id)) }; }
-  function letterHtml(from, title, text, btn, act, page) {
-    return '<div class="farm life"><div class="lLetter"><div class="lFrom"><span class="ic">' + from.e + '</span><div><b>' + esc(title) + '</b></div></div><p>' + esc(text) + '</p></div>' +
+  function avatarUrl(from) { // 보낸 사람 얼굴(도트 16x16): 이모지가 깨지는 기기에서도 보이도록 코드로 그린다
+    const key = 'av' + from.n.ko; if (iconCache[key]) return iconCache[key];
+    const cv = document.createElement('canvas'); cv.width = cv.height = 16; const x = cv.getContext('2d'), p = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(a, b, w, h); };
+    const v = from.av || {}, sk = v.skin || '#f2c9a0', hair = v.hair || '#2b2b3a', top = v.top || '#3b82f6';
+    p(2, 12, 12, 4, top); p(6, 11, 4, 2, sk); p(4, 3, 8, 8, sk); p(4, 2, 8, 3, hair); p(3, 4, 1, 4, hair); p(12, 4, 1, 4, hair);
+    p(6, 7, 1, 2, '#222'); p(9, 7, 1, 2, '#222'); p(7, 9, 2, 1, '#c0392b');
+    if (v.glasses) { p(5, 6, 3, 1, '#555'); p(8, 6, 3, 1, '#555'); }
+    if (v.hat) { p(3, 1, 10, 2, v.hat); p(4, 0, 8, 2, v.hat); }
+    if (v.bun) p(7, 0, 2, 2, hair);
+    return (iconCache[key] = cv.toDataURL());
+  }
+  function letterHtml(from, title, text, btn, act, page) { // 제목은 쓰지 않고 보낸 사람 이름만 보여 준다
+    return '<div class="farm life"><div class="lLetter"><div class="lFrom"><span class="ic"><img class="lPix" src="' + avatarUrl(from) + '" alt=""></span><div><b>' + esc(tr(from.n)) + '</b></div></div><p>' + esc(text) + '</p></div>' +
       (btn ? '<div class="fBtns"><button class="btnBig p" data-act="' + act + '"' + (page !== undefined ? ' data-p="' + page + '"' : '') + '>' + esc(btn) + '</button></div>' : '') + '</div>';
   }
   function showModalStory(h) { UI.showModal(h); $('modalBody').onclick = onClick; }
@@ -197,15 +208,22 @@ window.Life = (function () {
     const l = st(), s = l.story; s.intro = true; if (!s.open.includes(CHAIN[0])) s.open.push(CHAIN[0]); s.idx = 1; s.nextAbs = 0;
     save(); UI.closeModal(); refreshWorld(); sfxOk();
   }
+  function showSchoolGuide(p) { // 학원 문자 → 일정 짜는 법 → "이제부터 자유" 마무리
+    const t = T(), lt = letterOf('school');
+    if (p === 0) { showModalStory(letterHtml(lt.from, '', lt.text, t.introNext, 'sguide', 1)); return; }
+    if (p === 1) { showModalStory(letterHtml(lt.from, '', t.planNext, t.introNext, 'sguide', 2)); return; }
+    showModalStory('<div class="farm life"><div class="lEnd"><div class="lEndIc">🌸</div><h3>' + esc(t.freeTitle) + '</h3><p>' + esc(t.freeText) + '</p></div><div class="fBtns"><button class="btnBig p" data-act="sfree">' + esc(t.freeStart) + '</button></div></div>');
+  }
   function showMsg(id, act) { const lt = letterOf(id), t = T(); showModalStory(letterHtml(lt.from, t.newMsg + ' · ' + tr(lt.from.n), lt.text, act === 'tutgo' ? t.tutGo : t.gotIt, act || 'storyok')); }
   function onFarm(kind) { // 농장에서 심기·물주기를 하면 튜토리얼이 진행된다
     const s = st().story; if (!s.garden || s.tutDone) return; s.tut[kind] = true;
-    if (s.tut.plant && s.tut.water) { s.tutDone = true; save(); UI.toast('🌱 ' + T().tutDone); } else save();
+    if (s.tut.plant && s.tut.water && s.tut.harvest) { s.tutDone = true; save(); UI.toast('🌱 ' + T().tutDone); }
+    else { save(); if (kind === 'water') UI.toast('💧 ' + T().tutWaterOk); }
   }
   function tutHtml(l) {
     const s = l.story, t = T(); if (!s.garden || s.tutDone) return '';
     const row = (ok, ic, b, d) => '<div class="fRow2"><span class="ic">' + (ok ? '✅' : ic) + '</span><div class="tx"><b>' + esc(b) + '</b><small>' + esc(d) + '</small></div></div>';
-    return '<div class="lTut"><h3>🌱 ' + esc(t.tutTitle) + '</h3><div class="lList">' + row(s.tut.plant, '🌱', t.tut1, t.tut1d) + row(s.tut.water, '💧', t.tut2, t.tut2d) + row(false, '🧺', t.tut3, t.tut3d) + '</div></div>';
+    return '<div class="lTut"><h3>🌱 ' + esc(t.tutTitle) + '</h3><div class="lList">' + row(s.tut.plant, '🌱', t.tut1, t.tut1d) + row(s.tut.water, '💧', t.tut2, t.tut2d) + row(s.tut.harvest, '🧺', t.tut3, t.tut3d) + '</div></div>';
   }
   const gameOpen = (id) => (id === 'cats' || id === 'crane' ? !!st().story.unlock[id] : true);
   function deliver() { // 목표가 없고 다음 소식이 올 차례면 편지를 한 통 받는다(열릴 곳을 열고 목표로 삼음)
@@ -220,7 +238,7 @@ window.Life = (function () {
     }
     if (!s.tutDone) return false;
     if (s.idx >= 2 && !s.neighbor) { s.neighbor = true; s.letters.push('neighbor'); save(); const lt1 = letterOf('neighbor'), t1 = T(); showModalStory(letterHtml(lt1.from, t1.newMsg + ' · ' + tr(lt1.from.n), lt1.text, t1.gotIt, 'storyok')); sfxOk(); return true; }
-    if (s.idx >= 2 && !s.school) { s.school = true; s.jobs = true; s.letters.push('school'); s.nextAbs = absWeek() + GAP; save(); const lt0 = letterOf('school'), t0 = T(), fin0 = () => showModalStory(letterHtml(lt0.from, t0.newMsg + ' · ' + tr(lt0.from.n), lt0.text, t0.gotIt, 'storyok')); if (window.Cutscene) Cutscene.story('school', fin0); else fin0(); sfxOk(); return true; }
+    if (s.idx >= 2 && !s.school) { s.school = true; s.jobs = true; s.letters.push('school'); s.nextAbs = absWeek() + GAP; save(); const lt0 = letterOf('school'), t0 = T(), fin0 = () => showSchoolGuide(0); if (window.Cutscene) Cutscene.story('school', fin0); else fin0(); sfxOk(); return true; }
     if (s.idx >= CHAIN.length) return false;
     const early = s.idx < 2; // 공항을 다녀오면 곧바로 다음 문자(하카타역)
     if (!early && absWeek() < (s.nextAbs || 0)) return false;
@@ -247,7 +265,7 @@ window.Life = (function () {
   // ---- 농장과의 연결 ----
   const stat = (k) => st().stats[k] || 0;
   function perk(name) { const l = st(); if (name === 'waterOff') return l.stats.sta >= 70 ? 0.3 : l.stats.sta >= 40 ? 0.15 : 0; if (name === 'sellUp') return l.stats.svc / 500; return 0; }
-  function onHarvest(id) { const l = st(); l.pantry[id] = Math.min(9, (l.pantry[id] || 0) + 1); save(); track('harvest', 1); } // 수확하면 창고에도 하나 쌓임(먹을 수 있음)
+  function onHarvest(id) { const l = st(); l.pantry[id] = Math.min(9, (l.pantry[id] || 0) + 1); save(); track('harvest', 1); onFarm('harvest'); } // 수확하면 창고에도 하나 쌓임(먹을 수 있음)
 
   // ---- 미션(일일·주간·월간): 실제 날짜 기준. 보상은 하루 한도 밖으로 지급 ----
   const MP = (ko, ja, en) => ({ ko, ja, en });
@@ -290,6 +308,7 @@ window.Life = (function () {
     const s = st().story;
     if (m.ev === 'job') return !!s.jobs;
     if (m.ev === 'visit') return !!(s.idx < CHAIN.length || targetId());
+    if (m.ev === 'play') return !!(s.unlock.cats || s.unlock.crane || ['marizon', 'stadium', 'zoo'].some((k) => s.open.includes(k)));
     return true;
   }
   function misSync(k) {
@@ -299,6 +318,9 @@ window.Life = (function () {
       const ids = []; for (let i = 0; i < pool.length && ids.length < 3; i++) ids.push(pool[(h + i * 2 + (i > 0 ? 1 : 0)) % pool.length].id);
       const uniq = ids.filter((v, i, a) => a.indexOf(v) === i); for (let i = 0; uniq.length < Math.min(3, pool.length) && i < pool.length; i++) if (!uniq.includes(pool[i].id)) uniq.push(pool[i].id);
       l.mis[k] = { key, ids: uniq, p: {}, c: {}, all: false };
+    } else { // 이미 뽑힌 미션 중 지금은 할 수 없는 것(미니게임 잠김)은 다른 미션으로 바꾼다
+      const m = l.mis[k], pool = MISS[k].pool.filter(misAvail);
+      m.ids = m.ids.map((id) => { const d = misDef(k, id); if (d && misAvail(d)) return id; const alt = pool.find((x) => !m.ids.includes(x.id)); return alt ? alt.id : id; });
     }
     return l.mis[k];
   }
@@ -396,7 +418,7 @@ window.Life = (function () {
     h += '<div class="lList">' + r.plan.map((a, i) => {
       const done = i < r.n, cur = i === r.n, ln = r.res.lines[i];
       const sub = done && ln ? dText(ln.d) + (ln.wage ? ' · +' + ln.wage + ' 🪙' : '') : planDesc(a, l);
-      return '<div class="fRow2"><span class="ic">' + (done ? '✅' : actIcon(a)) + '</span><div class="tx"><b>' + esc(actName(a)) + '</b><small>' + esc(sub) + '</small></div><span class="chev">' + esc(done ? '' : cur ? tr(RT.doing) : tr(RT.wait)) + '</span></div>';
+      return '<div class="fRow2"><span class="ic">' + (done ? '✅' : actImg(a)) + '</span><div class="tx"><b>' + esc(actName(a)) + '</b><small>' + esc(sub) + '</small></div><span class="chev">' + esc(done ? '' : cur ? tr(RT.doing) : tr(RT.wait)) + '</span></div>';
     }).join('') + '</div><p class="fHint">' + esc(tr(RT.hint)) + '</p>';
     return h;
   }
@@ -431,6 +453,7 @@ window.Life = (function () {
 
   // ---- 화면 ----
   const actName = (a) => (a.startsWith('job:') ? tr(jobOf(a.slice(4)).n) : T()[a]);
+  const actImg = (a) => '<img class="lPix" src="' + iconUrl(pixOf(a)) + '" alt="">';
   const actIcon = (a) => (a === 'class' ? '📖' : a === 'rest' ? '🍙' : a === 'tour' ? '🚶' : jobOf(a.slice(4)).e);
   const actDesc = (a) => (a.startsWith('job:') ? T().jobD(jobOf(a.slice(4)).base) : T()[a + 'D']);
   function dText(d) { return ['jp', 'sta', 'svc', 'chm', 'fat', 'hs'].filter((k) => d[k]).map((k) => tr(STAT[k].n) + ' ' + (d[k] > 0 ? '+' : '') + d[k]).join(' · '); }
@@ -465,7 +488,7 @@ window.Life = (function () {
     if (l.run) h += runHtml(l);
     else if (canPlay()) {
       planOk(l);
-      h += '<h3>' + esc(t.plan) + '</h3><div class="lList">' + l.plan.map((a, i) => '<div class="fRow2 tap" data-act="slot" data-i="' + i + '"><span class="ic">' + actIcon(a) + '</span><div class="tx"><b>' + esc(actName(a)) + '</b><small>' + esc(planDesc(a, l)) + '</small></div><span class="chev">⇄</span></div>').join('') + '</div>';
+      h += '<h3>' + esc(t.plan) + '</h3><div class="lList">' + l.plan.map((a, i) => '<div class="fRow2 tap" data-act="slot" data-i="' + i + '"><span class="ic">' + actImg(a) + '</span><div class="tx"><b>' + esc(actName(a)) + '</b><small>' + esc(planDesc(a, l)) + '</small></div><span class="chev">⇄</span></div>').join('') + '</div>';
       const lock = l.story.jobs ? JOBS.find((j) => !meets(j, l)) : null;
       if (!l.story.jobs) h += '<p class="fSeedInfo">' + esc(t.jobLock) + '</p>';
       if (lock) { const k = Object.keys(lock.need)[0]; h += '<p class="fSeedInfo">' + esc(t.locked.replace('{n}', tr(lock.n)).replace('{s}', tr(STAT[k].n)).replace('{v}', lock.need[k])) + '</p>'; }
@@ -474,7 +497,7 @@ window.Life = (function () {
       const r = l.last;
       h += '<h3>' + esc(t.result) + ' · ' + esc(t.date(r.year, r.week)) + '</h3><div class="lList">' + r.lines.map((ln) => {
         let sub = dText(ln.d); if (ln.a === 'rest') sub += ' · ' + (ln.eat ? t.ate.replace('{c}', cropName(ln.eat)) : t.noate);
-        return '<div class="fRow2"><span class="ic">' + actIcon(ln.a) + '</span><div class="tx"><b>' + esc(actName(ln.a)) + (ln.wage ? ' <em class="lWage">+' + ln.wage + ' 🪙</em>' : '') + '</b><small>' + esc(sub) + '</small></div></div>';
+        return '<div class="fRow2"><span class="ic">' + actImg(ln.a) + '</span><div class="tx"><b>' + esc(actName(ln.a)) + (ln.wage ? ' <em class="lWage">+' + ln.wage + ' 🪙</em>' : '') + '</b><small>' + esc(sub) + '</small></div></div>';
       }).join('') + '</div>';
       h += '<div class="fStats"><div><small>' + esc(t.total) + '</small><b>+' + r.paid + '<i> 🪙</i></b></div><div><small>' + esc(t.capLeft) + '</small><b>' + l.daily.earned + '<i> / ' + LIFE_CAP + '</i></b></div></div>';
       if (r.capHit) h += '<p class="fSeedInfo">' + esc(t.capHit) + '</p>';
@@ -522,6 +545,8 @@ window.Life = (function () {
     else if (a === 'close') UI.closeModal();
     else if (a === 'intro') introStep(+el.dataset.p);
     else if (a === 'storyok') UI.closeModal();
+    else if (a === 'sguide') showSchoolGuide(+el.dataset.p);
+    else if (a === 'sfree') { tab = 'week'; render(); }
     else if (a === 'tutgo') open('farm');
     else if (a === 'letter') { const lt = letterOf(el.dataset.id), t = T(); showModalStory(letterHtml(lt.from, tr(lt.from.n), lt.text, '', 'close')); }
     else if (tab === 'farm' && window.Farm) Farm.handle(el);

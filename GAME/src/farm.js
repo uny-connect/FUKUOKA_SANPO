@@ -3,7 +3,7 @@
 // 저장: Store.get().farm = { plots:[null|{c,t0,w}], harvested:{id:n}, total, sel, daily:{date,earned,harvest,claimed} }
 window.Farm = (function () {
   const CROPS = [
-    { id: 'strawberry', e: '🍓', cost: 5, sell: 12, min: 10, wm: 2, wc: 2, need: 0, jp: 0, n: { ko: '아마오우 딸기', ja: 'あまおう', en: 'Amaou strawberry' } },
+    { id: 'strawberry', e: '🍓', cost: 5, sell: 12, min: 2, wm: 1, wc: 2, need: 0, jp: 0, n: { ko: '아마오우 딸기', ja: 'あまおう', en: 'Amaou strawberry' } },
     { id: 'plum', e: '🍑', cost: 10, sell: 26, min: 30, wm: 5, wc: 3, need: 5, jp: 15, n: { ko: '매실(우메)', ja: '梅', en: 'Ume plum' } },
     { id: 'mentai', e: '🐟', cost: 20, sell: 55, min: 120, wm: 20, wc: 6, need: 12, jp: 30, n: { ko: '명란(멘타이코)', ja: '明太子', en: 'Mentaiko' } },
     { id: 'tea', e: '🍵', cost: 40, sell: 120, min: 360, wm: 60, wc: 15, need: 25, jp: 50, n: { ko: '야메차', ja: '八女茶', en: 'Yame tea' } },
@@ -36,7 +36,7 @@ window.Farm = (function () {
   }
   const save = () => Store.set('farm', Store.get().farm);
   const cutOf = (p) => (p.cut != null ? p.cut : (p.w || 0) * 0.15 * crop(p.c).min * 60000); // 예전 저장(퍼센트식)도 이어서 읽음
-  const readyAt = (p) => { const c = crop(p.c); return p.t0 + Math.max(60000, c.min * 60000 - cutOf(p)); };
+  const readyAt = (p) => { const c = crop(p.c); return p.t0 + Math.max(30000, c.min * 60000 - cutOf(p)); };
   const state = (p) => (!p ? 'empty' : Date.now() >= readyAt(p) ? 'ready' : 'grow');
   const progress = (p) => { const c = crop(p.c), tot = readyAt(p) - p.t0; return Math.max(0, Math.min(1, (Date.now() - p.t0) / tot)); };
   const readyCount = () => st().plots.filter((p) => state(p) === 'ready').length;
@@ -53,14 +53,14 @@ window.Farm = (function () {
   // ---- 행동 ----
   function plant(i) {
     const f = st(), c = crop(f.sel); if (!c || f.plots[i] || !isOpen(c, f)) return;
-    if (c.id === 'strawberry' && (f.free || 0) > 0) f.free--; // 집주인이 준 모종은 공짜
+    if (c.id === 'strawberry' && (f.free || 0) > 0) { f.free--; f.freeWater = (f.freeWater || 0) + 1; } // 집주인이 준 모종은 공짜(첫 물주기도 공짜)
     else if (!Store.spend(c.cost)) { UI.toast(L().notEnough); return; }
     f.plots[i] = { c: c.id, t0: Date.now(), cut: 0 }; save(); sfx(520, 0.06); UI.refresh(); if (window.Life) Life.onFarm('plant'); render();
   }
   // 물주기: 동전을 내면 작물마다 정해진 분(wm)만큼 남은 시간이 줄어든다(몇 번이든 가능, 남은 시간이 바닥나면 수확)
   function water(i, quiet) {
     const f = st(), p = f.plots[i]; if (!p || state(p) !== 'grow') return false;
-    const c = crop(p.c); if (!Store.spend(waterCost(c))) { if (!quiet) UI.toast(L().notEnough); return false; }
+    const c = crop(p.c); const fw = (f.freeWater || 0) > 0 && c.id === 'strawberry'; if (fw) f.freeWater--; else if (!Store.spend(waterCost(c))) { if (!quiet) UI.toast(L().notEnough); return false; }
     p.cut = cutOf(p) + Math.min(c.wm * 60000, Math.max(0, readyAt(p) - Date.now())); save(); sfx(600, 0.05); UI.refresh(); if (window.Life) Life.onFarm('water');
     if (!quiet) { UI.toast(L().watered); render(); } return true;
   }
@@ -107,7 +107,7 @@ window.Farm = (function () {
     if (s === 'ready') return '<div class="fRow2 ready"><span class="ic bounce">' + c.e + '</span><div class="tx"><b>' + esc(c.n[l]) + '</b><small class="blue">' + esc(T.ready) + '</small></div><button class="btnP" data-act="harvest" data-i="' + i + '">' + esc(T.harvest) + ' +' + c.sell + '</button></div>';
     const pr = progress(p);
     return '<div class="fRow2"><span class="ic">' + (pr < 0.34 ? '🌱' : '🌿') + '</span><div class="tx"><b>' + esc(c.n[l]) + '</b><small>' + esc(T.left) + ' <span data-left="' + i + '">' + fmt(readyAt(p) - Date.now()) + '</span></small><div class="fBar"><i style="width:' + Math.round(pr * 100) + '%" data-bar="' + i + '"></i></div></div>' +
-      '<button class="btnS" data-act="water" data-i="' + i + '">💧 −' + c.wm + esc(T.mu) + ' · 🪙' + waterCost(c) + '</button></div>';
+      '<button class="btnS' + ((f.freeWater || 0) > 0 && c.id === 'strawberry' ? ' pulse' : '') + '" data-act="water" data-i="' + i + '">💧 −' + c.wm + esc(T.mu) + ' · ' + ((f.freeWater || 0) > 0 && c.id === 'strawberry' ? ({ ko: '공짜', ja: '無料', en: 'Free' })[l] : '🪙' + waterCost(c)) + '</button></div>';
   }
   function html(hosted) {
     const f = st(), T = L(), l = lang(), sc = crop(f.sel);
