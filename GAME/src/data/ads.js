@@ -6,7 +6,7 @@ window.ADS = {
   hakata: {
     sponsor: { ko: '모모 라멘 (샘플)', ja: 'モモラーメン（サンプル）', en: 'Momo Ramen (sample)' },
     tagline: { ko: '24시간 끓인 진한 돈코츠 국물', ja: '24時間煮込んだ濃厚豚骨スープ', en: '24-hour simmered tonkotsu broth' },
-    coupon: { ko: '이 화면을 보여주면 면 추가(카에다마) 1회 무료', ja: 'この画面で替え玉1回無料', en: 'Show this screen for one free noodle refill' },
+    coupon: { ko: '이 화면을 보여 주면 면 추가(카에다마) 1회 무료', ja: 'この画面で替え玉1回無料', en: 'Show this screen for one free noodle refill' },
     url: '#',
     menus: [{ price: 110, name: { ko: '차슈 토핑 추가', ja: 'チャーシュー追加', en: 'Extra chashu' }, coupon: { ko: '차슈 토핑 1회 무료 추가', ja: 'チャーシュートッピング1回無料', en: 'One free chashu topping' } }],
   },

@@ -3,13 +3,13 @@
 // 저장: Store.get().farm = { plots:[null|{c,t0,w}], harvested:{id:n}, total, sel, daily:{date,earned,harvest,claimed} }
 window.Farm = (function () {
   const CROPS = [
-    { id: 'strawberry', e: '🍓', cost: 5, sell: 12, min: 2, wm: 1, wc: 2, need: 0, jp: 0, n: { ko: '아마오우 딸기', ja: 'あまおう', en: 'Amaou strawberry' } },
-    { id: 'plum', e: '🍑', cost: 10, sell: 26, min: 30, wm: 5, wc: 3, need: 5, jp: 15, n: { ko: '매실(우메)', ja: '梅', en: 'Ume plum' } },
-    { id: 'mentai', e: '🐟', cost: 20, sell: 55, min: 120, wm: 20, wc: 6, need: 12, jp: 30, n: { ko: '명란(멘타이코)', ja: '明太子', en: 'Mentaiko' } },
-    { id: 'tea', e: '🍵', cost: 40, sell: 120, min: 360, wm: 60, wc: 15, need: 25, jp: 50, n: { ko: '야메차', ja: '八女茶', en: 'Yame tea' } },
-    { id: 'noodle', e: '🍜', cost: 70, sell: 230, min: 720, wm: 120, wc: 25, need: 40, jp: 70, n: { ko: '하카타 면(밀)', ja: '博多麺（小麦）', en: 'Hakata noodles' } },
+    { id: 'strawberry', e: '🍓', cost: 5, sell: 15, min: 15, wm: 3, wc: 2, need: 0, jp: 0, n: { ko: '아마오우 딸기', ja: 'あまおう', en: 'Amaou strawberry' } },
+    { id: 'plum', e: '🍑', cost: 10, sell: 30, min: 30, wm: 5, wc: 3, need: 5, jp: 15, n: { ko: '매실(우메)', ja: '梅', en: 'Ume plum' } },
+    { id: 'mentai', e: '🐟', cost: 20, sell: 100, min: 120, wm: 20, wc: 6, need: 12, jp: 30, n: { ko: '명란(멘타이코)', ja: '明太子', en: 'Mentaiko' } },
+    { id: 'tea', e: '🍵', cost: 40, sell: 280, min: 360, wm: 60, wc: 15, need: 25, jp: 50, n: { ko: '야메차', ja: '八女茶', en: 'Yame tea' } },
+    { id: 'noodle', e: '🍜', cost: 70, sell: 550, min: 720, wm: 120, wc: 25, need: 40, jp: 70, n: { ko: '하카타 면(밀)', ja: '博多麺（小麦）', en: 'Hakata noodles' } },
   ];
-  const START = 2, MAXP = 8, PLOT_COST = [30, 60, 100, 150, 220, 320], DAILY_CAP = 200, MISSION = 3, MISSION_COINS = 15, FIRST_BONUS = 10;
+  const START = 2, MAXP = 8, PLOT_COST = [30, 60, 100, 150, 220, 320], DAILY_CAP = 400, MISSION = 3, MISSION_COINS = 15, FIRST_BONUS = 10;
   const TX = {
     ko: { title: '🌱 하카타 명물 농장', mu: '분', hint: '씨앗을 고른 뒤 빈 밭을 눌러 심어요. 물을 주면(동전) 자라는 시간이 줄어요!', seeds: '씨앗', empty: '빈 밭', ready: '수확 가능!', left: '남은 시간', water: '💧 물주기', waterAll: '💧 모두 물주기', harvest: '수확', harvestAll: '모두 수확',
           locked: '🔒 수확 {n}회', buyPlot: '밭 늘리기', cap: '오늘 수확 수입', mission: '오늘의 임무: {n}개 수확', done: '완료!', lvl: '농부', bonus: '첫 수확 보너스', capHit: '오늘 수확 수입 한도예요. 내일 또 와요!', notEnough: '동전이 부족해요', ready2: '수확할 작물이 {n}개 있어요 🌱', close: '닫기', watered: '물을 줬어요! 시간이 줄었어요', gained: '+{n} 🪙', dex: '수확 기록', coin: '동전' },
@@ -36,7 +36,9 @@ window.Farm = (function () {
   }
   const save = () => Store.set('farm', Store.get().farm);
   const cutOf = (p) => (p.cut != null ? p.cut : (p.w || 0) * 0.15 * crop(p.c).min * 60000); // 예전 저장(퍼센트식)도 이어서 읽음
-  const readyAt = (p) => { const c = crop(p.c); return p.t0 + Math.max(30000, c.min * 60000 - cutOf(p)); };
+  // 튜토리얼 무료 모종(p.mn)은 2분·물주기 1분, 그 외는 작물 표대로
+  const baseMin = (p) => p.mn || crop(p.c).min, wmOf = (p) => (p.mn ? 1 : crop(p.c).wm);
+  const readyAt = (p) => p.t0 + Math.max(0, baseMin(p) * 60000 - cutOf(p));
   const state = (p) => (!p ? 'empty' : Date.now() >= readyAt(p) ? 'ready' : 'grow');
   const progress = (p) => { const c = crop(p.c), tot = readyAt(p) - p.t0; return Math.max(0, Math.min(1, (Date.now() - p.t0) / tot)); };
   const readyCount = () => st().plots.filter((p) => state(p) === 'ready').length;
@@ -56,13 +58,13 @@ window.Farm = (function () {
     const f = st(), c = crop(f.sel); if (!c || f.plots[i] || !isOpen(c, f)) return; let fw = false;
     if (c.id === 'strawberry' && (f.free || 0) > 0) { f.free--; fw = true; } // 집주인이 준 모종은 공짜(그 밭의 첫 물주기도 한 번 공짜)
     else if (!Store.spend(c.cost)) { UI.toast(L().notEnough); return; }
-    f.plots[i] = { c: c.id, t0: Date.now(), cut: 0 }; if (fw) f.plots[i].fw = 1; save(); sfx(520, 0.06); UI.refresh(); if (window.Life) Life.onFarm('plant'); render();
+    f.plots[i] = { c: c.id, t0: Date.now(), cut: 0 }; if (fw) { f.plots[i].fw = 1; f.plots[i].mn = 2; } save(); sfx(520, 0.06); UI.refresh(); if (window.Life) Life.onFarm('plant'); render();
   }
   // 물주기: 동전을 내면 작물마다 정해진 분(wm)만큼 남은 시간이 줄어든다(몇 번이든 가능, 남은 시간이 바닥나면 수확)
   function water(i, quiet) {
     const f = st(), p = f.plots[i]; if (!p || state(p) !== 'grow') return false;
     const c = crop(p.c); const fw = !!p.fw; if (fw) delete p.fw; else if (!Store.spend(waterCost(c))) { if (!quiet) UI.toast(L().notEnough); return false; }
-    p.cut = cutOf(p) + Math.min(c.wm * 60000, Math.max(0, readyAt(p) - Date.now())); save(); sfx(600, 0.05); UI.refresh(); if (window.Life) Life.onFarm('water');
+    p.cut = cutOf(p) + Math.min(wmOf(p) * 60000, Math.max(0, readyAt(p) - Date.now())); save(); sfx(600, 0.05); UI.refresh(); if (window.Life) Life.onFarm('water');
     if (!quiet) { UI.toast(L().watered); render(); } return true;
   }
   function waterAll() {
@@ -108,7 +110,7 @@ window.Farm = (function () {
     if (s === 'ready') return '<div class="fRow2 ready"><span class="ic bounce">' + c.e + '</span><div class="tx"><b>' + esc(c.n[l]) + '</b><small class="blue">' + esc(T.ready) + '</small></div><button class="btnP" data-act="harvest" data-i="' + i + '">' + esc(T.harvest) + ' +' + c.sell + '</button></div>';
     const pr = progress(p);
     return '<div class="fRow2"><span class="ic">' + (pr < 0.34 ? '🌱' : '🌿') + '</span><div class="tx"><b>' + esc(c.n[l]) + '</b><small>' + esc(T.left) + ' <span data-left="' + i + '">' + fmt(readyAt(p) - Date.now()) + '</span></small><div class="fBar"><i style="width:' + Math.round(pr * 100) + '%" data-bar="' + i + '"></i></div></div>' +
-      '<button class="btnS' + (p.fw ? ' pulse' : '') + '" data-act="water" data-i="' + i + '">💧 −' + c.wm + esc(T.mu) + ' · ' + (p.fw ? ({ ko: '공짜', ja: '無料', en: 'Free' })[l] : neg(waterCost(c))) + '</button></div>';
+      '<button class="btnS' + (p.fw ? ' pulse' : '') + '" data-act="water" data-i="' + i + '">💧 −' + wmOf(p) + esc(T.mu) + ' · ' + (p.fw ? ({ ko: '공짜', ja: '無料', en: 'Free' })[l] : neg(waterCost(c))) + '</button></div>';
   }
   function html(hosted) {
     const f = st(), T = L(), l = lang(), sc = crop(f.sel);

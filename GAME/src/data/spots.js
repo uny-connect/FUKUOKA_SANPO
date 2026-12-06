@@ -35,7 +35,7 @@ window.SPOTS = [
     desc: { ko: '요트가 늘어선 마리나와 모래 해변이 이어지는 바닷가 공원입니다.', ja: 'ヨットが並ぶマリーナと砂浜が続く海辺の公園。', en: 'A seaside park with a yacht marina and a sandy beach.' } });
   add({ id: 'hawks', art: 'dome', color: 0xd9a21b, x: 0, y: 0, w: 140, h: 90,
     name: { ko: '호크스 타운(페이페이 돔)', ja: 'ホークスタウン（PayPayドーム）', en: 'Hawks Town (PayPay Dome)' },
-    desc: { ko: '소프트뱅크 호크스의 홈구장 돔 야구장입니다.', ja: 'ソフトバンクホークスの本拠地ドーム球場。', en: 'The dome ballpark of the Softbank Hawks.' } });
+    desc: { ko: '소프트뱅크 호크스의 홈구장인 돔 야구장입니다.', ja: 'ソフトバンクホークスの本拠地ドーム球場。', en: 'The dome ballpark of the Softbank Hawks.' } });
   add({ id: 'museum', art: 'cmuseum', color: 0xb9a37a, x: 0, y: 0, w: 120, h: 80,
     name: { ko: '후쿠오카시 박물관', ja: '福岡市博物館', en: 'Fukuoka City Museum' },
     desc: { ko: '금인(金印)으로 유명한 후쿠오카의 역사 박물관입니다.', ja: '金印で知られる福岡の歴史博物館。', en: 'History museum famous for the Gold Seal.' } });
