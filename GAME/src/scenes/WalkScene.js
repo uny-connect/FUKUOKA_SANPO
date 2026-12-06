@@ -433,6 +433,16 @@ class WalkScene extends Phaser.Scene {
         .setOrigin(0.5, 1).setDepth(21).setResolution(2);
       this.shops.push({ id, x: best.x, y: best.y, spr, label });
     });
+    // 사진을 보고 그린 특별 점포: 나카스의 등롱 라멘 빌딩, 하카타 옆 크루아상 가판(쿠폰 없는 장식)
+    [['nakasu', 'tower'], ['hakata', 'kiosk'], ['hakata', 'burger'], ['tenjin', 'maguro']].forEach(([id, which]) => {
+      const s = SPOTS.find((q) => q.id === id); if (!s) return;
+      let best = null, bd = 1e9;
+      this.slots.forEach((q) => { if (q.taken) return; const d = Math.hypot(q.x - s.x, q.y - s.y); if (d < bd) { bd = d; best = q; } });
+      if (!best) return;
+      best.taken = true;
+      this.add.image(best.x, best.y, Landmarks.special(this, which)).setOrigin(0.5, Landmarks.specialOrigin(which)).setScale(Landmarks.SHOP_SCALE).setDepth(6);
+      this.wall(best.x, best.y + 6, 56, 34);
+    });
     // 나카스 섬의 숨은 포장마차(쿠폰): 섬 안에서만 만날 수 있음
     if (this.secretPos && ADS.hidden) {
       const { x, y } = this.secretPos;
@@ -523,6 +533,7 @@ class WalkScene extends Phaser.Scene {
   drawTrees() {
     for (let i = 0; i < 900; i++) {
       const x = Math.floor(this.rand() * this.W), y = Math.floor(this.rand() * this.H);
+      if (OSM.park.islands.some((isl) => { let cx = 0, cy = 0; for (let k = 0; k < isl.length; k += 2) { cx += isl[k] / (isl.length / 2); cy += isl[k + 1] / (isl.length / 2); } return Math.abs(x - cx) < 46 && Math.abs(y - cy) < 40; })) continue; // 정자 섬에는 나무를 심지 않음
       if (this.onRoad(x, y, 12, 14) || this.overlaps(x, y, 12, 14, 18) || this.isBld(x, y) || this.isBld(x - 8, y) || this.isBld(x + 8, y) || this.isBld(x, y + 8)) continue;
       this.add.image(x, y, 'tree').setScale(1 / 3).setDepth(3 + y / 10000);
       this.placed.push({ x, y, w: 12, h: 14 });

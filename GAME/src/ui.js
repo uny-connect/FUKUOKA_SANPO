@@ -226,5 +226,5 @@ window.UI = (function () {
     refresh();
   }
 
-  return { init, refresh, openSpot, openShop, openVacant, openDex, closeModal, toast, hint, t, isOpen: () => modalOpen };
+  return { init, refresh, showModal, openSpot, openShop, openVacant, openDex, closeModal, toast, hint, t, isOpen: () => modalOpen };
 })();

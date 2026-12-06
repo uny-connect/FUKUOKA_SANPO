@@ -684,11 +684,11 @@ window.Landmarks = (function () {
 
   // 점포 텍스처는 3배 해상도로 그려 부드럽게 줄여 쓰고, 일본어 간판 글씨는 캔버스에 직접 쓴다.
   const SS = 3, JFONT = '"Noto Sans JP","Noto Sans KR","Malgun Gothic",sans-serif';
-  function bake(scene, key, draw) {
+  function bake(scene, key, draw, bw = SW, bh = SH) {
     if (scene.textures.exists(key)) return key;
     const g = roundGfx(scene.make.graphics({ add: false })).setScale(SS), T = [];
     draw(g, T);
-    g.generateTexture(key, SW * SS, SH * SS); g.destroy();
+    g.generateTexture(key, bw * SS, bh * SS); g.destroy();
     const tex = scene.textures.get(key), ctx = tex.getSourceImage().getContext('2d');
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     T.forEach((t) => {
@@ -711,6 +711,137 @@ window.Landmarks = (function () {
     return bake(scene, 'shopr_' + i, (g, T) => drawGeneric(g, T, makeSpec(i)));
   }
 
+  // 특별 점포 2곳(사진을 보고 그린 외관): 나카스의 등롱 달린 라멘 빌딩, 하카타 옆 크루아상 가판. 상호·로고는 쓰지 않고 일반 문구만 쓴다.
+  const TOWER_W = 72, TOWER_H = 108, TOWER_ORIGIN_Y = (TOWER_H - 24) / TOWER_H, KIOSK_ORIGIN_Y = SHOP_ORIGIN_Y;
+  function drawTower(g, T) {
+    // 왼쪽 유리 빌딩
+    px(g, 0, 22, 15, 78, 0x86bfdc); px(g, 0, 22, 15, 3, 0xdfeef6); g.fillStyle(0xffffff, 0.45);
+    for (let y = 28; y < 98; y += 8) g.fillRect(0, y, 15, 1); for (let x = 4; x < 15; x += 5) g.fillRect(x, 25, 1, 74);
+    g.fillStyle(0xffffff, 0.3).fillPoints([{ x: 2, y: 98 }, { x: 6, y: 98 }, { x: 12, y: 30 }, { x: 8, y: 30 }], true);
+    // 오른쪽 어두운 철골 계단 빌딩
+    px(g, 53, 14, 13, 86, 0x2b3038); g.fillStyle(0x4a525e); for (let y = 18; y < 98; y += 6) g.fillRect(53, y, 13, 1); for (let x = 55; x < 66; x += 4) g.fillRect(x, 14, 1, 86);
+    // 본관: 갈색 타일 벽 + 가운데 검은 기둥
+    px(g, 15, 6, 38, 94, 0xb98266); px(g, 15, 6, 38, 2, 0xd9a284); g.fillStyle(0x9a6a50); for (let y = 10; y < 78; y += 4) g.fillRect(15, y, 38, 1);
+    px(g, 31, 6, 5, 94, 0x2f3036);
+    for (let r = 0; r < 7; r++) { // 층마다 난간과 붉은 등롱 한 줄
+      const y = 12 + r * 9;
+      px(g, 17, y + 5, 12, 3, 0x2f3036); px(g, 38, y + 5, 13, 3, 0x2f3036); px(g, 18, y + 1, 10, 4, 0x4a4a52); px(g, 39, y + 1, 11, 4, 0x4a4a52);
+      for (let k = 0; k < 4; k++) { g.fillStyle(0xd9302a).fillCircle(19 + k * 3, y + 3, 1.4); g.fillStyle(0xd9302a).fillCircle(40 + k * 3, y + 3, 1.4); }
+    }
+    // 1층: 검은 외벽, 둥근 간판, 붉은 띠 간판
+    px(g, 15, 76, 38, 24, 0x2a2a2e); px(g, 15, 76, 38, 1, 0x4a4a52);
+    g.fillStyle(0xd9302a).fillCircle(26, 85, 8); g.fillStyle(0x2f7a4a).fillCircle(26, 85, 6.5);
+    T.push({ s: '麺', x: 26, y: 85.4, w: 8, size: 8.5, color: '#ffffff' });
+    px(g, 15, 92, 38, 7, 0xb4272c); T.push({ s: 'ラーメン専門店', x: 34, y: 95.6, w: 34, size: 5.6, color: '#ffffff' });
+    px(g, 38, 80, 13, 11, 0x14284d); px(g, 39, 81, 11, 9, 0x6a5a3a); // 입구 쪽 창
+    // 붉은 세로 현수막
+    px(g, 55, 38, 12, 52, 0xb4272c); px(g, 55, 38, 12, 2, 0x8f1f24); px(g, 55, 88, 12, 2, 0x8f1f24);
+    T.push({ s: '博', x: 61, y: 47, w: 9, size: 9, color: '#fff3d8' }, { s: '多', x: 61, y: 58, w: 9, size: 9, color: '#fff3d8' }, { s: '麺', x: 61, y: 70, w: 9, size: 10, color: '#2f9a5a' }, { s: '本店', x: 61, y: 82, w: 9, size: 6, color: '#fff3d8' });
+    // 가로수 가지
+    g.lineStyle(1, 0x5a4a3a).lineBetween(10, 100, 12, 84).lineBetween(12, 90, 7, 80).lineBetween(12, 86, 17, 78);
+    // 보도와 줄 선 사람들(우산), 안전 콘
+    px(g, 0, 100, TOWER_W, 8, 0xcfc7b8); px(g, 0, 100, TOWER_W, 1, 0xa89f8c);
+    [[18, 0xd9302a], [26, 0xf0f0f0], [34, 0xd9302a], [42, 0x5aa0d8]].forEach(([x, c], i) => { px(g, x, 96 + (i % 2), 3, 7, [0x2a2a30, 0x4a3a5a, 0x2a3a4a, 0x3a2a2a][i]); g.fillStyle(c).fillEllipse(x + 1.5, 94 + (i % 2), 8, 3); });
+    [[14, 103], [49, 103]].forEach(([x, y]) => { g.fillStyle(0xe8601e).fillTriangle(x, y, x + 5, y, x + 2.5, y - 6); px(g, x, y, 5, 1, 0xffffff); });
+  }
+  function drawKiosk(g, T) {
+    px(g, 0, 8, SW, 52, 0xe4e2de); px(g, 0, 8, SW, 2, 0xf6f4f0);
+    // 위쪽 간판과 조명
+    px(g, 18, 1, 36, 9, 0x1a1a22); px(g, 19, 2, 34, 7, 0xf2eadc); T.push({ s: 'パン工房', x: 36, y: 5.8, w: 28, size: 7, color: '#1a3a8a' });
+    g.fillStyle(0xfff3b0); [10, 28, 44, 62].forEach((x) => g.fillRect(x, 11, 6, 2)); g.fillStyle(0xffe58a, 0.25).fillTriangle(6, 13, 18, 13, 12, 28).fillTriangle(40, 13, 52, 13, 46, 28);
+    // 개구부: 따뜻한 조명 실내
+    px(g, 3, 13, 66, 36, 0x3a2a22); px(g, 4, 14, 64, 30, 0x7a5a3a);
+    // 점원(붉은 모자·앞치마)
+    g.fillStyle(0xf0c8a0).fillCircle(17, 25, 4); g.fillStyle(0xc8302a).fillEllipse(17, 21, 11, 5).fillRect(14, 21, 8, 2);
+    g.fillStyle(0xf4f4f4).fillRect(11, 29, 12, 14); g.fillStyle(0xc8302a).fillRect(13, 32, 8, 11);
+    g.fillStyle(0x222222).fillRect(15, 24, 1, 1).fillRect(19, 24, 1, 1);
+    // 진열 유리장: 위·아래 두 줄 크루아상
+    px(g, 26, 22, 40, 22, 0x4a4a52); px(g, 27, 23, 38, 20, 0xcfeaf4, 0);
+    g.fillStyle(0x8a6a4a).fillRect(27, 31, 38, 1).fillRect(27, 41, 38, 1);
+    for (let k = 0; k < 6; k++) { g.fillStyle(0xe8a23a).fillEllipse(31 + k * 6, 28.5, 5.5, 3.4); g.fillStyle(0xc87a22).fillRect(30 + k * 6, 28, 1, 1).fillRect(32 + k * 6, 29, 1, 1); }
+    for (let k = 0; k < 6; k++) { g.fillStyle(0xf0b24a).fillEllipse(31 + k * 6, 38.5, 5.5, 3.4); g.fillStyle(0xc87a22).fillRect(30 + k * 6, 38, 1, 1).fillRect(32 + k * 6, 39, 1, 1); }
+    [34, 46, 58].forEach((x) => px(g, x, 31, 5, 3, 0xffffff)); [40, 54].forEach((x) => px(g, x, 41, 5, 3, 0xffffff));
+    g.fillStyle(0xffffff, 0.35).fillRect(29, 24, 2, 18);
+    // 카운터와 아래 남색 현수막(croissant 반복)
+    px(g, 2, 44, 68, 3, 0xb8bcc4); px(g, 2, 44, 68, 1, 0xe8eaee);
+    px(g, 3, 47, 66, 13, 0x1a3a8a); px(g, 3, 47, 66, 1, 0x2a52b0);
+    T.push({ s: 'croissant croissant croissant', x: 36, y: 51.4, w: 62, size: 5, color: '#ffffff' }, { s: 'croissant croissant croissant', x: 36, y: 56.4, w: 62, size: 5, color: '#ffffff' });
+    px(g, 0, 60, SW, 4, 0xcfc7b8); px(g, 0, 60, SW, 1, 0xa89f8c);
+  }
+  // 숯불 햄버그 가게: 짙은 널판 외벽, 소 그림 간판, 붉은 천, 나무틀 유리문 너머로 보이는 손님들
+  function drawBurger(g, T) {
+    px(g, 0, 0, SW, 60, 0x3a3430); g.fillStyle(0x2a2420); for (let x = 3; x < SW; x += 5) g.fillRect(x, 0, 1, 60);
+    // 간판: 나무 테두리 + 흰 바탕 + 소
+    px(g, 4, 1, 64, 18, 0x9a6a3a); px(g, 5, 2, 62, 16, 0xf8f4ea);
+    g.fillStyle(0xc8302a).fillRect(9, 8, 12, 6).fillRect(7, 6, 4, 4).fillRect(10, 14, 2, 3).fillRect(18, 14, 2, 3).fillRect(5, 5, 2, 2).fillRect(11, 5, 2, 1);
+    g.fillStyle(0xf8f4ea).fillRect(13, 9, 2, 2).fillRect(16, 10, 2, 2).fillRect(8, 8, 1, 1);
+    g.fillStyle(0xc8302a).fillCircle(60, 10, 5); g.fillStyle(0xf8f4ea).fillCircle(60, 10, 3.6); T.push({ s: '味', x: 60, y: 10.2, w: 6, size: 6.4, color: '#c8302a' });
+    T.push({ s: '炭火ハンバーグ', x: 40, y: 10, w: 30, size: 7.2, color: '#2a1a10' });
+    // 나무 문틀과 유리
+    px(g, 3, 20, 66, 40, 0xd9b27a); px(g, 3, 20, 66, 1, 0xf0d09a);
+    px(g, 4, 29, 11, 22, 0xcaa066); px(g, 6, 31, 7, 11, 0x6a4a2a); px(g, 7, 32, 5, 9, 0xe8d8b0); // 왼쪽 메뉴 창
+    [[18, 20], [40, 22]].forEach(([x, w]) => {
+      px(g, x, 27, w, 26, 0x8a6030); px(g, x + 1, 28, w - 2, 24, 0xffe2a8);
+      g.fillStyle(0xffffff, 0.4).fillRect(x + 2, 29, 3, 22); g.fillStyle(0xfff6d8).fillRect(x + 1, 28, w - 2, 3);
+      // 손님 실루엣
+      [[x + 6, 0x3a3a48], [x + w - 8, 0x7a4a3a]].forEach(([hx, c]) => { g.fillStyle(0xf0c8a0).fillCircle(hx, 38, 2.4); g.fillStyle(c).fillRect(hx - 3, 40, 7, 10); });
+      px(g, x + 1, 46, w - 2, 1, 0x8a6030);
+    });
+    px(g, 38, 27, 1, 33, 0x8a6030); px(g, 61, 27, 2, 33, 0x8a6030); // 문 가운데·오른쪽 기둥
+    px(g, 62, 29, 6, 22, 0xcaa066); px(g, 63, 31, 4, 18, 0x6a4a2a);
+    // 붉은 천(처마 아래 가로로 걸림) + 물결
+    px(g, 3, 22, 66, 5, 0xa82a2a); g.fillStyle(0xa82a2a); for (let x = 6; x < 68; x += 8) g.fillCircle(x, 27, 4); g.fillStyle(0x7a1c1c).fillRect(3, 22, 66, 1);
+    // 나무 하단 패널, OPEN 표지, 의자
+    px(g, 3, 52, 66, 8, 0xd9b27a); px(g, 3, 52, 66, 1, 0xb98a50); g.fillStyle(0xb98a50); for (let x = 10; x < 69; x += 12) g.fillRect(x, 53, 1, 7);
+    px(g, 20, 36, 11, 6, 0xffffff); px(g, 20, 36, 11, 1, 0x3a3a3a); px(g, 22, 38, 7, 2, 0x2a2a2a);
+    px(g, 56, 44, 1, 16, 0x6b4220); px(g, 64, 44, 1, 16, 0x6b4220); px(g, 55, 43, 11, 2, 0x8a5a2a); px(g, 56, 52, 9, 1, 0x6b4220);
+    px(g, 0, 60, SW, 4, 0xcfc7b8); px(g, 0, 60, SW, 1, 0xa89f8c);
+  }
+  // 텐진의 검은 벽돌 건물 해산물덮밥집(사진 참고, 상호 대신 일반 문구)
+  const MAGURO_H = 96;
+  function drawMaguro(g, T) {
+    // 검은 벽돌 건물 본체(양옆 기둥까지 같은 벽돌)
+    px(g, 6, 0, 60, 90, 0x23262b);
+    g.fillStyle(0x383c44);
+    for (let y = 2, k = 0; y < 90; y += 4, k++) { g.fillRect(6, y, 60, 1); for (let x = 6 + (k % 2) * 4; x < 66; x += 8) g.fillRect(x, y, 1, 4); }
+    px(g, 6, 0, 60, 1, 0x4a4e58); px(g, 6, 0, 1, 90, 0x1a1c20); px(g, 65, 0, 1, 90, 0x1a1c20);
+    // 위층 유리창 두 층 (짙은 유리에 비친 빛)
+    [4, 22].forEach((y) => {
+      px(g, 12, y, 48, 14, 0x14181e);
+      px(g, 13, y + 1, 22, 12, 0x4a5a6c); px(g, 37, y + 1, 22, 12, 0x55687c);
+      g.fillStyle(0xffffff, 0.22).fillPoints([{ x: 14, y: y + 12 }, { x: 19, y: y + 12 }, { x: 27, y: y + 2 }, { x: 22, y: y + 2 }], true).fillPoints([{ x: 38, y: y + 12 }, { x: 43, y: y + 12 }, { x: 51, y: y + 2 }, { x: 46, y: y + 2 }], true);
+    });
+    px(g, 40, 38, 3, 2, 0x8a8a92); px(g, 41, 36, 1, 3, 0x8a8a92); // 조명·카메라
+    // 흰 간판 띠: 물고기 문양 + 일본어 + 오른쪽 돌출 간판
+    px(g, 4, 42, 64, 14, 0xc9c5bc); px(g, 5, 43, 62, 12, 0xeeebe4); px(g, 4, 55, 64, 1, 0x8a8780);
+    g.fillStyle(0x3a4a5a).fillCircle(14, 49, 5.5); g.fillStyle(0xeeebe4).fillEllipse(14, 49, 8, 4).fillTriangle(8, 49, 11, 46.5, 11, 51.5); g.fillStyle(0x3a4a5a).fillRect(15, 48, 1, 2);
+    T.push({ s: 'マグロとご飯', x: 40, y: 45.6, w: 34, size: 4.6, color: '#2a2a30' }, { s: '海鮮丼', x: 40, y: 51.6, w: 34, size: 8.4, color: '#1a1a20' });
+    px(g, 57, 38, 11, 11, 0xf4f4f6); px(g, 57, 38, 11, 1, 0xc9c5bc); px(g, 57, 48, 11, 1, 0xc9c5bc); g.fillStyle(0x23262b).fillEllipse(62.5, 44.5, 7, 4).fillRect(59, 41, 7, 1);
+    // 차양 그림자와 그 아래 검은 셔터 면
+    px(g, 4, 56, 64, 3, 0x3a3a40); px(g, 4, 59, 64, 2, 0x14161a);
+    px(g, 14, 61, 44, 6, 0x1c1e22); g.fillStyle(0x2c2f35); for (let y = 62; y < 67; y += 2) g.fillRect(14, y, 44, 1);
+    // 유리 문
+    px(g, 16, 66, 40, 24, 0x14161a); px(g, 18, 68, 17, 22, 0x6f8ca2); px(g, 37, 68, 17, 22, 0x5f7c92); px(g, 35, 68, 2, 22, 0x14161a);
+    g.fillStyle(0xffffff, 0.3).fillPoints([{ x: 19, y: 89 }, { x: 24, y: 89 }, { x: 31, y: 69 }, { x: 26, y: 69 }], true);
+    px(g, 33, 76, 1, 7, 0xd0d0d8); px(g, 38, 76, 1, 7, 0xd0d0d8); px(g, 18, 82, 17, 1, 0xe08a4a); px(g, 37, 82, 17, 1, 0x5a9ad0);
+    // 오른쪽 기둥의 음식 포스터, 왼쪽 입간판
+    px(g, 58, 62, 9, 14, 0x14161a); px(g, 59, 63, 7, 12, 0xe8803a); px(g, 59, 63, 7, 4, 0xf4a6b8); g.fillStyle(0xffe08a).fillCircle(61, 71, 1.5).fillCircle(64, 71, 1.5);
+    px(g, 8, 72, 7, 18, 0x14161a); px(g, 9, 73, 5, 15, 0x2a2e36); g.fillStyle(0xffffff).fillCircle(11.5, 77, 1.6); px(g, 10, 82, 3, 1, 0xe08a4a);
+    px(g, 58, 78, 8, 12, 0x14161a); px(g, 59, 79, 6, 9, 0xd8506a); px(g, 59, 89, 6, 1, 0xffffff);
+    // 파란 일방통행 표지(기둥 옆)
+    px(g, 67, 74, 1, 18, 0x8a8a92); px(g, 66, 56, 6, 9, 0x1f5cb8); g.fillStyle(0xffffff).fillTriangle(69, 57, 66.8, 60.5, 71.2, 60.5).fillRect(68, 60, 2, 4);
+    // 보도: 연한 회색 + 초록 자전거 줄
+    px(g, 0, 90, 72, 6, 0xcfc7b8); px(g, 0, 90, 72, 1, 0xa89f8c); px(g, 0, 93, 72, 3, 0x57c47a); px(g, 0, 93, 72, 1, 0x7ee09a);
+  }
+  const SPECIAL = { tower: [TOWER_ORIGIN_Y], kiosk: [KIOSK_ORIGIN_Y], burger: [KIOSK_ORIGIN_Y], maguro: [(MAGURO_H - 24) / MAGURO_H] };
+  function special(scene, which) {
+    if (which === 'tower') return bake(scene, 'shop_tower', drawTower, TOWER_W, TOWER_H);
+    if (which === 'burger') return bake(scene, 'shop_burger', drawBurger);
+    if (which === 'maguro') return bake(scene, 'shop_maguro', drawMaguro, SW, MAGURO_H);
+    return bake(scene, 'shop_kiosk', drawKiosk);
+  }
+  const specialOrigin = (which) => SPECIAL[which][0];
+
   // 굴뚝/솥에서 올라오는 김: 점포 위에 몇 개 띄운다
   function steam(scene, x, y, depth) {
     if (!scene.textures.exists('puff')) {
@@ -723,5 +854,5 @@ window.Landmarks = (function () {
     }
   }
 
-  return { make, shop, randomShop, yatai, steam, SHOP_ORIGIN_Y, SHOP_SCALE: 1 / SS, SHOP_CATS: CATS.length, YATAI_ORIGIN_Y, EXTRA };
+  return { make, shop, randomShop, special, specialOrigin, TOWER_ORIGIN_Y, yatai, steam, SHOP_ORIGIN_Y, SHOP_SCALE: 1 / SS, SHOP_CATS: CATS.length, YATAI_ORIGIN_Y, EXTRA };
 })();
