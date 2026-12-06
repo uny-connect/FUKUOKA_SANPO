@@ -302,3 +302,15 @@ button.primary:hover { background: var(--blue2); }
 @keyframes tgPulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
 .misGray { filter: grayscale(1); opacity: .55; }
 .misDoneTx { font-size: 12px; font-weight: 600; color: var(--mute); flex: none; }
+
+.life .lSubs { display: flex; gap: 6px; margin: 0 0 12px; }
+.life .lSub { flex: 1; min-height: 34px; border-radius: 999px; background: var(--bg); color: var(--sub); font-size: 13px; font-weight: 700; position: relative; }
+.life .lSub.sel { background: var(--ink); color: #fff; }
+.life .lTab { font-size: 13px; padding: 0 2px; }
+.dPrev { display: flex; align-items: center; gap: 14px; background: var(--bg); border-radius: 16px; padding: 12px 16px; margin: 0 0 4px; }
+.dPrev img { width: 84px; height: 108px; image-rendering: pixelated; flex: none; background: #d9ecc8; border-radius: 12px; }
+.dPrev b { display: block; font-size: 17px; margin-bottom: 4px; }
+.dPrev small { color: var(--sub); font-size: 12px; line-height: 1.5; }
+.farm .fRow2.dDim { opacity: .5; }
+.dLock { font-size: 12px; color: var(--mute); font-weight: 600; white-space: nowrap; }
+.farm .chev.stTx { font-size: 13px; font-weight: 600; white-space: nowrap; }

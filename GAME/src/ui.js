@@ -2,17 +2,17 @@
 window.INPUT = { x: 0, y: 0 };
 window.UI = (function () {
   const T = {
-    ko: { title: '후쿠오카 8BIT 산책', found: '발견', dex: '도감', hint: '발견하기', hintRe: '다시 보기', hintShop: '쿠폰 받기', hintVacant: '점포 보기', vacantTitle: '입점 가능 점포', vacantBody: '이 자리에 우리 가게를 열어 보세요. 방문자에게 소개되고 쿠폰도 줄 수 있어요. (샘플 안내: 실제 문의처는 추후 연결)', couponNew: '쿠폰을 받았어요!', couponHave: '받은 쿠폰', nearShop: '근처에 쿠폰을 주는 가게가 있어요: ',
+    ko: { title: '일본 워홀 일기', found: '발견', dex: '도감', hint: '발견하기', hintRe: '다시 보기', hintShop: '쿠폰 받기', hintVacant: '점포 보기', vacantTitle: '입점 가능 점포', vacantBody: '이 자리에 우리 가게를 열어 보세요. 방문자에게 소개되고 쿠폰도 줄 수 있어요. (샘플 안내: 실제 문의처는 추후 연결)', couponNew: '쿠폰을 받았어요!', couponHave: '받은 쿠폰', nearShop: '근처에 쿠폰을 주는 가게가 있어요: ',
           newSpot: '새로운 곳을 발견했어요!', close: '닫기', ad: '음식점 쿠폰 · 샘플', coupon: '쿠폰', emblem: '엠블럼 획득!', myCoupons: '내 쿠폰',
           dexTitle: '후쿠오카 도감', unknown: '아직 가보지 않았어요', visit: '방문함', done: '후쿠오카를 모두 칠했어요!',
           reset: '기록 지우기', resetAsk: '방문 기록을 모두 지울까요?',
           move: '이동: 방향키/WASD · Shift 천천히 · E 상호작용' },
-    ja: { title: '福岡 8BIT さんぽ', found: '発見', dex: '図鑑', hint: '発見する', hintRe: 'もう一度見る', hintShop: 'クーポンをもらう', hintVacant: '店舗を見る', vacantTitle: '出店可能な店舗', vacantBody: 'ここにあなたのお店を出しませんか。訪問者に紹介され、クーポンも配れます。（サンプル案内）', couponNew: 'クーポンをゲット！', couponHave: 'もらったクーポン', nearShop: '近くにクーポンのお店があります: ',
+    ja: { title: '日本ワーホリ日記', found: '発見', dex: '図鑑', hint: '発見する', hintRe: 'もう一度見る', hintShop: 'クーポンをもらう', hintVacant: '店舗を見る', vacantTitle: '出店可能な店舗', vacantBody: 'ここにあなたのお店を出しませんか。訪問者に紹介され、クーポンも配れます。（サンプル案内）', couponNew: 'クーポンをゲット！', couponHave: 'もらったクーポン', nearShop: '近くにクーポンのお店があります: ',
           newSpot: '新しい場所を発見！', close: '閉じる', ad: '飲食店クーポン · サンプル', coupon: 'クーポン', emblem: 'エンブレム獲得！', myCoupons: 'マイクーポン',
           dexTitle: '福岡図鑑', unknown: 'まだ行っていません', visit: '訪問済み', done: '福岡を全部塗りました！',
           reset: '記録を消す', resetAsk: '訪問記録をすべて消しますか？',
           move: '移動: 矢印/WASD · Shiftでゆっくり · Eで操作' },
-    en: { title: 'Fukuoka 8BIT Walk', found: 'Found', dex: 'Dex', hint: 'Discover', hintRe: 'View again', hintShop: 'Get coupon', hintVacant: 'View shop', vacantTitle: 'Vacant shop', vacantBody: 'Open your restaurant here. Visitors will see it and you can hand out coupons. (sample notice)', couponNew: 'Coupon received!', couponHave: 'Coupon in wallet', nearShop: 'A coupon shop is nearby: ',
+    en: { title: 'Japan Working Holiday Diary', found: 'Found', dex: 'Dex', hint: 'Discover', hintRe: 'View again', hintShop: 'Get coupon', hintVacant: 'View shop', vacantTitle: 'Vacant shop', vacantBody: 'Open your restaurant here. Visitors will see it and you can hand out coupons. (sample notice)', couponNew: 'Coupon received!', couponHave: 'Coupon in wallet', nearShop: 'A coupon shop is nearby: ',
           newSpot: 'New place discovered!', close: 'Close', ad: 'Restaurant coupon · sample', coupon: 'Coupon', emblem: 'Emblem earned!', myCoupons: 'My coupons',
           dexTitle: 'Fukuoka Dex', unknown: 'Not visited yet', visit: 'Visited', done: 'You painted all of Fukuoka!',
           reset: 'Reset progress', resetAsk: 'Erase all visit records?',

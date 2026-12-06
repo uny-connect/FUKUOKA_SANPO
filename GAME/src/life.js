@@ -24,7 +24,7 @@ window.Life = (function () {
   const EAT_ORDER = ['noodle', 'tea', 'mentai', 'plum', 'strawberry'];
 
   const TX = {
-    ko: { title: '워홀 일기', date: (y, w) => y + '년차 · ' + Math.ceil(w / (52 / 12)) + '월 · ' + w + '주', tabs: { week: '이번 주', mis: '미션', farm: '텃밭', me: '내 정보' }, close: '닫기',
+    ko: { title: '워홀 일기', date: (y, w) => y + '년차 · ' + Math.ceil(w / (52 / 12)) + '월 · ' + w + '주', tabs: { week: '이번 주', mis: '미션', farm: '텃밭', dress: '꾸미기', me: '내 정보' }, close: '닫기',
       class: '일본어 수업', rest: '휴식·식사', tour: '관광·산책', classD: '일본어↑ · 피로↑', restD: '피로↓ · 향수병↓ (텃밭에서 딴 걸 먹으면 더 좋아요)', tourD: '향수병↓ · 매력↑', jobD: (b) => '기본 약 ' + b + ' 🪙 · 피로↑',
       plan: '이번 주 일정', planHint: '칸을 누르면 다른 활동으로 바뀌어요. 하루에 한 주씩 진행해요. 한 주가 끝나면 피로 −5, 향수병 +2가 자동으로 더해져요.', go: '이번 주 시작', locked: '🔒 {n}: {s} {v} 필요', wageLine: '수입', capLeft: '오늘 워홀 수입 한도',
       done: '오늘의 한 주를 마쳤어요', next: '다음 주는 내일 시작돼요. 그동안 텃밭을 돌봐요 🌱', result: '지난 일정 결과', total: '이번 주 수입', capHit: '오늘 워홀 수입 한도에 도달했어요', bonus: '추가 근무(미니게임)', bonusHint: '직접 일하면 미니게임으로 동전을 더 벌어요.',
@@ -32,7 +32,7 @@ window.Life = (function () {
       endTitle: '{y}년차 결산', endKind: '올해의 칭호', endBonus: '결산 보너스', endNext: '{n}년차 시작', endNote: '워홀 생활은 계속돼요. 동전과 텃밭, 능력치는 그대로예요.',
       me: '내 정보', status: '상태', perks: '혜택', perkWater: '물주기 {n}% 할인', perkSell: '수확 값 +{n}%', pantry: '창고(텃밭에서 수확)', empty: '아직 없어요', endings: '지난 결산', none: '아직 결산이 없어요',
       unlockJp: '일본어 {n} 이상이면 {c} 씨앗이 열려요' },
-    ja: { title: 'ワーホリ日記', date: (y, w) => y + '年目 · ' + Math.ceil(w / (52 / 12)) + '月 · ' + w + '週', tabs: { week: '今週', mis: 'ミッション', farm: '畑', me: 'ステータス' }, close: '閉じる',
+    ja: { title: 'ワーホリ日記', date: (y, w) => y + '年目 · ' + Math.ceil(w / (52 / 12)) + '月 · ' + w + '週', tabs: { week: '今週', mis: 'ミッション', farm: '畑', dress: 'おしゃれ', me: 'ステータス' }, close: '閉じる',
       class: '日本語レッスン', rest: '休息・食事', tour: '観光・散歩', classD: '日本語↑ · 疲れ↑', restD: '疲れ↓ · ホームシック↓（畑の作物を食べるともっと効果）', tourD: 'ホームシック↓ · 魅力↑', jobD: (b) => '基本 約' + b + ' 🪙 · 疲れ↑',
       plan: '今週の予定', planHint: 'マスをタップすると別の活動に変わります。1日に1週ずつ進みます。1週間ごとに疲れ −5、ホームシック +2 が別に加わります。', go: '今週をスタート', locked: '🔒 {n}：{s} {v} 必要', wageLine: '収入', capLeft: '今日のワーホリ収入の上限',
       done: '今日の1週間は終わりました', next: '次の週は明日から。畑のお世話をしましょう 🌱', result: '前回の結果', total: '今週の収入', capHit: '今日のワーホリ収入の上限に達しました', bonus: '追加勤務（ミニゲーム）', bonusHint: '自分で働くとミニゲームでコインがもっと稼げます。',
@@ -40,7 +40,7 @@ window.Life = (function () {
       endTitle: '{y}年目のまとめ', endKind: '今年の称号', endBonus: 'まとめボーナス', endNext: '{n}年目スタート', endNote: 'ワーホリ生活は続きます。コインも畑も能力もそのままです。',
       me: 'ステータス', status: '状態', perks: '特典', perkWater: '水やり {n}% 割引', perkSell: '収穫の値 +{n}%', pantry: '倉庫（畑で収穫）', empty: 'まだありません', endings: '過去のまとめ', none: 'まだまとめはありません',
       unlockJp: '日本語 {n} 以上で {c} の種が解放されます' },
-    en: { title: 'Working Holiday Diary', date: (y, w) => 'Year ' + y + ' · Month ' + Math.ceil(w / (52 / 12)) + ' · Wk ' + w, tabs: { week: 'This week', mis: 'Missions', farm: 'Garden', me: 'Me' }, close: 'Close',
+    en: { title: 'Working Holiday Diary', date: (y, w) => 'Year ' + y + ' · Month ' + Math.ceil(w / (52 / 12)) + ' · Wk ' + w, tabs: { week: 'This week', mis: 'Missions', farm: 'Garden', dress: 'Style', me: 'Me' }, close: 'Close',
       class: 'Japanese class', rest: 'Rest & meals', tour: 'Sightseeing', classD: 'Japanese↑ · Fatigue↑', restD: 'Fatigue↓ · Homesick↓ (eating your harvest helps more)', tourD: 'Homesick↓ · Charm↑', jobD: (b) => 'Base ~' + b + ' 🪙 · Fatigue↑',
       plan: "This week's plan", planHint: 'Tap a slot to change the activity. One week per day. Each week also adds Fatigue −5 and Homesick +2.', go: 'Start the week', locked: '🔒 {n}: needs {s} {v}', wageLine: 'Income', capLeft: "Today's working-holiday income limit",
       done: "You've finished today's week", next: 'The next week starts tomorrow. Tend your garden meanwhile 🌱', result: 'Last week', total: "This week's income", capHit: "Today's income limit reached", bonus: 'Extra shift (mini-game)', bonusHint: 'Work it yourself to earn more coins in the mini-game.',
@@ -92,7 +92,7 @@ window.Life = (function () {
   const CHAIN = ['airport', 'hakata', 'canal', 'tenjin', 'nakasu', 'kushida', 'tochoji', 'riverain', 'akarenga', 'cityhall', 'ohori', 'maizuru', 'dazaifu', 'stadium', 'kenbi', 'zoo', 'library', 'fam', 'museum', 'tower', 'marizon', 'hawks', 'marinemesse', 'porttower'];
   const GAP = 2; // 게임 시간으로 2주마다 새 장소(22곳 × 2주 = 44주, 첫 해 안에 모두 열림)
   const SENDERS = [
-    { e: '👵', av: { hair: '#eeeeee', top: '#d6728a', bun: true }, n: { ko: '집주인 사사키 할머니', ja: '大家の佐々木さん', en: 'Landlady Ms. Sasaki' }, t: { ko: "{s}, 가 봤나요? 날씨 좋은 날 다녀와요.", ja: "{s}には行きましたか？天気のいい日にどうぞ。", en: "Been to {s}? Go on a sunny day." } },
+    { e: '👵', av: { hair: '#eeeeee', top: '#d6728a', bun: true }, n: { ko: '집주인 사사키 할머니', ja: '大家の佐々木さん', en: 'Landlady Ms. Sasaki' }, t: { ko: "{s}, 가 봤나? 날씨 좋은 날 다녀오렴.", ja: "{s}には行きましたか？天気のいい日にどうぞ。", en: "Been to {s}? Go on a sunny day." } },
     { e: '🧑‍🍳', av: { hair: '#6b3f26', top: '#2fbf71' }, n: { ko: '알바 동료 하루카', ja: 'バイト仲間のはるか', en: 'Coworker Haruka' }, t: { ko: "{s} 가 봤어? 나 거기 정말 좋아해!", ja: "{s}行ってみた？私すごく好きなんだ！", en: "Been to {s}? I love it there!" } },
     { e: '👩‍🏫', av: { hair: '#222222', top: '#4a5568', glasses: true }, n: { ko: '일본어 선생님 다나카', ja: '日本語の田中先生', en: 'Teacher Tanaka' }, t: { ko: "다음 수업 주제는 「{s}」예요. 가서 간판을 읽어 보세요.", ja: "次の授業は「{s}」です。看板を読んできてください。", en: "Next lesson: \"{s}\". Go read the signs there." } },
     { e: '🧑', av: { hair: '#222222', top: '#3b82f6' }, n: { ko: '워홀 동기 민수', ja: 'ワーホリ仲間のミンス', en: 'Fellow WH Minsu' }, t: { ko: "나 {s} 다녀왔어! 너도 꼭 가 봐.", ja: "{s}に行ってきた！君もぜひ。", en: "I just went to {s}! You should go too." } },
@@ -105,8 +105,8 @@ window.Life = (function () {
   // 명소별 사연: s=보낸 사람(SENDERS 번호). 첫 두 곳(하카타역·캐널시티)은 처음부터 열리고, 나머지는 2주(게임 시간)마다 한 곳씩 편지로 열린다.
   const STORY = {
     canal: { s: 1, ko: "쉬는 날엔 캐널시티에 가 봐! 분수 쇼가 끝내줘.", ja: "休みの日はキャナルシティへ！噴水ショーがすごいよ。", en: "Visit Canal City on your day off! The fountain show is great." },
-    garden: { s: 0, ko: "사사키예요. 옥상에 텃밭이 있어요. 딸기 모종 2개 놔뒀으니 🧳 텃밭 탭에서 심고 물도 줘 봐요.", ja: "佐々木です。屋上に畑があります。いちごの苗を2つ置いたので、🧳の畑タブで植えて水もやってね。", en: "Ms. Sasaki here. The roof has a garden. I left 2 strawberry seedlings; plant and water them in the 🧳 Garden tab." },
-    hakata: { s: 0, ko: "텃밭 가꾸기를 익혔군요, 잘했어요! 이제 하카타역에 가서 교통카드를 만들어 와요.", ja: "畑を覚えましたね！次は博多駅で交通カードを作ってきてね。", en: "Nice garden work! Now go to Hakata Station and get a transit card." },
+    garden: { s: 0, ko: "사사키 할미다. 옥상에 텃밭이 있단다. 딸기 모종 2개 놔뒀으니 🧳 텃밭 탭에서 심고 물도 줘 보렴.", ja: "佐々木です。屋上に畑があります。いちごの苗を2つ置いたので、🧳の畑タブで植えて水もやってね。", en: "Ms. Sasaki here. The roof has a garden. I left 2 strawberry seedlings; plant and water them in the 🧳 Garden tab." },
+    hakata: { s: 0, ko: "텃밭 가꾸기를 익혔구나, 장하다! 이제 하카타역에 가서 교통카드를 만들어 오렴.", ja: "畑を覚えましたね！次は博多駅で交通カードを作ってきてね。", en: "Nice garden work! Now go to Hakata Station and get a transit card." },
     cats: { s: 7, ko: "하카타역 사토예요. 길고양이가 들어와 곤란해요. 도와줄래요? (고양이 게임이 열렸어요!)", ja: "博多駅の佐藤です。野良猫が入って困っています。手伝ってくれませんか？（猫ゲームが開きました！）", en: "Sato at Hakata Station. Stray cats keep wandering in. Can you help? (Cat game unlocked!)" },
     crane: { s: 1, ko: "캐널시티 인형뽑기 코너에 일손이 부족하대! 같이 알바해 보자. (인형 알바가 열렸어요!)", ja: "キャナルシティのクレーンゲームが人手不足だって！一緒にバイトしよう。（ぬいぐるみバイトが開きました！）", en: "The Canal City crane corner needs help! Let's work there. (Plush job unlocked!)" },
     neighbor: { s: 6, ko: "옆집 야마다예요. 일본어를 배우고 싶다면 근처 학원에 등록해 보세요. 선생님이 친절해요.", ja: "隣の山田です。日本語を学ぶなら近所の学校に登録してみて。先生が親切ですよ。", en: "Yamada from next door. To learn Japanese, try the nearby school. The teachers are kind." },
@@ -114,35 +114,35 @@ window.Life = (function () {
     tenjin: { s: 3, ko: "나 텐진 면접 합격했어! 지하상가가 넓으니 길 조심하고, 도착하면 카페부터 가자.", ja: "天神の面接に受かったよ！地下街は広いから迷わないでね。まずカフェに行こう。", en: "I passed my Tenjin interview! The underground mall is huge. Coffee first when you arrive." },
     nakasu: { s: 4, ko: "일 끝나면 나카스 야타이에 가 봐요. 일본어로 주문하면 덤을 줄지도 몰라요.", ja: "仕事の後は中洲の屋台へ。日本語で注文したらおまけがあるかもね。", en: "After work, try the Nakasu food stalls. Order in Japanese for a freebie, maybe." },
     kushida: { s: 2, ko: "이번 수업은 「お祭り」예요. 쿠시다 신사에서 큰 장식 수레(가자리야마)를 보고 오세요.", ja: "今回は「お祭り」。櫛田神社で大きな飾り山を見てきてください。", en: "This lesson: \"festivals\". See the giant floats at Kushida Shrine." },
-    tochoji: { s: 0, ko: "도초지에는 오층탑과 큰 부처님이 있어요. 마음이 무거울 땐 조용히 앉았다 와요.", ja: "東長寺には五重塔と大仏があります。気が重い時は静かに座ってきてね。", en: "Tochoji has a pagoda and a great Buddha. Sit quietly there when you feel low." },
+    tochoji: { s: 0, ko: "도초지에는 오층탑이랑 큰 부처님이 계신단다. 마음이 무거울 땐 가서 조용히 앉았다 오렴.", ja: "東長寺には五重塔と大仏があります。気が重い時は静かに座ってきてね。", en: "Tochoji has a pagoda and a great Buddha. Sit quietly there when you feel low." },
     riverain: { s: 1, ko: "강가 리버레인 안에 하카타자 극장이 있대. 월급 받으면 뮤지컬 보러 가자!", ja: "川沿いのリバレインに博多座があるって。お給料が出たらミュージカル観に行こう！", en: "Riverain has a theater, Hakataza. Let's see a musical on payday!" },
     akarenga: { s: 2, ko: "아카렌가 문화관 안내문엔 옛 한자가 많아요. 읽기 연습에 딱이에요.", ja: "赤煉瓦文化館の案内には旧字体が多く、読む練習にぴったりです。", en: "The Akarenga signs use old kanji. Perfect reading practice." },
-    cityhall: { s: 0, ko: "시청에서 건강보험과 연금 안내를 받아 와요. 앞 광장은 산책하기 좋아요.", ja: "市役所で健康保険と年金の案内を受けてきてね。前の広場は散歩にいいわよ。", en: "Get health insurance and pension info at City Hall. The plaza out front is nice for a stroll." },
+    cityhall: { s: 0, ko: "시청에 가서 건강보험이랑 연금 안내를 받아 오렴. 앞 광장은 산책하기 좋단다.", ja: "市役所で健康保険と年金の案内を受けてきてね。前の広場は散歩にいいわよ。", en: "Get health insurance and pension info at City Hall. The plaza out front is nice for a stroll." },
     ohori: { s: 3, ko: "오호리 공원 한 바퀴 돌자! 도시락은 내가 쌀게, 돗자리 부탁해.", ja: "大濠公園を一周しよう！お弁当は僕が作るよ。シートお願い。", en: "Let's walk around Ohori Park! I'll bring lunch, you bring a mat." },
     maizuru: { s: 1, ko: "마이즈루 공원은 후쿠오카성 터래. 돌담에서 보는 경치가 좋대!", ja: "舞鶴公園は福岡城の跡だって。石垣からの眺めがいいらしいよ！", en: "Maizuru Park is the old castle site. The view from the walls is great!" },
     dazaifu: { s: 2, ko: "시험이 가까우니 다자이후 텐만구에서 합격을 빌고, 우메가에모치도 드세요.", ja: "試験が近いので、太宰府天満宮で合格祈願を。梅ヶ枝餅もぜひ。", en: "Test coming up! Pray at Dazaifu Tenmangu and try the plum-branch mochi." },
     stadium: { s: 4, ko: "헤이와다이 경기장은 아침마다 사람들이 달려요. 허들도 한번 뛰어 봐요. 허허.", ja: "平和台の競技場では毎朝みんな走ってるよ。ハードルも跳んでごらん。", en: "Locals run at Heiwadai stadium every morning. Try the hurdles!" },
     kenbi: { s: 2, ko: "현립미술관에 다녀오세요. 마음에 든 작품의 소감을 일본어로 적어 오세요.", ja: "県立美術館へ行ってきて。気に入った作品の感想を日本語で書いてきてね。", en: "Visit the Prefectural Museum of Art. Write your thoughts on a piece in Japanese." },
     zoo: { s: 1, ko: "동식물원 다녀왔는데 펭귄이 너무 귀여웠어! 다음엔 같이 가자.", ja: "動植物園に行ったらペンギンがかわいかった！次は一緒に行こう。", en: "The zoo penguins were so cute! Come with me next time." },
-    library: { s: 0, ko: "시립도서관에서 외국인도 카드를 만들 수 있어요. 신분증을 챙겨 가요.", ja: "市立図書館は外国人もカードを作れます。身分証を持ってね。", en: "The city library gives cards to foreigners too. Bring your ID." },
+    library: { s: 0, ko: "시립도서관에선 외국인도 카드를 만들 수 있단다. 신분증 챙겨 가 보렴.", ja: "市立図書館は外国人もカードを作れます。身分証を持ってね。", en: "The city library gives cards to foreigners too. Bring your ID." },
     fam: { s: 3, ko: "리버레인 안 아시아 미술관에 한국 작가 작품도 있대. 보러 가자!", ja: "リバレインのアジア美術館に韓国の作家の作品もあるって。観に行こう！", en: "The Asian art museum in Riverain has Korean artists. Let's go!" },
     museum: { s: 4, ko: "시립 박물관에는 국보 「금인」이 있어요. 한번 보고 와요.", ja: "市博物館には国宝「金印」があります。見てくるといいよ。", en: "The city museum has the national treasure \"Gold Seal\". Go see it." },
     tower: { s: 3, ko: "이제 도시에 익숙해졌지? 후쿠오카 타워에서 야경 같이 보자!", ja: "もう街に慣れたよね？福岡タワーで夜景を見よう！", en: "You've settled in, right? Let's see the night view from Fukuoka Tower!" },
     marizon: { s: 1, ko: "마리존 노을이 정말 예뻐! 쉬는 날 낚싯대 들고 같이 가자.", ja: "マリゾンの夕焼けがきれいなの！休みに釣り竿持って行こう。", en: "Marizon sunsets are gorgeous! Let's go fishing on a day off." },
     hawks: { s: 4, ko: "호크스 경기 날엔 동네가 노랗게 물들어요. 돔 구경만 해도 후쿠오카 사람 된 기분이에요.", ja: "ホークスの試合の日は街が黄色に染まるよ。ドームを見るだけで地元気分。", en: "On Hawks game days the town turns yellow. Just seeing the dome feels local." },
     marinemesse: { s: 2, ko: "마린 메세엔 행사가 많아요. 용기 내서 일본어로 말을 걸어 보세요.", ja: "マリンメッセはイベントが多いです。勇気を出して日本語で話しかけてみて。", en: "Marine Messe has many events. Be brave and chat in Japanese." },
-    porttower: { s: 0, ko: "포트타워에 오르면 항구와 도시가 보여요. 지난 시간을 돌아보기 좋아요.", ja: "ポートタワーからは港と街が見えます。これまでを振り返るのにいい場所です。", en: "Port Tower shows the harbor and city. A good place to look back." },
+    porttower: { s: 0, ko: "포트타워에 오르면 항구랑 도시가 다 보인단다. 지나온 시간을 돌아보기 좋지. 쉬는 날 다녀오렴.", ja: "ポートタワーからは港と街が見えます。これまでを振り返るのにいい場所です。", en: "Port Tower shows the harbor and city. A good place to look back." },
     airport: { s: 5, ko: "공항에 무사히 도착하셨네요! 천천히 오세요. 사사키 할머니가 기다리세요. — 다나베", ja: "空港に無事到着ですね！ゆっくりどうぞ。佐々木さんがお待ちです。— 田辺", en: "You made it! Take your time. Ms. Sasaki is waiting. — Tanabe" },
   };
   const INTRO = [
     { e: '✈️', t: { ko: '후쿠오카 공항에 도착했어요', ja: '福岡空港に到着しました', en: 'Landed at Fukuoka Airport' }, d: { ko: '1년짜리 워킹홀리데이 비자와 캐리어 하나, 그리고 두근거리는 마음. 오늘부터 후쿠오카가 내 집이에요.', ja: '1年間のワーキングホリデービザとスーツケース一つ、そしてドキドキする気持ち。今日から福岡が私の家です。', en: 'A one-year working holiday visa, one suitcase, and a racing heart. From today Fukuoka is home.' } },
-    { e: '🔑', from: SENDERS[5], t: { ko: '', ja: '', en: '' }, d: { ko: '후쿠오카에 오신 걸 환영해요. 열쇠는 봉투에 있어요. 먼저 화면 아래 📍을 따라 공항 주변을 둘러보세요. — 다나베', ja: '福岡へようこそ。鍵は封筒の中です。まず画面下の📍を目印に空港のまわりを歩いてみてください。— 田辺', en: 'Welcome to Fukuoka. Your key is in the envelope. Follow the 📍 at the bottom to look around the airport first. — Tanabe' } },
+    { e: '🔑', from: SENDERS[5], t: { ko: '', ja: '', en: '' }, d: { ko: '후쿠오카에 오신 걸 환영해요. 열쇠는 봉투에 있어요. 먼저 화면 아래 파란 화살표를 따라 공항 주변을 둘러보세요. — 다나베', ja: '福岡へようこそ。鍵は封筒の中です。まず画面下の青い矢印を目印に空港のまわりを歩いてみてください。— 田辺', en: 'Welcome to Fukuoka. Your key is in the envelope. Follow the blue arrow at the bottom to look around the airport first. — Tanabe' } },
   ];
-  Object.assign(TX.ko, { tutGo: '텃밭 보러 가기', tutGoal: '딸기를 심고, 물을 주고, 수확해요', tutDone: '텃밭 가꾸기를 익혔어요!', tutTitle: '텃밭 가꾸는 법', tut1: '딸기 모종 심기', tut1d: '아래 빈 밭을 눌러 심어요. 무료 모종은 1분 10초면 자라요.', tut2: '물 주기', tut2d: '💧 버튼을 누르면 동전을 내고 자라는 시간이 줄어요. (딸기는 1분 단축 · 첫 번째는 공짜!)', tut3: '기다렸다 수확하기', tut3d: '다 자라면 눌러서 수확해요. 물을 주면 거의 바로 돼요.', jobLock: '🔒 일본어 학원에 등록하면 알바를 소개받아요', goal: '현재 목표', goalNone: '새 문자를 기다리는 중이에요. 한두 주 뒤에 소식이 와요 ✉️', goalAll: '후쿠오카의 명소를 모두 돌아봤어요!', gotIt: '알겠어요, 가 볼게요!', introNext: '다음', introStart: '시작하기', letters: '받은 문자', newMsg: '새 메시지가 도착했어요', questDone: '목표 달성!', noLetters: '아직 받은 문자가 없어요', goLook: '지도 아래 📍을 따라가요', tutWaterOk: '좋아요! 다 자라면 수확해 봐요', tgPlant: '여기를 눌러 심어요', tgWater: '💧를 눌러 물을 줘요', tgHarvest: '다 자랐어요! 수확해요', tgSkip: '건너뛰기', planLock: '일정은 일본어 학원에 등록하면 알려 줄게요.', planNext: '이번 주 일정은 🧳 버튼 → 이번 주 탭에서 칸 3개를 골라요. 수업·알바·휴식·관광 중에서요. 한 칸은 실제 4시간이에요.', planGo: '일정 선택하기', tgSlot: '{n}번째 칸을 눌러 활동을 골라요', tgGo: '다 정했으면 시작해요', freeTitle: '이제부터는 내 일본 생활이에요', freeText: '일정은 마음대로. 공부하고, 일하고, 놀고, 텃밭도 가꿔요. 어떤 후쿠오카를 만들지는 내게 달렸어요.', freeStart: '시작하기' });
-  Object.assign(TX.ja, { tutGo: '畑を見に行く', tutGoal: '苗を植えて、水をやって、収穫しよう', tutDone: '畑の世話を覚えました！', tutTitle: '畑の世話のしかた', tut1: 'いちごの苗を植える', tut1d: '下の空の畑をタップして植えます。無料の苗は1分10秒で育ちます。', tut2: '水やり', tut2d: '💧ボタンでコインを払うと、育つ時間が縮まります。（いちごは1分短縮・最初の1回は無料！）', tut3: '待って収穫する', tut3d: '育ったらタップして収穫。水をやるとほぼすぐです。', jobLock: '🔒 日本語学校に登録するとバイトを紹介してもらえます', goal: '今の目標', goalNone: '新しいメッセージを待っています。1〜2週間後に届きます ✉️', goalAll: '福岡の名所をすべて巡りました！', gotIt: '了解、行ってみます！', introNext: '次へ', introStart: 'はじめる', letters: '届いたメッセージ', newMsg: '新しいメッセージが届きました', questDone: '目標達成！', noLetters: 'まだメッセージはありません', goLook: '画面下の📍を目指そう', tutWaterOk: 'いいね！育ったら収穫しよう', tgPlant: 'ここをタップして植えよう', tgWater: '💧をタップして水やり', tgHarvest: '育ったよ！収穫しよう', tgSkip: 'スキップ', planLock: '予定は日本語学校に登録したら教えるね。', planNext: '今週の予定は🧳ボタン→今週タブで3マス選びます。授業・バイト・休み・観光から。1マスは実時間で4時間です。', planGo: '予定を選ぶ', tgSlot: '{n}番目のマスをタップして活動を選ぼう', tgGo: '決まったらスタート', freeTitle: 'ここからはあなたの日本生活', freeText: '予定は自由。勉強して、働いて、遊んで、畑も育てて。どんな福岡にするかはあなた次第です。', freeStart: 'はじめる' });
-  Object.assign(TX.en, { tutGo: 'Go see the garden', tutGoal: 'Plant, water, and harvest strawberries', tutDone: 'You learned the garden basics!', tutTitle: 'How to tend the garden', tut1: 'Plant a strawberry seedling', tut1d: 'Tap an empty plot below. The free seedlings grow in 1 min 10 sec.', tut2: 'Water it', tut2d: 'Tap 💧 to pay coins and shorten the growing time. (Strawberry: −1 min; the first one is free!)', tut3: 'Wait, then harvest', tut3d: 'When it is ready, tap to harvest. Watering makes it almost instant.', jobLock: '🔒 Enroll at the language school to get a job introduction', goal: 'Current goal', goalNone: 'Waiting for a new text. News arrives in a week or two ✉️', goalAll: "You've visited every landmark in Fukuoka!", gotIt: "Got it, I'll go!", introNext: 'Next', introStart: 'Start', letters: 'Messages', newMsg: 'You got a new message', questDone: 'Goal reached!', noLetters: 'No messages yet', goLook: 'Follow the 📍 at the bottom', tutWaterOk: 'Nice! Harvest it when it is ready', tgPlant: 'Tap here to plant', tgWater: 'Tap 💧 to water', tgHarvest: 'Ready! Harvest it', tgSkip: 'Skip', planLock: 'Your weekly plan unlocks after you enroll at the language school.', planNext: 'Plan your week: tap 🧳 → This week and pick 3 slots: class, job, rest or sightseeing. Each slot takes 4 real hours.', planGo: 'Choose my plan', tgSlot: 'Tap slot {n} to pick an activity', tgGo: 'Ready? Start the week', freeTitle: 'Your life in Japan starts now', freeText: 'Plan as you like: study, work, play, tend the garden. What kind of Fukuoka you build is up to you.', freeStart: 'Start' });
+  Object.assign(TX.ko, { tutGo: '텃밭 보러 가기', tutGoal: '딸기를 심고, 물을 주고, 수확해요', tutDone: '텃밭 가꾸기를 익혔어요!', tutTitle: '텃밭 가꾸는 법', tut1: '딸기 모종 심기', tut1d: '아래 빈 밭을 눌러 심어요. 무료 모종은 1분 8초면 자라요.', tut2: '물 주기', tut2d: '💧 버튼을 누르면 동전을 내고 자라는 시간이 줄어요. (딸기는 1분 단축 · 첫 번째는 공짜!)', tut3: '기다렸다 수확하기', tut3d: '다 자라면 눌러서 수확해요. 물을 주면 거의 바로 돼요.', jobLock: '🔒 일본어 학원에 등록하면 알바를 소개받아요', goal: '현재 목표', goalNone: '새 문자를 기다리는 중이에요. 한두 주 뒤에 소식이 와요 ✉️', goalAll: '후쿠오카의 명소를 모두 돌아봤어요!', gotIt: '알겠어요, 가 볼게요!', introNext: '다음', introStart: '시작하기', letters: '받은 문자', newMsg: '새 메시지가 도착했어요', questDone: '목표 달성!', noLetters: '아직 받은 문자가 없어요', goLook: '화면 아래 파란 화살표를 따라가요', tutWaterOk: '좋아요! 다 자라면 수확해 봐요', tgPlant: '여기를 눌러 심어요', tgWater: '💧를 눌러 물을 줘요', tgHarvest: '다 자랐어요! 수확해요', tgSkip: '건너뛰기', planLock: '일정은 일본어 학원에 등록하면 알려 줄게요.', planNext: '이번 주 일정은 🧳 버튼 → 이번 주 탭에서 칸 3개를 골라요. 수업·알바·휴식·관광 중에서요. 한 칸은 실제 4시간이에요.', planGo: '일정 선택하기', tgSlot: '{n}번째 칸을 눌러 활동을 골라요', tgGo: '다 정했으면 시작해요', freeTitle: '이제부터는 내 일본 생활이에요', freeText: '일정은 마음대로. 공부하고, 일하고, 놀고, 텃밭도 가꿔요. 어떤 후쿠오카를 만들지는 내게 달렸어요.', freeStart: '시작하기' });
+  Object.assign(TX.ja, { tutGo: '畑を見に行く', tutGoal: '苗を植えて、水をやって、収穫しよう', tutDone: '畑の世話を覚えました！', tutTitle: '畑の世話のしかた', tut1: 'いちごの苗を植える', tut1d: '下の空の畑をタップして植えます。無料の苗は1分8秒で育ちます。', tut2: '水やり', tut2d: '💧ボタンでコインを払うと、育つ時間が縮まります。（いちごは1分短縮・最初の1回は無料！）', tut3: '待って収穫する', tut3d: '育ったらタップして収穫。水をやるとほぼすぐです。', jobLock: '🔒 日本語学校に登録するとバイトを紹介してもらえます', goal: '今の目標', goalNone: '新しいメッセージを待っています。1〜2週間後に届きます ✉️', goalAll: '福岡の名所をすべて巡りました！', gotIt: '了解、行ってみます！', introNext: '次へ', introStart: 'はじめる', letters: '届いたメッセージ', newMsg: '新しいメッセージが届きました', questDone: '目標達成！', noLetters: 'まだメッセージはありません', goLook: '画面下の青い矢印を目指そう', tutWaterOk: 'いいね！育ったら収穫しよう', tgPlant: 'ここをタップして植えよう', tgWater: '💧をタップして水やり', tgHarvest: '育ったよ！収穫しよう', tgSkip: 'スキップ', planLock: '予定は日本語学校に登録したら教えるね。', planNext: '今週の予定は🧳ボタン→今週タブで3マス選びます。授業・バイト・休み・観光から。1マスは実時間で4時間です。', planGo: '予定を選ぶ', tgSlot: '{n}番目のマスをタップして活動を選ぼう', tgGo: '決まったらスタート', freeTitle: 'ここからはあなたの日本生活', freeText: '予定は自由。勉強して、働いて、遊んで、畑も育てて。どんな福岡にするかはあなた次第です。', freeStart: 'はじめる' });
+  Object.assign(TX.en, { tutGo: 'Go see the garden', tutGoal: 'Plant, water, and harvest strawberries', tutDone: 'You learned the garden basics!', tutTitle: 'How to tend the garden', tut1: 'Plant a strawberry seedling', tut1d: 'Tap an empty plot below. The free seedlings grow in 1 min 8 sec.', tut2: 'Water it', tut2d: 'Tap 💧 to pay coins and shorten the growing time. (Strawberry: −1 min; the first one is free!)', tut3: 'Wait, then harvest', tut3d: 'When it is ready, tap to harvest. Watering makes it almost instant.', jobLock: '🔒 Enroll at the language school to get a job introduction', goal: 'Current goal', goalNone: 'Waiting for a new text. News arrives in a week or two ✉️', goalAll: "You've visited every landmark in Fukuoka!", gotIt: "Got it, I'll go!", introNext: 'Next', introStart: 'Start', letters: 'Messages', newMsg: 'You got a new message', questDone: 'Goal reached!', noLetters: 'No messages yet', goLook: 'Follow the blue arrow at the bottom', tutWaterOk: 'Nice! Harvest it when it is ready', tgPlant: 'Tap here to plant', tgWater: 'Tap 💧 to water', tgHarvest: 'Ready! Harvest it', tgSkip: 'Skip', planLock: 'Your weekly plan unlocks after you enroll at the language school.', planNext: 'Plan your week: tap 🧳 → This week and pick 3 slots: class, job, rest or sightseeing. Each slot takes 4 real hours.', planGo: 'Choose my plan', tgSlot: 'Tap slot {n} to pick an activity', tgGo: 'Ready? Start the week', freeTitle: 'Your life in Japan starts now', freeText: 'Plan as you like: study, work, play, tend the garden. What kind of Fukuoka you build is up to you.', freeStart: 'Start' });
 
-  let tab = 'week';
+  let tab = 'week', misTab = 'd';
 
   // ---- 저장 ----
   function st() {
@@ -297,6 +297,29 @@ window.Life = (function () {
     claim: MP('받기', '受け取る', 'Claim'), done: MP('완료', '完了', 'Done'), all: MP('모두 완료하면 보너스', '全部達成でボーナス', 'All-clear bonus'), got: MP('보상을 받았어요', '報酬を受け取りました', 'Reward claimed'),
     hint: MP('실제 날짜 기준으로 바뀌어요 (매일 · 월요일 · 매달 1일)', '実際の日付でリセットされます（毎日・月曜・毎月1日）', 'Resets by real date (daily · Monday · 1st of month)'),
   };
+  const DX = {
+    dd: MP('오늘', '今日', 'Today'), dw: MP('이번 주', '今週', 'Week'), dm: MP('이번 달', '今月', 'Month'),
+    hat: MP('모자', '帽子', 'Hats'), top: MP('옷', '服', 'Clothes'), now: MP('지금 계절의 옷을 살 수 있어요. 산 옷은 계절이 지나도 입을 수 있어요.', '今の季節の服が買えます。買った服はいつでも着られます。', "This season's items are on sale. Owned items can be worn any time."),
+    on: MP('입는 중', '着用中', 'Wearing'), wear: MP('입기', '着る', 'Wear'), all: MP('사계절', '通年', 'All year'), poor: MP('코인이 부족해요', 'コインが足りません', 'Not enough coins'), bought: MP('새 옷이 생겼어요!', '新しい服をゲット！', 'New outfit!'),
+    lock: MP('{s}에 열려요', '{s}に登場', 'In {s}'),
+  };
+  function dressHtml() {
+    const C = window.Costume, sn = C.season(), S = C.SEASONS[sn], cur = C.look();
+    let h = '<div class="dPrev"><img src="' + C.preview() + '" alt=""><div><b>' + S.e + ' ' + esc(tr(S.n)) + '</b><small>' + esc(tr(DX.now)) + '</small></div></div>';
+    [['hat', DX.hat], ['top', DX.top]].forEach(([slot, title]) => {
+      h += '<h3>' + esc(tr(title)) + '</h3><div class="lList">';
+      C.ITEMS.filter((i) => i.slot === slot).forEach((it) => {
+        const own = C.owned(it.id), on = cur[slot].id === it.id, buy = C.buyable(it), sea = it.s < 0 ? null : C.SEASONS[it.s];
+        const right = on ? '<span class="misDoneTx">' + esc(tr(DX.on)) + '</span>'
+          : own ? '<button class="btnS" data-act="dwear" data-id="' + it.id + '">' + esc(tr(DX.wear)) + '</button>'
+          : buy ? '<button class="btnS" data-act="dbuy" data-id="' + it.id + '"><span class="neg' + (Store.coins() < it.cost ? ' poor' : '') + '">🪙 −' + it.cost + '</span></button>'
+          : '<span class="dLock">🔒 ' + esc(tr(DX.lock).replace('{s}', tr(sea.n))) + '</span>';
+        h += '<div class="fRow2' + (own || buy ? '' : ' dDim') + '"><span class="ic">' + it.e + '</span><div class="tx"><b>' + esc(tr(it.n)) + '</b><small>' + (sea ? sea.e + ' ' + esc(tr(sea.n)) : esc(tr(DX.all))) + '</small></div>' + right + '</div>';
+      });
+      h += '</div>';
+    });
+    return h;
+  }
   function misKey(k) {
     if (k === 'd') return today();
     if (k === 'm') return today().slice(0, 7);
@@ -336,15 +359,13 @@ window.Life = (function () {
     Store.addCoins(g, 'mission', true); save(); UI.refresh(); UI.toast('🎯 ' + tr(MT.got) + ' +' + g + ' 🪙'); sfxOk(); render();
   }
   function misHtml() {
-    let h = '';
-    ['d', 'w', 'm'].forEach((k) => {
-      const m = misSync(k), allClaimed = m.ids.every((x) => m.c[x]);
-      h += '<h3>' + esc(tr(MT[k])) + '</h3><div class="lList">' + m.ids.map((id) => {
-        const d = misDef(k, id), p = Math.min(m.p[d.ev] || 0, d.n), ok = p >= d.n, got = !!m.c[id];
-        return '<div class="fRow2"><span class="ic' + (got ? ' misGray' : '') + '">' + d.e + '</span><div class="tx"><b>' + esc(tr(d.t).replace('{n}', d.n)) + '</b><small>+' + d.r + ' 🪙 · ' + p + ' / ' + d.n + '</small><div class="fBar"><i style="width:' + Math.round(p / d.n * 100) + '%"></i></div></div>' +
-          (got ? '<span class="misDoneTx">' + esc(tr(MT.done)) + '</span>' : ok ? '<button class="btnS btnP" data-act="mclaim" data-k="' + k + '" data-id="' + id + '">' + esc(tr(MT.claim)) + '</button>' : '') + '</div>';
-      }).join('') + '</div><p class="fHint">' + esc(tr(MT.all)) + ' +' + MISS[k].bonus + ' 🪙' + (allClaimed ? ' · ✅' : '') + '</p>';
-    });
+    const k = misTab, m = misSync(k), allClaimed = m.ids.every((x) => m.c[x]);
+    let h = '<div class="lSubs">' + ['d', 'w', 'm'].map((x) => { const mm = misSync(x), cl = mm.ids.some((id) => misDone(x, mm, id) && !mm.c[id]); return '<button class="lSub' + (x === k ? ' sel' : '') + '" data-act="mtab" data-k="' + x + '">' + esc(tr(DX['d' + x])) + (cl ? ' <i class="dot"></i>' : '') + '</button>'; }).join('') + '</div>';
+    h += '<h3>' + esc(tr(MT[k])) + '</h3><div class="lList">' + m.ids.map((id) => {
+      const d = misDef(k, id), p = Math.min(m.p[d.ev] || 0, d.n), ok = p >= d.n, got = !!m.c[id];
+      return '<div class="fRow2"><span class="ic' + (got ? ' misGray' : '') + '">' + d.e + '</span><div class="tx"><b>' + esc(tr(d.t).replace('{n}', d.n)) + '</b><small>+' + d.r + ' 🪙 · ' + p + ' / ' + d.n + '</small><div class="fBar"><i style="width:' + Math.round(p / d.n * 100) + '%"></i></div></div>' +
+        (got ? '<span class="misDoneTx">' + esc(tr(MT.done)) + '</span>' : ok ? '<button class="btnS btnP" data-act="mclaim" data-k="' + k + '" data-id="' + id + '">' + esc(tr(MT.claim)) + '</button>' : '') + '</div>';
+    }).join('') + '</div><p class="fHint">' + esc(tr(MT.all)) + ' +' + MISS[k].bonus + ' 🪙' + (allClaimed ? ' · ✅' : '') + '</p>';
     return h + '<p class="fHint">' + esc(tr(MT.hint)) + '</p>';
   }
 
@@ -416,7 +437,7 @@ window.Life = (function () {
     h += '<div class="lList">' + r.plan.map((a, i) => {
       const done = i < r.n, cur = i === r.n, ln = r.res.lines[i];
       const sub = done && ln ? dText(ln.d) + (ln.wage ? ' · +' + ln.wage + ' 🪙' : '') : planDesc(a, l);
-      return '<div class="fRow2"><span class="ic">' + (done ? '✅' : actImg(a)) + '</span><div class="tx"><b>' + esc(actName(a)) + '</b><small>' + esc(sub) + '</small></div><span class="chev">' + esc(done ? '' : cur ? tr(RT.doing) : tr(RT.wait)) + '</span></div>';
+      return '<div class="fRow2"><span class="ic">' + (done ? '✅' : actImg(a)) + '</span><div class="tx"><b>' + esc(actName(a)) + '</b><small>' + esc(sub) + '</small></div><span class="chev stTx">' + esc(done ? '' : cur ? tr(RT.doing) : tr(RT.wait)) + '</span></div>';
     }).join('') + '</div><p class="fHint">' + esc(tr(RT.hint)) + '</p>';
     return h;
   }
@@ -526,8 +547,8 @@ window.Life = (function () {
     }
     const sc = $('modalBody').scrollTop;
     let h = '<div class="farm life"><div class="fHead"><div><h2>' + esc(t.title) + '</h2><p>' + esc(t.date(l.year, l.week)) + '</p></div><div class="fCoin">🪙 ' + Store.coins() + '</div></div>';
-    h += '<div class="lTabs">' + ['week', 'mis', 'farm', 'me'].map((k) => '<button class="lTab' + (tab === k ? ' sel' : '') + '" data-act="tab" data-t="' + k + '">' + esc(t.tabs[k]) + ((k === 'week' && canPlay()) ? ' <i class="dot"></i>' : '') + ((k === 'mis' && misClaimable()) ? ' <i class="dot"></i>' : '') + ((k === 'farm' && window.Farm && Farm.readyCount() ? ' <i class="dot"></i>' : '')) + '</button>').join('') + '</div>';
-    h += tab === 'week' ? weekHtml(l) : tab === 'mis' ? misHtml() : tab === 'farm' ? tutHtml(l) + Farm.html(true) : meHtml(l);
+    h += '<div class="lTabs">' + ['week', 'mis', 'farm', 'dress', 'me'].map((k) => '<button class="lTab' + (tab === k ? ' sel' : '') + '" data-act="tab" data-t="' + k + '">' + esc(t.tabs[k]) + ((k === 'week' && canPlay()) ? ' <i class="dot"></i>' : '') + ((k === 'mis' && misClaimable()) ? ' <i class="dot"></i>' : '') + ((k === 'farm' && window.Farm && Farm.readyCount() ? ' <i class="dot"></i>' : '')) + '</button>').join('') + '</div>';
+    h += tab === 'week' ? weekHtml(l) : tab === 'mis' ? misHtml() : tab === 'farm' ? tutHtml(l) + Farm.html(true) : tab === 'dress' ? dressHtml() : meHtml(l);
     h += '</div>';
     UI.showModal(h); $('modalBody').onclick = onClick; $('modalBody').scrollTop = sc;
   }
@@ -541,6 +562,9 @@ window.Life = (function () {
     else if (a === 'next') nextYear();
     else if (a === 'play') play(el.dataset.g);
     else if (a === 'mclaim') claim(el.dataset.k, el.dataset.id);
+    else if (a === 'mtab') { misTab = el.dataset.k; render(); }
+    else if (a === 'dwear') { window.Costume.wear(el.dataset.id); sfxOk(); render(); }
+    else if (a === 'dbuy') { const r = window.Costume.buy(el.dataset.id); if (r === 'poor') UI.toast(tr(DX.poor)); else if (r === 'ok') { UI.refresh(); UI.toast('👗 ' + tr(DX.bought)); sfxOk(); } render(); }
     else if (a === 'close') UI.closeModal();
     else if (a === 'intro') introStep(+el.dataset.p);
     else if (a === 'storyok') UI.closeModal();

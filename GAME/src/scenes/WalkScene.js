@@ -74,17 +74,25 @@ class WalkScene extends Phaser.Scene {
 
   zoomFor() { return Math.max(1.5, Math.min(2.5, this.scale.width / 520)); }
 
-  // ---- 텍스처 ----
-  makeTextures() {
-    const g = this.make.graphics({ add: false });
-    // 백팩 여행객: 옆모습(오른쪽을 봄, 왼쪽은 좌우 반전) / 앞모습 / 뒷모습, 각 방향마다 서 있기 + 걷기 2프레임
-    const SK = 0xf2c9a0, TAN = 0xe8c26a, RED = 0xd8483a, BRN = 0x5a3a22, ORG = 0xe0662c, ORD = 0xb84a1c, BLU = 0x3c78c4, BLD = 0x2f5f9a, KHK = 0xb9a36a, SHO = 0x6b4a2b, CRM = 0xf5f0e0;
+  // 여행객(가방 없음)을 그린다: 옆모습(오른쪽을 봄, 왼쪽은 좌우 반전) / 앞모습 / 뒷모습, 각 방향마다 서 있기 + 걷기 2프레임.
+  // 모자·옷은 Costume.look()의 값. 다시 부르면 같은 텍스처의 캔버스를 지우고 새로 그려서 걷는 애니메이션도 그대로 이어진다.
+  makeHero() {
+    const g = this.make.graphics({ add: false }), L = window.Costume.look(), H = L.hat, T = L.top;
+    const SK = 0xf2c9a0, BRN = 0x5a3a22, KHK = 0xb9a36a, SHO = 0x6b4a2b, BLU = T.c, BLD = T.d;
     const R = (c, x, y, w, h) => g.fillStyle(c).fillRect(x, y, w, h);
+    const hat = (v) => { // v: 'side' | 'down' | 'up'
+      const a = H.a, b = H.b, side = v === 'side';
+      if (H.kind === 'brim') { if (side) { R(a, 5, 0, 5, 2); R(a, 4, 1, 7, 1); R(b, 4, 2, 7, 1); R(a, 2, 3, 11, 1); } else { R(a, 4, 0, 6, 2); R(b, 4, 2, 6, 1); R(a, 2, 3, 10, 1); } }
+      else if (H.kind === 'cap') { if (side) { R(a, 4, 1, 7, 2); R(a, 5, 0, 5, 1); R(b, 4, 3, 7, 1); R(b, 10, 3, 4, 1); } else if (v === 'down') { R(a, 4, 1, 6, 2); R(a, 5, 0, 4, 1); R(b, 4, 3, 6, 1); } else { R(a, 4, 1, 6, 3); R(a, 5, 0, 4, 1); R(b, 4, 3, 6, 1); } }
+      else if (H.kind === 'beret') { R(a, 3, 2, 9, 2); R(a, 4, 1, 7, 1); R(b, 7, 0, 1, 1); }
+      else if (H.kind === 'beanie') { R(a, 4, 1, 7, 2); R(b, 4, 3, 7, 1); R(b, 6, 0, 3, 1); }
+      else { R(BRN, 4, 2, 7, 2); if (H.kind === 'flower') { const x = side ? 8 : 9; R(a, x - 1, 3, 3, 1); R(a, x, 2, 1, 3); R(b, x, 3, 1, 1); } }
+    };
+    const scarf = (x, w) => { if (T.scarf) R(T.scarf, x, 7, w, 1); };
     const heroSide = (f) => {
-      R(0x8f9a6a, 0, 3, 5, 2); R(TAN, 5, 0, 5, 2); R(TAN, 4, 1, 7, 1); R(RED, 4, 2, 7, 1); R(TAN, 2, 3, 11, 1); // 매트·모자
+      hat('side');
       R(BRN, 4, 4, 2, 2); R(SK, 6, 4, 5, 3); R(0x222222, 9, 5, 1, 1);                                          // 머리·얼굴·눈
-      R(ORG, 0, 5, 5, 10); R(ORD, 0, 5, 5, 3); R(ORD, 0, 11, 2, 3); R(0xf2e3b8, 1, 9, 3, 1);                    // 배낭
-      R(BLU, 5, 7, 5, 6); R(CRM, 5, 8, 1, 4);                                                                   // 셔츠·배낭끈
+      R(BLU, 5, 7, 5, 6); scarf(5, 5);                                                                       // 옷
       if (f === 1) { R(BLD, 9, 8, 2, 3); R(SK, 10, 11, 2, 1); } else if (f === 2) { R(BLD, 7, 8, 2, 4); R(SK, 7, 12, 2, 1); } else { R(BLD, 8, 8, 2, 4); R(SK, 9, 12, 2, 1); } // 팔
       if (f === 1) { R(KHK, 4, 13, 2, 2); R(SHO, 3, 15, 3, 2); R(KHK, 9, 13, 2, 3); R(SHO, 9, 16, 3, 2); }
       else if (f === 2) { R(KHK, 5, 13, 2, 3); R(SHO, 4, 16, 3, 2); R(KHK, 9, 13, 2, 2); R(SHO, 9, 15, 3, 2); }
@@ -96,23 +104,35 @@ class WalkScene extends Phaser.Scene {
       R(KHK, 8, top, 2, ru ? 2 : 3); R(SHO, 8, ru ? 15 : 16, 3, 2);
     };
     const heroDown = (f) => {
-      R(ORG, 2, 6, 10, 8);                                                                  // 배낭(뒤로 살짝 보임)
-      R(TAN, 4, 0, 6, 2); R(RED, 4, 2, 6, 1); R(TAN, 2, 3, 10, 1);                           // 모자
+      hat('down');
       R(BRN, 4, 4, 6, 1); R(SK, 4, 5, 6, 2); R(0x222222, 5, 5, 1, 1); R(0x222222, 8, 5, 1, 1); R(0xd9a07a, 6, 6, 2, 1); // 머리·얼굴
-      R(BLU, 3, 7, 8, 6); R(CRM, 4, 8, 1, 4); R(CRM, 9, 8, 1, 4); R(CRM, 5, 10, 4, 1);       // 셔츠·어깨끈·가슴끈
+      R(BLU, 3, 7, 8, 6); scarf(4, 6);
       const la = f === 1 ? 3 : 4, ra = f === 2 ? 3 : 4;                                     // 팔 길이로 흔들기
       R(BLD, 1, 8, 2, la); R(SK, 1, 8 + la, 2, 1); R(BLD, 11, 8, 2, ra); R(SK, 11, 8 + ra, 2, 1);
       legsFB(f, 13);
     };
     const heroUp = (f) => {
-      R(0x8f9a6a, 2, 5, 10, 2);                                                             // 매트
-      R(TAN, 4, 0, 6, 2); R(RED, 4, 2, 6, 1); R(TAN, 2, 3, 10, 1); R(BRN, 4, 4, 6, 3);       // 모자·뒷머리
-      R(ORG, 2, 7, 10, 8); R(ORD, 2, 7, 10, 3); R(ORD, 2, 12, 2, 3); R(ORD, 10, 12, 2, 3); R(0xf2e3b8, 6, 10, 2, 1); // 배낭
+      hat('up'); R(BRN, 4, 4, 6, 3);                                                         // 뒷머리
+      R(BLU, 3, 7, 8, 6); scarf(4, 6);
       const la = f === 1 ? 3 : 4, ra = f === 2 ? 3 : 4;
       R(BLD, 1, 8, 1, la); R(SK, 1, 8 + la, 1, 1); R(BLD, 12, 8, 1, ra); R(SK, 12, 8 + ra, 1, 1);
       legsFB(f, 14);
     };
-    [['side', heroSide], ['down', heroDown], ['up', heroUp]].forEach(([d, fn]) => { for (let f = 0; f < 3; f++) { fn(f); g.generateTexture('hero_' + d + '_' + f, 14, 18); g.clear(); } });
+    [['side', heroSide], ['down', heroDown], ['up', heroUp]].forEach(([d, fn]) => {
+      for (let f = 0; f < 3; f++) {
+        const key = 'hero_' + d + '_' + f; fn(f);
+        if (this.textures.exists(key)) { const cv = this.textures.get(key).getSourceImage(); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); }
+        g.generateTexture(key, 14, 18); g.clear();
+      }
+    });
+    g.destroy();
+    if (this.player) this.player.setTexture('hero_' + (this.faceDir || 'down') + '_0');
+  }
+
+  // ---- 텍스처 ----
+  makeTextures() {
+    const g = this.make.graphics({ add: false });
+    this.makeHero(); window.Costume.onChange = () => this.makeHero();
     // 나무: 3배 해상도로 부드럽게 그려 1/3로 줄여 쓴다 (예전 9x14 도트는 왼쪽이 잘려 깨져 보였음). 여백을 넉넉히 둔다.
     g.setScale(3);
     g.fillStyle(0x000000, 0.16).fillEllipse(7, 14.5, 9, 3);
