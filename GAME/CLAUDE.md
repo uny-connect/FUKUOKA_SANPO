@@ -7,11 +7,12 @@ Phaser 3(CDN, 빌드 없음) 정적 웹게임: 실제 후쿠오카 지도(OSM)�
 - 문법 검사: `node --check src/<파일>.js`. 테스트 코드는 없고, 브라우저(preview)에서 JS로 직접 확인한다.
 
 ## 구조
-- `index.html` 스크립트 순서가 곧 의존 순서: spots → ads → storage → api → ui → farm → minigame → map → landmarks → WalkScene → main.
+- `index.html` 스크립트 순서가 곧 의존 순서: spots → ads → storage → api → ui → farm → life → minigame → map → landmarks → WalkScene → main.
 - `src/data/spots.js`: 명소(위경도→GEO 좌표, `FIX`로 수동 좌표/크기 고정(일러스트 관광 지도 PDF의 상대 위치를 참고하되 오호리 연못·강 같은 실제 지형은 못 옮김; 지도에서 가져온 아카렌가·리버레인·도초지·동식물원·도서관 포함, 도초지·도서관은 placeSpots가 물을 피해 밀어냄), `noArt`=그림 없는 명소(오호리 연못), `SECRETS`=숨은 곳(지금은 비어 있음)). `ads.js`: 쿠폰 가게(키=명소 id, `menus`→`id#m0` 동전 메뉴 쿠폰 자동 생성).
 - 지도 지오메트리는 대부분 `tools/build-map.js` 안: 직선 격자 도로, 다리, 오호리 연못(`PARK`), 마리존 섬, `STRAY`(지울 샛강), 자투리 정리(막다른 짧은 샛강 `STUB_*`, 작은·가는 연못 `LAKE_MIN`/`LAKE_MIN_WIDTH`), `bulge`(하카타강 확장), 막다른 꼬리 정리(격자 도로 끝이 다른 도로와 안 만나면 마지막 교차점까지 자름), 오호리 연못 가운데 정자 섬(`PK.islands`, 들어갈 수 없음), 마리존 플랫폼(`MZ`)과 부두.
 - `storage.js`(`Store`, localStorage `fukuoka8bit.v1`): 쿠폰은 "누구나 사용"(사용 완료 없음, 기간은 가게 설정 `until`/`validDays`), 동전·하루 한도(`DAILY_CAP`=100)·숨은 곳. (현지 GPS 방문 인증·배지는 없앴다.) 쿠폰 서버는 `api.js`의 `USE_COUPON_SERVER=false`로 꺼 둠.
-- 농장(`farm.js`, `window.Farm`): HUD 🌱 버튼의 모달. 작물 5종(`CROPS`)이 실제 시간으로 자람(심은 시각 `t0` 기준, 접속 안 해도 진행), 물주기는 동전을 내고 작물마다 정해진 분(`wm`, 비용 `wc`)만큼 남은 시간을 줄임(횟수 제한 없음, `p.cut`에 누적), 수확 수입 하루 한도 `DAILY_CAP`=200(미니게임 한도와 별개), 밭 2→8칸 구매, 첫 수확 보너스·일일 임무. 상태는 `Store.get().farm`.
+- 워홀 일기(`life.js`, `window.Life`): HUD 🧳 버튼 하나가 허브 모달(탭: 이번 주/텃밭/내 정보)을 연다. 실제 하루 = 게임 1주(하루 한 번만 진행), 한 해 52주, 마지막 주 뒤 연말 엔딩(칭호·결산 보너스) 후 N년차로 계속(끝나지 않음). 능력치 jp/sta/svc/chm + 피로·향수병, 일정 3칸(수업·알바 5종=미니게임 연결·휴식·관광), 4주마다 이벤트(`EVENTS`), 워홀 수입 하루 한도 `LIFE_CAP`=60(농장·미니게임 한도와 별개). 농장과 연결: 수확물이 창고로 쌓여 휴식 때 먹음(`onHarvest`), 체력→물주기 할인·접객→수확값(`perk`), 일본어 능력치로 씨앗 해금(`Farm` 의 `isOpen`). 저장 `Store.get().life`.
+- 농장(`farm.js`, `window.Farm`): 허브의 텃밭 탭(`Farm.html(true)`/`Farm.handle`; Life가 없으면 단독 모달). 작물 5종(`CROPS`)이 실제 시간으로 자람(심은 시각 `t0` 기준, 접속 안 해도 진행), 물주기는 동전을 내고 작물마다 정해진 분(`wm`, 비용 `wc`)만큼 남은 시간을 줄임(횟수 제한 없음, `p.cut`에 누적), 수확 수입 하루 한도 `DAILY_CAP`=200(미니게임 한도와 별개), 밭 2→8칸 구매, 첫 수확 보너스·일일 임무. 상태는 `Store.get().farm`.
 - 미니게임(`minigame.js`: Fishing/Crane/Cats)은 공통 오버레이 `#fish`/`#fishCv`와 `window.MINIGAME_OPEN`을 쓰고 `state()`를 노출한다. 입구는 `ui.js`의 `GAMES` 표(마리존 낚시, 캐널시티 인형, 하카타역 고양이, 헤이와다이 허들 `Hurdle`, 동식물원 동물 목욕 `Wash`).
 
 ## 함정

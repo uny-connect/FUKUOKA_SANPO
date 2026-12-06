@@ -599,15 +599,38 @@ class WalkScene extends Phaser.Scene {
     UI.openSpot(s, isNew);
   }
 
+  // 효과음: 컴퓨터 같은 사각파 대신 말렛(마림바·칼림바) 같은 부드러운 울림. 모든 소리가 beep(음높이, 길이)를 거친다.
+  // 높은 음 = 맑게 울리고 사라지는 타악 음색(사인파 + 배음 + 말렛 '톡'), 낮은 음(실패·알림) = 둔한 '통' 소리. 짧은 잔향을 살짝 섞는다.
   beep(freq, dur) {
     if (!Store.get().sound) return;
     try {
-      this.audio = this.audio || new (window.AudioContext || window.webkitAudioContext)();
-      const o = this.audio.createOscillator(), g = this.audio.createGain();
-      o.type = 'square'; o.frequency.value = freq; g.gain.value = 0.05;
-      o.connect(g); g.connect(this.audio.destination);
-      o.start(); o.stop(this.audio.currentTime + dur);
-    } catch (e) {}
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      if (!this.audio) {
+        const c = this.audio = new AC(), master = c.createGain(); master.gain.value = 0.9;
+        const comp = c.createDynamicsCompressor(); master.connect(comp); comp.connect(c.destination);
+        const dly = c.createDelay(0.5), fb = c.createGain(), lp = c.createBiquadFilter(), wet = c.createGain();
+        dly.delayTime.value = 0.085; fb.gain.value = 0.28; lp.type = 'lowpass'; lp.frequency.value = 2400; wet.gain.value = 0.22;
+        master.connect(dly); dly.connect(lp); lp.connect(fb); fb.connect(dly); lp.connect(wet); wet.connect(comp);
+        this.sfxOut = master;
+        const n = c.sampleRate * 0.3, buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+        this.noiseBuf = buf;
+      }
+      const c = this.audio; if (c.state === 'suspended') c.resume();
+      const t = c.currentTime, out = this.sfxOut, det = 1 + (Math.random() - 0.5) * 0.006;
+      const env = (g, peak, len, atk) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + (atk || 0.006)); g.gain.exponentialRampToValueAtTime(0.0001, t + len); };
+      const osc = (type, fr, peak, len, dest, f0) => { const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0 || fr, t); if (f0) o.frequency.exponentialRampToValueAtTime(fr, t + 0.09); env(g, peak, len); o.connect(g); g.connect(dest || out); o.start(t); o.stop(t + len + 0.05); };
+      if (freq < 260) { // 낮은 소리: 둔한 '통' (나무통을 두드리는 느낌)
+        const len = Math.min(0.45, dur + 0.18);
+        osc('sine', freq * det, 0.32, len, out, freq * 1.7);
+        const nz = c.createBufferSource(), nf = c.createBiquadFilter(), ng = c.createGain(); nz.buffer = this.noiseBuf; nf.type = 'lowpass'; nf.frequency.value = 500; env(ng, 0.12, 0.07, 0.003); nz.connect(nf); nf.connect(ng); ng.connect(out); nz.start(t); nz.stop(t + 0.1);
+      } else { // 맑은 말렛 음
+        const len = Math.min(0.75, Math.max(0.32, dur * 2.6));
+        osc('sine', freq * det, 0.2, len);
+        osc('sine', freq * 2 * det, 0.06, len * 0.55);
+        osc('sine', freq * 4.01 * det, 0.02, 0.07); // 말렛이 닿는 '톡'
+        osc('triangle', freq * 0.5 * det, 0.05, len * 0.7); // 아래로 받쳐 주는 따뜻함
+      }
+    } catch (e) { /* 소리가 안 나도 게임은 계속 */ }
   }
 
   // 전체 지도 보기: 화면에 맞게 축소하고 이름표를 키움. 다시 누르면 복귀

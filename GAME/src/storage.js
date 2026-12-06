@@ -57,6 +57,6 @@ window.Store = (function () {
       state.coupons = state.coupons.filter((x) => x.id !== id); state.coupons.push({ id, got: t, exp, used: 0 }); save(); return true;
     },
     set(k, v) { state[k] = v; save(); },
-    reset() { state.visited = []; state.secrets = []; state.coins = 0; state.daily = { date: '', earned: 0 }; state.coupons = []; delete state.farm; save(); },
+    reset() { state.visited = []; state.secrets = []; state.coins = 0; state.daily = { date: '', earned: 0 }; state.coupons = []; delete state.farm; delete state.life; save(); },
   };
 })();

@@ -3,11 +3,11 @@
 // 저장: Store.get().farm = { plots:[null|{c,t0,w}], harvested:{id:n}, total, sel, daily:{date,earned,harvest,claimed} }
 window.Farm = (function () {
   const CROPS = [
-    { id: 'strawberry', e: '🍓', cost: 5, sell: 12, min: 10, wm: 2, wc: 2, need: 0, n: { ko: '아마오우 딸기', ja: 'あまおう', en: 'Amaou strawberry' } },
-    { id: 'plum', e: '🍑', cost: 10, sell: 26, min: 30, wm: 5, wc: 3, need: 5, n: { ko: '매실(우메)', ja: '梅', en: 'Ume plum' } },
-    { id: 'mentai', e: '🐟', cost: 20, sell: 55, min: 120, wm: 20, wc: 6, need: 12, n: { ko: '명란(멘타이코)', ja: '明太子', en: 'Mentaiko' } },
-    { id: 'tea', e: '🍵', cost: 40, sell: 120, min: 360, wm: 60, wc: 15, need: 25, n: { ko: '야메차', ja: '八女茶', en: 'Yame tea' } },
-    { id: 'noodle', e: '🍜', cost: 70, sell: 230, min: 720, wm: 120, wc: 25, need: 40, n: { ko: '하카타 면(밀)', ja: '博多麺（小麦）', en: 'Hakata noodles' } },
+    { id: 'strawberry', e: '🍓', cost: 5, sell: 12, min: 10, wm: 2, wc: 2, need: 0, jp: 0, n: { ko: '아마오우 딸기', ja: 'あまおう', en: 'Amaou strawberry' } },
+    { id: 'plum', e: '🍑', cost: 10, sell: 26, min: 30, wm: 5, wc: 3, need: 5, jp: 15, n: { ko: '매실(우메)', ja: '梅', en: 'Ume plum' } },
+    { id: 'mentai', e: '🐟', cost: 20, sell: 55, min: 120, wm: 20, wc: 6, need: 12, jp: 30, n: { ko: '명란(멘타이코)', ja: '明太子', en: 'Mentaiko' } },
+    { id: 'tea', e: '🍵', cost: 40, sell: 120, min: 360, wm: 60, wc: 15, need: 25, jp: 50, n: { ko: '야메차', ja: '八女茶', en: 'Yame tea' } },
+    { id: 'noodle', e: '🍜', cost: 70, sell: 230, min: 720, wm: 120, wc: 25, need: 40, jp: 70, n: { ko: '하카타 면(밀)', ja: '博多麺（小麦）', en: 'Hakata noodles' } },
   ];
   const START = 2, MAXP = 8, PLOT_COST = [30, 60, 100, 150, 220, 320], DAILY_CAP = 200, MISSION = 3, MISSION_COINS = 15, FIRST_BONUS = 10;
   const TX = {
@@ -40,7 +40,10 @@ window.Farm = (function () {
   const state = (p) => (!p ? 'empty' : Date.now() >= readyAt(p) ? 'ready' : 'grow');
   const progress = (p) => { const c = crop(p.c), tot = readyAt(p) - p.t0; return Math.max(0, Math.min(1, (Date.now() - p.t0) / tot)); };
   const readyCount = () => st().plots.filter((p) => state(p) === 'ready').length;
-  const unlockedCrops = (f) => CROPS.filter((c) => (f.total || 0) >= c.need);
+  // 열리는 조건: 수확 횟수, 또는 워홀 일기의 일본어 능력치(Life가 있을 때)
+  const isOpen = (c, f) => (f.total || 0) >= c.need || (c.jp > 0 && !!window.Life && Life.stat('jp') >= c.jp);
+  const waterCost = (c) => Math.max(1, Math.round(c.wc * (1 - (window.Life ? Life.perk('waterOff') : 0)))); // 체력이 높으면 물주기 할인
+  const unlockedCrops = (f) => CROPS.filter((c) => isOpen(c, f));
   const level = (f) => 1 + CROPS.filter((c) => (f.total || 0) >= c.need && c.need > 0).length;
   function fmt(ms) {
     const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
@@ -49,20 +52,20 @@ window.Farm = (function () {
 
   // ---- 행동 ----
   function plant(i) {
-    const f = st(), c = crop(f.sel); if (!c || f.plots[i] || (f.total || 0) < c.need) return;
+    const f = st(), c = crop(f.sel); if (!c || f.plots[i] || !isOpen(c, f)) return;
     if (!Store.spend(c.cost)) { UI.toast(L().notEnough); return; }
     f.plots[i] = { c: c.id, t0: Date.now(), cut: 0 }; save(); sfx(520, 0.06); UI.refresh(); render();
   }
   // 물주기: 동전을 내면 작물마다 정해진 분(wm)만큼 남은 시간이 줄어든다(몇 번이든 가능, 남은 시간이 바닥나면 수확)
   function water(i, quiet) {
     const f = st(), p = f.plots[i]; if (!p || state(p) !== 'grow') return false;
-    const c = crop(p.c); if (!Store.spend(c.wc)) { if (!quiet) UI.toast(L().notEnough); return false; }
+    const c = crop(p.c); if (!Store.spend(waterCost(c))) { if (!quiet) UI.toast(L().notEnough); return false; }
     p.cut = cutOf(p) + Math.min(c.wm * 60000, Math.max(0, readyAt(p) - Date.now())); save(); sfx(600, 0.05); UI.refresh();
     if (!quiet) { UI.toast(L().watered); render(); } return true;
   }
   function waterAll() {
     let n = 0, poor = false;
-    st().plots.forEach((p, i) => { if (!p || state(p) !== 'grow') return; if (Store.coins() < crop(p.c).wc) { poor = true; return; } if (water(i, true)) n++; });
+    st().plots.forEach((p, i) => { if (!p || state(p) !== 'grow') return; if (Store.coins() < waterCost(crop(p.c))) { poor = true; return; } if (water(i, true)) n++; });
     if (n) UI.toast(L().watered); else if (poor) UI.toast(L().notEnough);
     render();
   }
@@ -70,14 +73,14 @@ window.Farm = (function () {
     const f = st(), p = f.plots[i]; if (!p || state(p) !== 'ready') return 0;
     const c = crop(p.c), room = DAILY_CAP - f.daily.earned;
     if (room <= 0) { if (!quiet) UI.toast(L().capHit); return -1; }
-    const gain = Math.min(c.sell, room);
+    const gain = Math.min(c.sell + Math.floor(c.sell * (window.Life ? Life.perk('sellUp') : 0)), room); // 접객 능력치가 높으면 값을 조금 더 받음
     Store.addCoins(gain, 'farm', true);
     f.daily.earned += gain; f.daily.harvest++; f.total = (f.total || 0) + 1; f.harvested[c.id] = (f.harvested[c.id] || 0) + 1;
     let extra = 0;
     if (f.harvested[c.id] === 1) { extra += FIRST_BONUS; UI.toast('🎉 ' + L().bonus + ' +' + FIRST_BONUS + ' 🪙'); }
     if (f.daily.harvest >= MISSION && !f.daily.claimed) { f.daily.claimed = true; extra += MISSION_COINS; UI.toast('✅ ' + L().mission.replace('{n}', MISSION) + ' ' + L().done + ' +' + MISSION_COINS + ' 🪙'); }
     if (extra) Store.addCoins(extra, 'farm', true);
-    f.plots[i] = null; save(); sfx(784, 0.1); setTimeout(() => sfx(988, 0.1), 90); UI.refresh();
+    f.plots[i] = null; save(); if (window.Life) Life.onHarvest(c.id); sfx(784, 0.1); setTimeout(() => sfx(988, 0.1), 90); UI.refresh();
     if (!quiet) { UI.toast(c.e + ' ' + L().gained.replace('{n}', gain)); render(); }
     return gain;
   }
@@ -103,12 +106,12 @@ window.Farm = (function () {
     if (s === 'ready') return '<div class="fRow2 ready"><span class="ic bounce">' + c.e + '</span><div class="tx"><b>' + esc(c.n[l]) + '</b><small class="blue">' + esc(T.ready) + '</small></div><button class="btnP" data-act="harvest" data-i="' + i + '">' + esc(T.harvest) + ' +' + c.sell + '</button></div>';
     const pr = progress(p);
     return '<div class="fRow2"><span class="ic">' + (pr < 0.34 ? '🌱' : '🌿') + '</span><div class="tx"><b>' + esc(c.n[l]) + '</b><small>' + esc(T.left) + ' <span data-left="' + i + '">' + fmt(readyAt(p) - Date.now()) + '</span></small><div class="fBar"><i style="width:' + Math.round(pr * 100) + '%" data-bar="' + i + '"></i></div></div>' +
-      '<button class="btnS" data-act="water" data-i="' + i + '">💧 −' + c.wm + esc(T.mu) + ' · 🪙' + c.wc + '</button></div>';
+      '<button class="btnS" data-act="water" data-i="' + i + '">💧 −' + c.wm + esc(T.mu) + ' · 🪙' + waterCost(c) + '</button></div>';
   }
-  function render() {
+  function html(hosted) {
     const f = st(), T = L(), l = lang(), sc = crop(f.sel);
     const title = T.title.replace(/^🌱\s*/, '');
-    let h = '<div class="farm"><div class="fHead"><div><h2>' + esc(title) + '</h2><p>' + esc(T.lvl) + ' Lv.' + level(f) + '</p></div><div class="fCoin">🪙 ' + Store.coins() + '</div></div>';
+    let h = '<div class="farm">' + (hosted ? '' : '<div class="fHead"><div><h2>' + esc(title) + '</h2><p>' + esc(T.lvl) + ' Lv.' + level(f) + '</p></div><div class="fCoin">🪙 ' + Store.coins() + '</div></div>');
     h += '<div class="fStats"><div><small>' + esc(T.cap) + '</small><b>' + f.daily.earned + '<i> / ' + DAILY_CAP + '</i></b></div><div><small>' + esc(T.mission.replace('{n}', MISSION)) + '</small><b>' + (f.daily.claimed ? esc(T.done) : Math.min(f.daily.harvest, MISSION) + '<i> / ' + MISSION + '</i>') + '</b></div></div>';
     h += '<div class="fList">' + f.plots.map(plotHtml).join('');
     if (f.plots.length < MAXP) h += '<div class="fRow2 tap" data-act="buy"><span class="ic gray">＋</span><div class="tx"><b>' + esc(T.buyPlot) + '</b><small>🪙 ' + PLOT_COST[f.plots.length - START] + '</small></div><span class="chev">›</span></div>';
@@ -116,27 +119,35 @@ window.Farm = (function () {
     const anyReady = f.plots.some((p) => state(p) === 'ready'), anyWater = f.plots.some((p) => p && state(p) === 'grow');
     h += '<h3>' + esc(T.seeds) + '</h3><div class="fChips">';
     CROPS.forEach((c) => {
-      const lock = (f.total || 0) < c.need;
+      const lock = !isOpen(c, f);
       h += '<button class="fChip' + (f.sel === c.id ? ' sel' : '') + (lock ? ' lock' : '') + '" data-act="sel" data-id="' + c.id + '">' + (lock ? '🔒' : c.e) + ' ' + esc(c.n[l]) + '</button>';
     });
     h += '</div><p class="fSeedInfo">' + esc(sc.n[l]) + ' · 🪙 ' + sc.cost + ' → ' + sc.sell + ' · ⏱ ' + (sc.min >= 60 ? (sc.min / 60) + 'h' : sc.min + esc(T.mu)) + (f.harvested[sc.id] ? ' · ×' + f.harvested[sc.id] : '') + '</p>';
     h += '<p class="fHint">' + esc(T.hint) + '</p><div class="fBtns">' +
       (anyReady ? '<button class="btnBig p" data-act="harvestAll">' + esc(T.harvestAll) + '</button>' : '') +
       (anyWater ? '<button class="btnBig s" data-act="waterAll">' + esc(T.waterAll) + '</button>' : '') +
-      '<button class="btnBig g" id="mClose">' + esc(T.close) + '</button></div></div>';
-    UI.showModal(h); sig = signature();
+      (hosted ? '' : '<button class="btnBig g" id="mClose">' + esc(T.close) + '</button>') + '</div></div>';
+    sig = signature();
+    return h;
+  }
+  // 허브(Life)가 있으면 허브 안의 텃밭 탭으로 다시 그리고, 없으면 예전처럼 단독 창으로 연다
+  function render() {
+    if (window.Life) { Life.render(); return; }
+    UI.showModal(html(false));
     $('mClose').onclick = UI.closeModal;
     $('modalBody').onclick = onClick;
   }
   function onClick(e) {
-    const el = e.target.closest('[data-act]'); if (!el || !$('modalBody').querySelector('.farm')) return;
-    e.stopPropagation();
+    const el = e.target.closest('[data-act]'); if (!el || !$('modalBody').querySelector('.fList')) return;
+    e.stopPropagation(); handle(el);
+  }
+  function handle(el) {
     const a = el.dataset.act, i = +el.dataset.i;
     if (a === 'plant') plant(i); else if (a === 'water') water(i); else if (a === 'harvest') harvest(i);
     else if (a === 'waterAll') waterAll(); else if (a === 'harvestAll') harvestAll(); else if (a === 'buy') buyPlot();
-    else if (a === 'sel') { const c = crop(el.dataset.id), f = st(); if (c && (f.total || 0) >= c.need) { f.sel = c.id; save(); render(); } else if (c) UI.toast(L().locked.replace('{n}', c.need)); }
+    else if (a === 'sel') { const c = crop(el.dataset.id), f = st(); if (c && isOpen(c, f)) { f.sel = c.id; save(); render(); } else if (c) UI.toast(L().locked.replace('{n}', c.need)); }
   }
-  function open() { render(); }
+  function open() { if (window.Life) Life.open('farm'); else render(); }
 
   // ---- 시계: 남은 시간 갱신 + 배지 ----
   let lastReady = -1;
@@ -145,7 +156,7 @@ window.Farm = (function () {
     if (btn) btn.dataset.n = n;
     if (lastReady >= 0 && n > lastReady && !window.MINIGAME_OPEN) { UI.toast(L().ready2.replace('{n}', n)); sfx(880, 0.08); }
     lastReady = n;
-    if ($('modalBody') && $('modalBody').querySelector('.farm')) {
+    if ($('modalBody') && $('modalBody').querySelector('.fList')) {
       if (signature() !== sig) { render(); return; }
       st().plots.forEach((p, i) => {
         if (!p || state(p) !== 'grow') return;
@@ -160,6 +171,6 @@ window.Farm = (function () {
     const n = readyCount();
     if (n) setTimeout(() => UI.toast(L().ready2.replace('{n}', n)), 2500);
   }
-  return { init, open, state: () => st(), CROPS };
+  return { init, open, html, handle, readyCount, state: () => st(), CROPS };
 })();
 Farm.init();
