@@ -42,6 +42,7 @@ window.Farm = (function () {
   const readyCount = () => st().plots.filter((p) => state(p) === 'ready').length;
   // 열리는 조건: 수확 횟수, 또는 워홀 일기의 일본어 능력치(Life가 있을 때)
   const isOpen = (c, f) => (f.total || 0) >= c.need || (c.jp > 0 && !!window.Life && Life.stat('jp') >= c.jp);
+  const neg = (n, sp) => '<span class="neg' + (Store.coins() < n ? ' poor' : '') + '">🪙' + (sp ? ' ' : '') + '−' + n + '</span>'; // 쓰는 돈: 검은색, 가진 돈이 모자라면 빨간색
   const waterCost = (c) => Math.max(1, Math.round(c.wc * (1 - (window.Life ? Life.perk('waterOff') : 0)))); // 체력이 높으면 물주기 할인
   const unlockedCrops = (f) => CROPS.filter((c) => isOpen(c, f));
   const level = (f) => 1 + CROPS.filter((c) => (f.total || 0) >= c.need && c.need > 0).length;
@@ -102,12 +103,12 @@ window.Farm = (function () {
   const signature = () => st().plots.map((p) => (p ? p.c + ':' + state(p) : '-')).join(',') + '|' + st().sel;
   function plotHtml(p, i) {
     const l = lang(), T = L(), f = st();
-    if (!p) { const c = crop(f.sel); return '<div class="fRow2 tap" data-act="plant" data-i="' + i + '"><span class="ic gray">＋</span><div class="tx"><b>' + esc(T.empty) + '</b><small>' + esc(c.n[l]) + ' · ' + (c.id === 'strawberry' && f.free > 0 ? ({ ko: '모종 무료 ×', ja: '苗 無料 ×', en: 'Free seedling ×' })[l] + f.free : '<span class="neg">🪙 −' + c.cost + '</span>') + '</small></div><span class="chev">›</span></div>'; }
+    if (!p) { const c = crop(f.sel); return '<div class="fRow2 tap" data-act="plant" data-i="' + i + '"><span class="ic gray">＋</span><div class="tx"><b>' + esc(T.empty) + '</b><small>' + esc(c.n[l]) + ' · ' + (c.id === 'strawberry' && f.free > 0 ? ({ ko: '모종 무료 ×', ja: '苗 無料 ×', en: 'Free seedling ×' })[l] + f.free : neg(c.cost, 1)) + '</small></div><span class="chev">›</span></div>'; }
     const c = crop(p.c), s = state(p);
     if (s === 'ready') return '<div class="fRow2 ready"><span class="ic bounce">' + c.e + '</span><div class="tx"><b>' + esc(c.n[l]) + '</b><small class="blue">' + esc(T.ready) + '</small></div><button class="btnP" data-act="harvest" data-i="' + i + '">' + esc(T.harvest) + ' +' + c.sell + '</button></div>';
     const pr = progress(p);
     return '<div class="fRow2"><span class="ic">' + (pr < 0.34 ? '🌱' : '🌿') + '</span><div class="tx"><b>' + esc(c.n[l]) + '</b><small>' + esc(T.left) + ' <span data-left="' + i + '">' + fmt(readyAt(p) - Date.now()) + '</span></small><div class="fBar"><i style="width:' + Math.round(pr * 100) + '%" data-bar="' + i + '"></i></div></div>' +
-      '<button class="btnS' + (p.fw ? ' pulse' : '') + '" data-act="water" data-i="' + i + '">💧 −' + c.wm + esc(T.mu) + ' · ' + (p.fw ? ({ ko: '공짜', ja: '無料', en: 'Free' })[l] : '<span class="neg">🪙−' + waterCost(c) + '</span>') + '</button></div>';
+      '<button class="btnS' + (p.fw ? ' pulse' : '') + '" data-act="water" data-i="' + i + '">💧 −' + c.wm + esc(T.mu) + ' · ' + (p.fw ? ({ ko: '공짜', ja: '無料', en: 'Free' })[l] : neg(waterCost(c))) + '</button></div>';
   }
   function html(hosted) {
     const f = st(), T = L(), l = lang(), sc = crop(f.sel);
@@ -115,7 +116,7 @@ window.Farm = (function () {
     let h = '<div class="farm">' + (hosted ? '' : '<div class="fHead"><div><h2>' + esc(title) + '</h2><p>' + esc(T.lvl) + ' Lv.' + level(f) + '</p></div><div class="fCoin">🪙 ' + Store.coins() + '</div></div>');
     h += '<div class="fStats"><div><small>' + esc(T.cap) + '</small><b>' + f.daily.earned + '<i> / ' + DAILY_CAP + '</i></b></div><div><small>' + esc(T.mission.replace('{n}', MISSION)) + '</small><b>' + (f.daily.claimed ? esc(T.done) : Math.min(f.daily.harvest, MISSION) + '<i> / ' + MISSION + '</i>') + '</b></div></div>';
     h += '<div class="fList">' + f.plots.map(plotHtml).join('');
-    if (f.plots.length < MAXP) h += '<div class="fRow2 tap" data-act="buy"><span class="ic gray">＋</span><div class="tx"><b>' + esc(T.buyPlot) + '</b><small><span class="neg">🪙 −' + PLOT_COST[f.plots.length - START] + '</span></small></div><span class="chev">›</span></div>';
+    if (f.plots.length < MAXP) h += '<div class="fRow2 tap" data-act="buy"><span class="ic gray">＋</span><div class="tx"><b>' + esc(T.buyPlot) + '</b><small>' + neg(PLOT_COST[f.plots.length - START], 1) + '</small></div><span class="chev">›</span></div>';
     h += '</div>';
     const anyReady = f.plots.some((p) => state(p) === 'ready'), anyWater = f.plots.some((p) => p && state(p) === 'grow');
     h += '<h3>' + esc(T.seeds) + '</h3><div class="fChips">';
@@ -123,7 +124,7 @@ window.Farm = (function () {
       const lock = !isOpen(c, f);
       h += '<button class="fChip' + (f.sel === c.id ? ' sel' : '') + (lock ? ' lock' : '') + '" data-act="sel" data-id="' + c.id + '">' + (lock ? '🔒' : c.e) + ' ' + esc(c.n[l]) + '</button>';
     });
-    h += '</div><p class="fSeedInfo">' + esc(sc.n[l]) + ' · <span class="neg">🪙 −' + sc.cost + '</span> → +' + sc.sell + ' · ⏱ ' + (sc.min >= 60 ? (sc.min / 60) + 'h' : sc.min + esc(T.mu)) + (f.harvested[sc.id] ? ' · ×' + f.harvested[sc.id] : '') + '</p>';
+    h += '</div><p class="fSeedInfo">' + esc(sc.n[l]) + ' · ' + neg(sc.cost, 1) + ' → +' + sc.sell + ' · ⏱ ' + (sc.min >= 60 ? (sc.min / 60) + 'h' : sc.min + esc(T.mu)) + (f.harvested[sc.id] ? ' · ×' + f.harvested[sc.id] : '') + '</p>';
     h += '<p class="fHint">' + esc(T.hint) + '</p><div class="fBtns">' +
       (anyReady ? '<button class="btnBig p" data-act="harvestAll">' + esc(T.harvestAll) + '</button>' : '') +
       (anyWater ? '<button class="btnBig s" data-act="waterAll">' + esc(T.waterAll) + '</button>' : '') +
