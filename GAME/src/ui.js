@@ -166,10 +166,11 @@ window.UI = (function () {
     SPOTS.forEach((s) => { h += '<div class="emb' + (Store.has(s.id) ? '' : ' off') + '" title="' + esc(Store.has(s.id) ? s.name[l] : '???') + '">' + (Store.has(s.id) ? s.emblem : '?') + '</div>'; });
     h += '</div>';
     // 숨은 곳 배지
+    if (SECRETS.length) {
     const secFound = SECRETS.filter((x) => Store.hasSecret(x.id)).length;
     h += '<p class="realBadge secretBadge">🔍 ' + esc(t('secretTitle')) + ' ' + secFound + '/' + SECRETS.length + '</p><div class="emblems">';
     SECRETS.forEach((x) => { const got = Store.hasSecret(x.id); h += '<div class="emb secret' + (got ? '' : ' off') + '" title="' + esc(got ? x.name[l] + ' — ' + x.desc[l] : t('secretUnknown')) + '">' + (got ? x.emblem : '?') + '</div>'; });
-    h += '</div>';
+    h += '</div>'; }
     const order = { active: 0, used: 1, expired: 2 };
     const mine = Store.coupons().filter((c) => ADS[c.id]).sort((x, y) => order[Store.statusOf(x)] - order[Store.statusOf(y)]);
     h += '<h3>🎟 ' + esc(t('myCoupons')) + '</h3>';

@@ -8,7 +8,7 @@ Phaser 3(CDN, 빌드 없음) 정적 웹게임: 실제 후쿠오카 지도(OSM)�
 
 ## 구조
 - `index.html` 스크립트 순서가 곧 의존 순서: spots → ads → storage → api → ui → farm → minigame → map → landmarks → WalkScene → main.
-- `src/data/spots.js`: 명소(위경도→GEO 좌표, `FIX`로 수동 좌표/크기 고정(일러스트 관광 지도 PDF의 상대 위치를 참고하되 오호리 연못·강 같은 실제 지형은 못 옮김; 지도에서 가져온 아카렌가·리버레인·도초지·동식물원·도서관 포함, 도초지·도서관은 placeSpots가 물을 피해 밀어냄), `noArt`=그림 없는 명소(오호리 연못), `SECRETS`=숨은 곳). `ads.js`: 쿠폰 가게(키=명소 id, `hidden`=나카스 섬 포장마차, `menus`→`id#m0` 동전 메뉴 쿠폰 자동 생성).
+- `src/data/spots.js`: 명소(위경도→GEO 좌표, `FIX`로 수동 좌표/크기 고정(일러스트 관광 지도 PDF의 상대 위치를 참고하되 오호리 연못·강 같은 실제 지형은 못 옮김; 지도에서 가져온 아카렌가·리버레인·도초지·동식물원·도서관 포함, 도초지·도서관은 placeSpots가 물을 피해 밀어냄), `noArt`=그림 없는 명소(오호리 연못), `SECRETS`=숨은 곳(지금은 비어 있음)). `ads.js`: 쿠폰 가게(키=명소 id, `menus`→`id#m0` 동전 메뉴 쿠폰 자동 생성).
 - 지도 지오메트리는 대부분 `tools/build-map.js` 안: 직선 격자 도로, 다리, 오호리 연못(`PARK`), 마리존 섬, `STRAY`(지울 샛강), 자투리 정리(막다른 짧은 샛강 `STUB_*`, 작은·가는 연못 `LAKE_MIN`/`LAKE_MIN_WIDTH`), `bulge`(하카타강 확장), 막다른 꼬리 정리(격자 도로 끝이 다른 도로와 안 만나면 마지막 교차점까지 자름), 오호리 연못 가운데 정자 섬(`PK.islands`, 들어갈 수 없음), 마리존 플랫폼(`MZ`)과 부두.
 - `storage.js`(`Store`, localStorage `fukuoka8bit.v1`): 쿠폰은 "누구나 사용"(사용 완료 없음, 기간은 가게 설정 `until`/`validDays`), 동전·하루 한도(`DAILY_CAP`=100)·숨은 곳. (현지 GPS 방문 인증·배지는 없앴다.) 쿠폰 서버는 `api.js`의 `USE_COUPON_SERVER=false`로 꺼 둠.
 - 농장(`farm.js`, `window.Farm`): HUD 🌱 버튼의 모달. 작물 5종(`CROPS`)이 실제 시간으로 자람(심은 시각 `t0` 기준, 접속 안 해도 진행), 물주기는 밭당 2번 15%씩 단축, 수확 수입 하루 한도 `DAILY_CAP`=200(미니게임 한도와 별개), 밭 2→8칸 구매, 첫 수확 보너스·일일 임무. 상태는 `Store.get().farm`.
@@ -18,7 +18,7 @@ Phaser 3(CDN, 빌드 없음) 정적 웹게임: 실제 후쿠오카 지도(OSM)�
 - 파일 수정: 셸에서 `node -e`/heredoc에 따옴표가 섞이면 깨진다 → `tools/_pN.js`를 Write로 만들고 실행 후 삭제. 교체는 `must(s, 옛, 새)`처럼 정확 일치를 검사.
 - 랜드마크 그림(`landmarks.js`): 좌표는 정수(`roundGfx`), 가장자리는 `crisp()`가 정리. 그림이 `EXTRA[종류]` 높이를 넘으면 위쪽이 잘린다. 이름표는 실제 그려진 높이에 붙는다.
 - 지도 그림(`drawMap`): 바탕(`g`: 땅·강·도로·다리)은 2배 해상도 조각 8장(`basemap_x_y`, LINEAR)이고, 축소(zoom<1) 때만 1배 한 장(`basemap`)으로 바뀐다. 나무·벤치·가로등·정자는 `gp` → 1배 `mapprops`(도트). `generateTexture`는 그래픽의 위치를 무시하므로 조각은 `translateCanvas` + `commandBuffer` 복사로 만든다. 소품은 `gp`, 바탕은 `g`에 그릴 것.
-- 점포(`landmarks.js`): 쿠폰 가게 3곳은 손그림 `SHOP.ramen/mochi/cafe`, 나카스(`special tower`: 등롱 라멘 빌딩)·하카타(`special kiosk`: 크루아상 가판, `burger`: 숯불 햄버그 가게)·텐진(`maguro`: 검은 벽돌 해산물덮밥집)에는 사진을 보고 그린 특별 점포가 있고(상호·로고 없이 일반 문구), 나머지 빈 점포는 `randomShop(n)`이 업종 14종(`CATS`)×변형 5개로 만든 일본식 가게다. 텍스처는 3배 해상도(LINEAR)로 구워 `SHOP_SCALE`(1/3)로 줄여 쓰고, 간판 글씨는 `bake()`가 캔버스에 직접 쓴다(Noto Sans JP). 다리는 `drawMap`에서 길 방향 직사각형으로 하나씩 그린다.
+- 점포(`landmarks.js`): 쿠폰 가게 3곳은 손그림 `SHOP.ramen/mochi/cafe`, 나카스(`special tower`: 등롱 라멘 빌딩)·하카타(`special kiosk`: 크루아상 가판, `burger`: 숯불 햄버그 가게)·텐진(`maguro`: 검은 벽돌 해산물덮밥집)에는 사진을 보고 그린 특별 점포가 있고(상호·로고 없이 일반 문구), 나카스 명소는 포장마차 2대(`yatai(scene, n)`, 4가지 변형, 일본어 간판·노렌)로 그려지고, 나머지 빈 점포는 `randomShop(n)`이 업종 14종(`CATS`)×변형 5개로 만든 일본식 가게다. 텍스처는 3배 해상도(LINEAR)로 구워 `SHOP_SCALE`(1/3)로 줄여 쓰고, 간판 글씨는 `bake()`가 캔버스에 직접 쓴다(Noto Sans JP). 다리는 `drawMap`에서 길 방향 직사각형으로 하나씩 그린다.
 - 배치: `placeSpots`가 물·도로·다른 명소를 피해 옮긴다(`overlapsSpots`는 솟은 높이까지 계산). 위치를 못 박으려면 `FIX`. 빈 점포는 `layoutSlots`에서 y<650, y>1250, 오호리 공원 구간을 제외.
 - 도달성 검사는 `walls`를 4px 격자로 막고 BFS(여유 5px, 건물 가장자리 26px 이내 접근만 인정). 강 건너편을 인정하면 오탐이 난다.
 - 스크린샷용: 안개 `RenderTexture(3900폭)`를 숨기고 `#hud`를 감춘다. 임시로 그린 디버그 표시는 새로고침하면 사라진다. 시험 뒤 `localStorage.clear()`.

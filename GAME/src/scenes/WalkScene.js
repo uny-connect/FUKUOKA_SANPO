@@ -165,7 +165,7 @@ class WalkScene extends Phaser.Scene {
   // 명소 건물이 물/도로 위에 놓이지 않도록 실제 좌표 근처의 빈 자리로 보정
   placeSpots() {
     SPOTS.forEach((s) => {
-      if (s.id === 'dazaifu' || s.id === 'marizon' || s.noArt) { s.placedOk = true; return; }
+      if (s.id === 'dazaifu' || s.id === 'marizon' || s.id === 'nakasu' || s.noArt) { s.placedOk = true; return; }
       for (let rad = 0; rad <= 560; rad += 12) {
         const n = rad === 0 ? 1 : Math.ceil(rad / 8);
         for (let k = 0; k < n; k++) {
@@ -280,8 +280,6 @@ class WalkScene extends Phaser.Scene {
       const pick = cells.filter(([c, r]) => inner(c, r, 1)).sort(() => rnd() - 0.5);
       // 숨은 포장마차 자리: 섬의 한가운데 가까운, 주변이 넉넉한 칸 (소품과 겹치지 않게 먼저 잡음)
       this.benches = [];
-      const mid = cells.filter(([c, r]) => inner(c, r, 2)).sort((p, q) => Math.hypot(p[0] * CE - 2170, p[1] * CE - 590) - Math.hypot(q[0] * CE - 2170, q[1] * CE - 590));
-      if (mid.length) { this.secretPos = { x: mid[0][0] * CE + CE / 2, y: mid[0][1] * CE + CE / 2 }; const { x: sx, y: sy } = this.secretPos; [[0, 0], [0, -18], [-18, -6], [18, -6], [0, 16]].forEach(([dx, dy]) => used.push([sx + dx, sy + dy])); } // 포장마차 둘레(등롱·천막)도 소품이 겹치지 않게 비움
       const spot = ([c, r]) => [c * CE + CE / 2 + (rnd() - 0.5) * 6, r * CE + CE / 2 + (rnd() - 0.5) * 6];
       // 1) 가로등(붉은 등롱) 2) 벤치 3) 나무 — 종류별로 따로 놓아 골고루 들어가게 함
       let lamps = 0, benches = 0, trees = 0;
@@ -378,8 +376,15 @@ class WalkScene extends Phaser.Scene {
     this.spotUI = {};
     SPOTS.forEach((s) => {
       // noArt: 건물 없이 땅(연못) 자체가 명소. 그림·충돌 없이 이름표와 물음표만, 가장자리에서 가까이 가면 발견
-      const lm = s.noArt ? { h: s.h / 2 + 14 } : Landmarks.make(this, s);
-      if (!s.noArt) { this.add.image(s.x, s.y + s.h / 2, lm.key).setOrigin(0.5, 1).setDepth(2); this.wall(s.x, s.y, s.w, s.h); }
+      const yat = s.id === 'nakasu'; // 나카스: 일본식 포장마차 2대(그림은 야타이 텍스처)
+      const lm = s.noArt ? { h: s.h / 2 + 14 } : yat ? { h: 102 } : Landmarks.make(this, s);
+      if (yat) {
+        [[-44, 0], [0, 1]].forEach(([dy, v]) => { // 세로로 2대
+          const x = s.x, y = s.y + s.h / 2 - 16 + dy;
+          this.add.image(x, y, Landmarks.yatai(this, v)).setOrigin(0.5, Landmarks.YATAI_ORIGIN_Y).setScale(Landmarks.SHOP_SCALE).setDepth(2);
+          this.wall(x, y + 4, 44, 18);
+        });
+      } else if (!s.noArt) { this.add.image(s.x, s.y + s.h / 2, lm.key).setOrigin(0.5, 1).setDepth(2); this.wall(s.x, s.y, s.w, s.h); }
       const label = this.add.text(s.x, s.y + s.h / 2 - lm.h - 4, '', {
         fontFamily: FONT, fontSize: '12px', fontStyle: 'bold', color: '#fff', stroke: '#000', strokeThickness: 3, align: 'center',
       }).setOrigin(0.5, 1).setDepth(20).setResolution(2);
@@ -443,16 +448,6 @@ class WalkScene extends Phaser.Scene {
       this.add.image(best.x, best.y, Landmarks.special(this, which)).setOrigin(0.5, Landmarks.specialOrigin(which)).setScale(Landmarks.SHOP_SCALE).setDepth(6);
       this.wall(best.x, best.y + 6, 56, 34);
     });
-    // 나카스 섬의 숨은 포장마차(쿠폰): 섬 안에서만 만날 수 있음
-    if (this.secretPos && ADS.hidden) {
-      const { x, y } = this.secretPos;
-      const spr = this.add.image(x, y, Landmarks.yatai(this)).setOrigin(0.5, Landmarks.YATAI_ORIGIN_Y).setDepth(6);
-      Landmarks.steam(this, x - 8, y - 8, 7);
-      this.wall(x, y + 4, 22, 18);
-      const label = this.add.text(x, y - 32, '', { fontFamily: FONT, fontSize: '10px', fontStyle: 'bold', color: '#fff', stroke: '#000', strokeThickness: 3, align: 'center' })
-        .setOrigin(0.5, 1).setDepth(21).setResolution(2);
-      this.shops.push({ id: 'hidden', x, y, spr, label });
-    }
     // 나머지는 입점 가능한 빈 점포
     let va = 777; const vr = () => { va = (va * 16807) % 2147483647; return va / 2147483647; }; // 점포 모양을 고르는 전용 난수(다른 난수 순서에 영향 없음)
     const recent = []; // 최근 4개와 같은 업종은 피함

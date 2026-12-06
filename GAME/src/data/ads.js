@@ -10,14 +10,6 @@ window.ADS = {
     url: '#',
     menus: [{ price: 110, name: { ko: '차슈 토핑 추가', ja: 'チャーシュー追加', en: 'Extra chashu' }, coupon: { ko: '차슈 토핑 1회 무료 추가', ja: 'チャーシュートッピング1回無料', en: 'One free chashu topping' } }],
   },
-  // 나카스 섬 안에서만 만날 수 있는 숨은 포장마차(명소가 아니라 지도 위 고정 위치)
-  hidden: {
-    sponsor: { ko: '숨은 야타이 (샘플)', ja: '隠れ屋台（サンプル）', en: 'Hidden Yatai (sample)' },
-    tagline: { ko: '강 한가운데 섬에서 만난 비밀 포장마차', ja: '川の中の島で出会った秘密の屋台', en: 'A secret stall found on the river island' },
-    coupon: { ko: '오뎅 1개 서비스', ja: 'おでん1品サービス', en: 'One free oden' },
-    url: '#',
-    menus: [{ price: 60, name: { ko: '오뎅 3개 세트', ja: 'おでん3品セット', en: 'Oden set (3 pcs)' }, coupon: { ko: '오뎅 3개 서비스', ja: 'おでん3品サービス', en: 'Three free oden' } }],
-  },
   dazaifu: {
     sponsor: { ko: '매화당 (샘플)', ja: '梅花堂（サンプル）', en: 'Baikado (sample)' },
     tagline: { ko: '갓 구운 우메가에모치', ja: '焼きたての梅ヶ枝餅', en: 'Freshly baked plum-branch mochi' },

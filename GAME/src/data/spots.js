@@ -12,7 +12,7 @@ window.SPOTS = [
   { id: 'tower', x: 200, y: 810, w: 110, h: 110, color: 0x8064a2,
     name: { ko: '후쿠오카 타워', ja: '福岡タワー', en: 'Fukuoka Tower' },
     desc: { ko: '바다를 향한 거대한 거울 타워. 야경 명소입니다.', ja: '海に面した鏡張りのタワー。夜景スポット。', en: 'A mirrored tower by the sea, great for night views.' } },
-  { id: 'nakasu', x: 700, y: 810, w: 170, h: 100, color: 0xf79646,
+  { id: 'nakasu', x: 700, y: 810, w: 60, h: 88, color: 0xf79646,
     name: { ko: '나카스 포장마차', ja: '中洲屋台', en: 'Nakasu Yatai' },
     desc: { ko: '강변을 따라 늘어선 야타이. 라멘과 오뎅 냄새가 납니다.', ja: '川沿いに並ぶ屋台。ラーメンとおでんの香り。', en: 'Open-air food stalls along the river.' } },
   { id: 'maizuru', x: 1800, y: 810, w: 130, h: 100, color: 0x948a54,
@@ -123,7 +123,7 @@ window.GEO = {
     // 오호리 공원은 격자 칸에 맞춰 직접 배치(GPS 좌표는 실제 위치 그대로): 입구는 서쪽, 미술관·성터는 동쪽 기슭, 경기장은 남쪽
     const FIX = { ohori: [1108, 954], fam: [1335, 960], maizuru: [1335, 745], stadium: [1130, 1345],
       // 실제 위치 관계(나카스는 캐널시티 북서쪽, 마리존은 타워 북서쪽 바다 위 섬)에 맞춰 직접 배치
-      nakasu: [2370, 733], canal: [2359, 880], kushida: [2380, 585], kenbi: [1906, 560], cityhall: [2042, 747], tenjin: [1894, 744], porttower: [1800, 252], marizon: [95, 425],
+      nakasu: [2314, 735], canal: [2359, 880], kushida: [2380, 585], kenbi: [1906, 560], cityhall: [2042, 747], tenjin: [1894, 744], porttower: [1800, 252], marizon: [95, 425],
       // 일러스트 관광 지도(PDF)의 상대 위치를 따름: 돔은 타워 동쪽(오호리 북서쪽), 박물관은 타워 바로 아래, 포트타워는 현립미술관·시청보다 서쪽, 마린메세는 나카스보다 동쪽
       hawks: [880, 515], museum: [310, 660], marinemesse: [2490, 84],
       akarenga: [2000, 450], riverain: [2490, 480], tochoji: [2540, 870], zoo: [1560, 1330], library: [110, 800] };
@@ -133,8 +133,4 @@ window.GEO = {
 })();
 
 // 숨은 곳: 지도 위 특별한 자리에서 발견하는 배지 (명소 도감과는 따로 센다)
-window.SECRETS = [
-  { id: 'hidden', emblem: '🏮',
-    name: { ko: '나카스 섬의 숨은 야타이', ja: '中洲の島の隠れ屋台', en: 'Hidden Yatai on Nakasu Island' },
-    desc: { ko: '강 한가운데 섬 공원에 숨어 있는 포장마차입니다.', ja: '川の中の島の公園にひっそりある屋台。', en: 'A stall hidden in the park on the river island.' } },
-];
+window.SECRETS = [];

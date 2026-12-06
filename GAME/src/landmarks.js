@@ -2,7 +2,7 @@
 // 실제 건물의 특징(후쿠오카 타워의 삼각 거울, 다자이후의 도리이 등)을 단순화한 일러스트입니다.
 window.Landmarks = (function () {
   // 건물 바닥(충돌 영역)의 아래쪽이 텍스처 맨 아래에 오도록 그립니다. extra = 충돌 영역보다 위로 솟는 높이
-  const EXTRA = { hakata: 60, canal: 36, tenjin: 80, tower: 100, nakasu: 14, maizuru: 46, ohori: 26, dazaifu: 36, marina: 40, dome: 56, museum: 36, ruins: 24, stadium: 30, shrine: 40, civic: 64, hall: 36, porttower: 120, terminal: 66, cmuseum: 56, akarenga: 60, riverain: 70, pagoda: 84, zoo: 48, library: 40 };
+  const EXTRA = { hakata: 60, canal: 60, tenjin: 80, tower: 100, nakasu: 14, maizuru: 46, ohori: 26, dazaifu: 36, marina: 40, dome: 56, museum: 36, ruins: 24, stadium: 30, shrine: 40, civic: 64, hall: 36, porttower: 120, terminal: 66, cmuseum: 56, akarenga: 60, riverain: 70, pagoda: 84, zoo: 48, library: 40 };
 
   const win = (g, x, y, w, h, cols, rows, gap, color = 0xfff6c8, a = 0.9) => {
     g.fillStyle(color, a);
@@ -56,29 +56,42 @@ window.Landmarks = (function () {
     },
     // 캐널시티 하카타: 가운데 운하 광장을 감싸는 곡선 건물 — 왼쪽 크림색 상가, 오른쪽 높은 유리 건물
     canal(g, W, H) {
-      // 바닥 광장
-      g.fillStyle(0xe8d9b8).fillRect(0, H - 22, W, 22);
-      // 왼쪽 건물: 크림색 + 갈색 지붕 띠 + 주황 차양
-      g.fillStyle(0xf0dcc0).fillRect(0, H - 82, W * 0.5, 60);
-      g.fillStyle(0xffffff, 0.25).fillEllipse(W * 0.12, H - 52, W * 0.3, 70);
-      g.fillStyle(0xb5683a).fillRect(0, H - 90, W * 0.5, 9);
-      g.fillStyle(0xd98a50).fillRect(0, H - 82, W * 0.5, 3);
-      for (let i = 0; i < 4; i++) g.fillStyle(i % 2 ? 0xffffff : 0xe8863a).fillRect(4 + i * 15, H - 54, 15, 8);
-      win(g, 6, H - 74, 8, 8, 4, 2, 7, 0xfff0b0);
-      for (let i = 0; i < 3; i++) archWin(g, 6 + i * 20, H - 42, 10, 20, 0x8a6a4a);
-      // 오른쪽 건물: 높은 유리 타워 + 분홍 윗면
-      g.fillStyle(0xf6efe6).fillRect(W * 0.54, H - 112, W * 0.46, 90);
-      g.fillStyle(0x7fb4d6).fillRect(W * 0.58, H - 104, W * 0.38, 76);
-      g.fillStyle(0xffffff, 0.4); for (let x = W * 0.64; x < W * 0.94; x += 10) g.fillRect(x, H - 104, 2, 76);
-      g.lineStyle(1, 0xffffff, 0.4); for (let y = H - 98; y < H - 30; y += 10) g.lineBetween(W * 0.58, y, W * 0.96, y);
-      g.fillStyle(0xe69aa0).fillRect(W * 0.54, H - 118, W * 0.46, 8);
-      g.fillStyle(0xd8483a).fillRect(W * 0.72, H - 124, 3, 7);
-      // 가운데 운하와 분수
-      g.fillStyle(0x3c78c4).fillEllipse(W * 0.5, H - 11, W * 0.62, 20);
-      g.fillStyle(0x6ec6f0).fillEllipse(W * 0.5, H - 11, W * 0.56, 15);
-      g.fillStyle(0xffffff, 0.9);
-      for (let i = -2; i <= 2; i++) g.fillRect(W * 0.5 + i * 7 - 1, H - 38 + Math.abs(i) * 6, 3, 26 - Math.abs(i) * 6);
-      g.fillStyle(0xcdb48a).fillRect(W * 0.5 - 4, H - 20, 8, 18);
+      const R = Math.round, base = H - 22;
+      // 광장 바닥
+      g.fillStyle(0xe8d9b8).fillRect(0, base, W, 22);
+      // 왼쪽: 그랜드 호텔형 긴 건물 — 분홍·갈색 가로 줄무늬, 촘촘한 창
+      const hx = 0, hw = R(W * 0.4), ht = base - 80;
+      g.fillStyle(0xc98e7a).fillRect(hx, ht, hw, 80);
+      for (let y = ht + 2, k = 0; y < base - 2; y += 6, k++) g.fillStyle(k % 3 === 0 ? 0xe6b08c : k % 3 === 1 ? 0xb87a64 : 0xd9a088).fillRect(hx, y, hw, 2);
+      g.fillStyle(0x3a4660); for (let y = ht + 5; y < base - 6; y += 6) for (let x = hx + 4; x < hx + hw - 6; x += 6) g.fillRect(x, y, 3, 3);
+      g.fillStyle(0xf0d2b0).fillRect(hx, ht - 3, hw, 4); g.fillStyle(0x8a8f98).fillRect(hx + 12, ht - 8, 12, 6).fillRect(hx + hw - 26, ht - 8, 12, 6);
+      g.fillStyle(0xd9b8a0).fillRect(R(hw * 0.5) - 2, ht, 5, 80); // 가운데 세로 장식 띠
+      // 오른쪽: 쇼핑몰 — 베이지 벽, 아래 유리 상가, 위에 어두운 극장 박스
+      const mx = R(W * 0.62), mw = W - mx, mt = base - 52;
+      g.fillStyle(0xe8c8a8).fillRect(mx, mt, mw, 52);
+      for (let y = mt + 6; y < base - 6; y += 8) g.fillStyle(0xd8b090).fillRect(mx, y, mw, 1);
+      g.fillStyle(0x6a8aa8, 0.8); for (let x = mx + 4; x < W - 4; x += 8) g.fillRect(x, base - 16, 5, 9);
+      g.fillStyle(0x2b3038).fillRect(mx + 12, mt - 22, mw - 14, 22); g.fillStyle(0x4a525e); for (let x = mx + 14; x < W - 4; x += 5) g.fillRect(x, mt - 22, 1, 22);
+      g.fillStyle(0xf4f4f4).fillRect(W - 14, mt - 30, 14, 10); g.fillStyle(0x1f5cb8).fillRect(W - 13, mt - 29, 12, 3).fillRect(W - 13, mt - 24, 8, 2);
+      g.fillStyle(0xd8483a).fillRect(mx + 20, mt - 28, 14, 6); g.fillStyle(0xffffff).fillRect(mx + 22, mt - 26, 10, 2); // 코카콜라 풍 붉은 간판(문구 없음)
+      // 가운데: 원통형 드럼 타워 — 위는 회색 줄무늬 원통, 아래는 붉은·주황 겹겹이 고리
+      const cx = R(W * 0.5), tw = 34;
+      g.fillStyle(0xe8b890).fillRect(cx - tw / 2 - 6, base - 70, tw + 12, 70); // 뒤쪽 원형 건물 벽
+      g.fillStyle(0xa8acb4).fillRect(cx - 14, base - 104, 28, 14); g.fillStyle(0x8a8f98); for (let x = cx - 12; x < cx + 14; x += 4) g.fillRect(x, base - 104, 1, 14);
+      for (let k = 0; k < 5; k++) { const y = base - 88 + k * 9, w = tw - 4 + (k % 2) * 6; g.fillStyle(k % 2 ? 0xc84a3a : 0xe8825a).fillEllipse(cx, y + 4, w, 9); g.fillStyle(k % 2 ? 0xe8825a : 0xc84a3a).fillRect(cx - w / 2 + 2, y + 3, w - 4, 2); }
+      g.fillStyle(0x2f9aa8).fillRect(cx - 16, base - 44, 32, 2); // 청록 띠
+      // 파란 배 모양 간판 + 해와 초승달, 아래 주황 기둥
+      g.fillStyle(0xe08a4a).fillRect(cx - 8, base - 30, 16, 30); g.fillStyle(0xb86a30).fillRect(cx - 8, base - 30, 3, 30);
+      g.fillStyle(0x2f6fb0).fillEllipse(cx, base - 36, 66, 16); g.fillStyle(0x4a98d8).fillEllipse(cx, base - 39, 56, 9);
+      g.fillStyle(0xffffff, 0.8).fillRect(cx - 22, base - 38, 14, 1).fillRect(cx + 4, base - 36, 16, 1).fillRect(cx - 12, base - 34, 12, 1);
+      g.fillStyle(0xe8453c).fillCircle(cx - 2, base - 46, 7); g.fillStyle(0xffd84a).fillEllipse(cx + 7, base - 46, 6, 13); g.fillStyle(0x4a98d8).fillEllipse(cx + 9, base - 46, 5, 11);
+      // 앞쪽 운하: 청록 물 + 물결 + 분수, 양옆 보도
+      g.fillStyle(0xc8b898).fillRect(0, base + 2, W, 3);
+      g.fillStyle(0x2f8aa0).fillRect(6, base + 5, W - 12, 12); g.fillStyle(0x4fb4c8).fillRect(6, base + 5, W - 12, 4);
+      g.fillStyle(0xffffff, 0.6); for (let x = 14; x < W - 14; x += 22) g.fillRect(x, base + 11, 8, 1);
+      g.fillStyle(0xffffff, 0.9); for (let i = -2; i <= 2; i++) g.fillRect(cx + i * 6 - 1, base + 1 - (3 - Math.abs(i)) * 3, 2, (3 - Math.abs(i)) * 3 + 2);
+      // 앙상한 가로수
+      [[10, 0], [W - 8, 0]].forEach(([x]) => { g.fillStyle(0x6b4a2b).fillRect(x, base - 14, 2, 14); g.fillStyle(0x7aa04a).fillCircle(x + 1, base - 18, 6); g.fillStyle(0x5e8a3a).fillCircle(x - 2, base - 15, 4); });
     },
     // 텐진: 서로 떨어져 선 쇼핑 빌딩 세 동 (베이지 백화점 / 분홍 쇼핑몰 / 유리 타워)
     tenjin(g, W, H) {
@@ -125,24 +138,6 @@ window.Landmarks = (function () {
       g.fillStyle(0xe8ecee).fillRect(cx - 4, y1 - 22, 8, 10);
       g.lineStyle(2, 0xdddddd).lineBetween(cx, y1 - 22, cx, y1 - 44);
       g.fillStyle(0xff4b4b).fillCircle(cx, y1 - 45, 2);
-    },
-    // 나카스 포장마차: 붉은 천막과 등롱
-    nakasu(g, W, H) {
-      // 등롱 줄
-      g.lineStyle(1, 0x5a4a3a).lineBetween(0, H - 74, W, H - 70);
-      for (let i = 0; i < 6; i++) { const x = 6 + i * ((W - 12) / 5), y = H - 73 + i * 0.8; g.fillStyle(0xff3b30).fillEllipse(x, y + 4, 8, 10); g.fillStyle(0xffd84a).fillRect(x - 3, y, 6, 1); }
-      // 포장마차 세 칸
-      for (let i = 0; i < 3; i++) {
-        const x = 2 + i * ((W - 4) / 3), w = (W - 4) / 3 - 3;
-        g.fillStyle(0x6b4a2b).fillRect(x, H - 34, w, 34);
-        g.fillStyle(0xfff0c8).fillRect(x + 2, H - 56, w - 4, 24);
-        g.fillStyle(0xd9423a).fillRect(x - 1, H - 60, w + 2, 8);
-        g.fillStyle(0xffffff).fillRect(x + 2, H - 52, 5, 16).fillRect(x + w - 8, H - 52, 5, 16);
-        g.fillStyle(0xd9423a).fillRect(x + w / 2 - 3, H - 52, 6, 16);
-        g.fillStyle(0xc9a56a).fillRect(x, H - 24, w, 6);
-        g.fillStyle(0x4a3220).fillCircle(x + 5, H - 8, 4).fillCircle(x + w - 5, H - 8, 4);
-        g.fillStyle(0xffffff, 0.7).fillCircle(x + w / 2, H - 66 - (i % 2) * 3, 3);
-      }
     },
     // 마이즈루 공원(후쿠오카 성터): 돌담과 성루
     maizuru(g, W, H) {
@@ -583,37 +578,49 @@ window.Landmarks = (function () {
     },
   };
 
-  // 나카스 숨은 포장마차(야타이): 40x44, 붉은 천막·등롱·노렌·바퀴 달린 수레. 바닥이 텍스처 맨 아래에 온다.
-  const YATAI_W = 40, YATAI_H = 44, YATAI_ORIGIN_Y = 30 / 44;
-  function yatai(scene) {
-    const key = 'yatai';
-    if (scene.textures.exists(key)) return key;
-    const g = roundGfx(scene.make.graphics({ add: false }));
-    g.fillStyle(0x000000, 0.18).fillEllipse(20, 41, 34, 5);
-    // 등롱 줄
-    g.lineStyle(1, 0x5a4a3a).lineBetween(0, 6, 40, 4);
-    [[6, 6, 0xff3b30], [20, 5, 0xffb02e], [34, 5, 0xff3b30]].forEach(([x, y, c]) => { g.fillStyle(c).fillEllipse(x, y + 4, 6, 8); px(g, x - 2, y, 4, 1, 0xffd84a); });
-    // 지붕 천막(붉은 줄무늬) + 처마 물결
-    px(g, 2, 14, 36, 2, 0x8f2a22);
-    for (let k = 0; k < 9; k++) px(g, 2 + k * 4, 16, 4, 6, k % 2 ? 0xffffff : 0xd9423a);
-    for (let k = 0; k < 9; k++) g.fillStyle(k % 2 ? 0xffffff : 0xd9423a).fillCircle(4 + k * 4, 22, 2);
-    // 몸체: 나무 + 불 켜진 안쪽
-    px(g, 4, 22, 32, 18, 0x6b4a2b); px(g, 5, 23, 30, 8, 0xffe6a8);
-    g.fillStyle(0xffffff, 0.35).fillRect(7, 24, 8, 1);
-    // 노렌 (가운데 감색, 흰 동그라미)
-    px(g, 15, 22, 10, 9, 0x1f3a6e); g.fillStyle(0x14284d).fillRect(19, 23, 1, 8).fillRect(22, 23, 1, 8); g.fillStyle(0xffffff).fillCircle(20, 26, 2);
-    // 안쪽 사람 대신 솥/오뎅 냄비
-    px(g, 7, 27, 7, 4, 0x4a4a52); px(g, 7, 26, 7, 1, 0x8a8a96); px(g, 8, 25, 1, 1, 0xffffff); px(g, 11, 25, 1, 1, 0xffffff);
-    px(g, 26, 27, 8, 4, 0xb06a3a); px(g, 27, 26, 6, 1, 0xf4d49a);
-    // 카운터와 의자
-    px(g, 2, 31, 36, 4, 0xd9b27a); px(g, 2, 31, 36, 1, 0xf0d09a); px(g, 4, 35, 32, 1, 0x8a6a3a);
-    px(g, 6, 36, 3, 4, 0x5e3820); px(g, 16, 36, 3, 4, 0x5e3820); px(g, 26, 36, 3, 4, 0x5e3820);
-    px(g, 4, 35, 7, 2, 0xd8483a); px(g, 14, 35, 7, 2, 0xd8483a); px(g, 24, 35, 7, 2, 0xd8483a);
-    // 바퀴와 손잡이
-    g.fillStyle(0x333333).fillCircle(9, 41, 3).fillCircle(31, 41, 3); g.fillStyle(0x999999).fillCircle(9, 41, 1).fillCircle(31, 41, 1);
-    g.generateTexture(key, YATAI_W, YATAI_H); g.destroy();
-    crisp(scene, key);
-    return key;
+  // 나카스 포장마차(야타이): 56x52, 어두운 차양 위의 불 켜진 간판, 붉은 노렌, 큰 붉은 등롱, 붉은 카운터와 등받이 없는 의자.
+  // 간판·노렌 글씨는 일본어. 변형 4가지(n)로 간판과 노렌 색·글자가 달라진다. 바닥(바퀴·의자 발)이 텍스처 맨 아래에 온다.
+  const YATAI_W = 56, YATAI_H = 52, YATAI_ORIGIN_Y = 36 / 52;
+  const YATAI_VAR = [
+    { sign: 'ラーメン', chars: ['ら', 'ー', 'め', 'ん'], cur: 0xd9302a, lamp: '屋台' },
+    { sign: 'おでん', chars: ['お', 'で', 'ん', '酒'], cur: 0xb4272c, lamp: 'おでん' },
+    { sign: '焼き鳥', chars: ['焼', '鳥', '串', '酒'], cur: 0x1f3a6e, lamp: '串' },
+    { sign: 'もつ鍋', chars: ['も', 'つ', '鍋', '酒'], cur: 0xd9302a, lamp: '博多' },
+  ];
+  function drawYatai(g, T, v) {
+    g.fillStyle(0x000000, 0.2).fillEllipse(28, 49, 50, 6);
+    // 불 켜진 간판 상자
+    px(g, 12, 0, 32, 10, 0x2a2a30); px(g, 13, 1, 30, 8, 0xfff0b0); px(g, 13, 1, 30, 1, 0xffffff);
+    T.push({ s: v.sign, x: 28, y: 5.4, w: 26, size: 7, color: '#c8302a' });
+    // 차양(어두운 지붕, 앞쪽이 살짝 처짐)과 줄 전구
+    g.fillStyle(0x34343c).fillPoints([{ x: 2, y: 18 }, { x: 54, y: 18 }, { x: 50, y: 10 }, { x: 6, y: 10 }], true);
+    px(g, 2, 17, 52, 2, 0x22222a); g.fillStyle(0x4a4a54).fillRect(8, 12, 40, 1);
+    for (let x = 5; x < 52; x += 6) { g.fillStyle(0xffe08a).fillCircle(x, 20, 1.3); g.fillStyle(0xffe08a, 0.28).fillCircle(x, 20, 3); }
+    // 안쪽: 따뜻한 불빛과 요리하는 사람
+    px(g, 4, 20, 48, 16, 0xffcf7a); px(g, 4, 20, 48, 3, 0xe8a850);
+    g.fillStyle(0xf0c8a0).fillCircle(22, 27, 3.2); g.fillStyle(0xf4f4f4).fillRect(18.5, 22, 7, 2.5).fillRect(19, 30, 6, 6); g.fillStyle(0x222222).fillRect(21, 26.5, 1, 1).fillRect(23.5, 26.5, 1, 1);
+    px(g, 31, 30, 10, 5, 0x6a6a74); px(g, 31, 29, 10, 1, 0xa8a8b4); g.fillStyle(0xffffff, 0.7).fillRect(33, 27, 1, 2).fillRect(37, 26, 1, 3); // 김 나는 냄비
+    // 붉은 노렌 4장
+    for (let k = 0; k < 4; k++) {
+      const x = 5 + k * 10.5; px(g, x, 18, 9, 14, v.cur); px(g, x, 18, 9, 1, shade(v.cur, 0.7)); px(g, x, 31, 9, 1, shade(v.cur, 0.7)); g.fillStyle(shade(v.cur, 0.8)).fillRect(x + 4, 22, 1, 10);
+      T.push({ s: v.chars[k], x: x + 4.5, y: 25, w: 7, size: 7.5, color: '#ffffff' });
+    }
+    // 큰 붉은 등롱(오른쪽 아래로 늘어짐)
+    g.lineStyle(1, 0x3a2a1a).lineBetween(47, 18, 47, 22);
+    px(g, 43, 22, 9, 2, 0x222222); g.fillStyle(0xe8301e).fillEllipse(47.5, 31, 10, 17); px(g, 43, 38, 9, 2, 0x222222);
+    g.fillStyle(0xffffff, 0.25).fillRect(44, 26, 1, 10);
+    T.push({ s: v.lamp, x: 47.5, y: 30.5, w: 8, size: 6.5, color: '#1a1a1a' });
+    // 붉은 상판 카운터와 나무 앞판
+    px(g, 2, 35, 52, 3, 0xc8302a); px(g, 2, 35, 52, 1, 0xe85a4a); px(g, 4, 38, 48, 7, 0x6b4a2b); g.fillStyle(0x4a3220); for (let x = 8; x < 52; x += 9) g.fillRect(x, 38, 1, 7);
+    px(g, 4, 44, 48, 1, 0x2a1a10);
+    // 등받이 없는 의자 3개
+    [12, 28, 44].forEach((x) => { g.fillStyle(0x2a2a30).fillEllipse(x, 43.5, 9, 3); g.fillStyle(0x4a4a54).fillRect(x - 3.6, 44, 1, 5).fillRect(x + 2.6, 44, 1, 5); });
+    // 바퀴
+    g.fillStyle(0x333333).fillCircle(8, 47, 2.4).fillCircle(48, 47, 2.4); g.fillStyle(0x999999).fillCircle(8, 47, 0.9).fillCircle(48, 47, 0.9);
+  }
+  function yatai(scene, n = 0) {
+    const i = ((n % YATAI_VAR.length) + YATAI_VAR.length) % YATAI_VAR.length;
+    return bake(scene, 'yatai_' + i, (g, T) => drawYatai(g, T, YATAI_VAR[i]), YATAI_W, YATAI_H);
   }
 
   // ---- 랜덤 점포: 업종 14가지 × 색·배치·소품을 섞은 일본식 가게 (간판은 일본어) ----
@@ -854,5 +861,5 @@ window.Landmarks = (function () {
     }
   }
 
-  return { make, shop, randomShop, special, specialOrigin, TOWER_ORIGIN_Y, yatai, steam, SHOP_ORIGIN_Y, SHOP_SCALE: 1 / SS, SHOP_CATS: CATS.length, YATAI_ORIGIN_Y, EXTRA };
+  return { make, shop, randomShop, special, specialOrigin, TOWER_ORIGIN_Y, yatai, steam, SHOP_ORIGIN_Y, SHOP_SCALE: 1 / SS, SHOP_CATS: CATS.length, YATAI_ORIGIN_Y, YATAI_VARIANTS: YATAI_VAR.length, EXTRA };
 })();
