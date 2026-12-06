@@ -476,7 +476,7 @@ class WalkScene extends Phaser.Scene {
   }
   nearestShop() {
     let best = null, bd = 80;
-    (this.shops || []).forEach((q) => { if (!Life.isOpen(q.id) && !Store.has(q.id)) return; const d = Phaser.Math.Distance.Between(this.player.x, this.player.y, q.x, q.y); if (d < bd) { bd = d; best = q; } });
+    (this.shops || []).forEach((q) => { if (!Store.has(q.id)) return; const d = Phaser.Math.Distance.Between(this.player.x, this.player.y, q.x, q.y); if (d < bd) { bd = d; best = q; } });
     return best;
   }
   nearestBench() {
@@ -539,9 +539,9 @@ class WalkScene extends Phaser.Scene {
     if (!this.pin) this.pin = this.add.image(0, 0, 'pin_px').setOrigin(0.5, 1).setDepth(25);
     this.pin.setVisible(!!tg && !Store.has(tg.id));
     if (tg) { const ex = (Landmarks.EXTRA[tg.art || tg.id] || 20); this.pinBase = tg.y - tg.h / 2 - ex - 22; this.pin.setX(tg.x); }
-    (this.shops || []).forEach((q) => { const open = Life.isOpen(q.id) || Store.has(q.id); q.label.setText(open ? (Store.hasCoupon(q.id) ? '✔ ' : ({ ko: '쿠폰 ', ja: 'クーポン ', en: 'Coupon ' })[l]) + ADS[q.id].sponsor[l] : '').setVisible(open); });
+    (this.shops || []).forEach((q) => { const open = Store.has(q.id); q.label.setText(open ? (Store.hasCoupon(q.id) ? '✔ ' : ({ ko: '쿠폰 ', ja: 'クーポン ', en: 'Coupon ' })[l]) + ADS[q.id].sponsor[l] : '').setVisible(open); });
     (this.lockShops || []).forEach((q) => { // 열린 곳의 점포만 제 모습(색칠된 그림)으로
-      const open = Life.isOpen(q.id) || Store.has(q.id), tex = open ? q.real : q.gray;
+      const open = Store.has(q.id), tex = open ? q.real : q.gray; // 그 곳을 발견(방문)해야 점포가 색칠된다
       if (q.img.texture.key !== tex) q.img.setTexture(tex).setOrigin(0.5, open ? q.oy : Landmarks.SHOP_ORIGIN_Y).setDepth(open ? 6 : 3);
       (q.fx || []).forEach((p) => p.setVisible(open));
     });
