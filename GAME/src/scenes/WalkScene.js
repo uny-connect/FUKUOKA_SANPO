@@ -58,6 +58,7 @@ class WalkScene extends Phaser.Scene {
   }
   // 축소하면 이름표와 내 위치 표시를 키워서 계속 읽을 수 있게 함
   applyLabelScale() {
+    this.updateBase();
     const z = this.cameras.main.zoom, k = Math.max(1, Math.min(3.5, 0.9 / z));
     Object.values(this.spotUI || {}).forEach((u) => { u.label.setScale(k); u.mark.setScale(k); });
     (this.geo || []).forEach((q) => q.t.setScale(k));
@@ -106,10 +107,15 @@ class WalkScene extends Phaser.Scene {
       legsFB(f, 14);
     };
     [['side', heroSide], ['down', heroDown], ['up', heroUp]].forEach(([d, fn]) => { for (let f = 0; f < 3; f++) { fn(f); g.generateTexture('hero_' + d + '_' + f, 14, 18); g.clear(); } });
-    g.fillStyle(0x6b4a2b).fillRect(3, 8, 2, 6);
-    g.fillStyle(0x2f8f3f).fillCircle(4, 5, 5);
-    g.fillStyle(0x3fb050).fillCircle(3, 4, 3);
-    g.generateTexture('tree', 9, 14); g.destroy();
+    // 나무: 3배 해상도로 부드럽게 그려 1/3로 줄여 쓴다 (예전 9x14 도트는 왼쪽이 잘려 깨져 보였음). 여백을 넉넉히 둔다.
+    g.setScale(3);
+    g.fillStyle(0x000000, 0.16).fillEllipse(7, 14.5, 9, 3);
+    g.fillStyle(0x6b4a2b).fillRect(5.8, 8.5, 2.4, 6);
+    g.fillStyle(0x2f8f3f).fillCircle(7, 6.2, 5.6);
+    g.fillStyle(0x3fa04f).fillCircle(6, 5.2, 4);
+    g.fillStyle(0x5cc060, 0.8).fillCircle(5.2, 4.4, 2.2);
+    g.generateTexture('tree', 14 * 3, 16 * 3); g.destroy();
+    this.textures.get('tree').setFilter(Phaser.Textures.FilterMode.LINEAR);
   }
 
   overlaps(x, y, w, h, pad = 0) {
@@ -191,10 +197,14 @@ class WalkScene extends Phaser.Scene {
   }
   // ---- 지도 그리기: 풀밭 + 해안/강 + 도로를 한 번만 그려 텍스처로 보관 ----
   drawMap() {
-    const g = this.make.graphics({ add: false });
+    const g = this.make.graphics({ add: false });   // 지도 바탕(부드럽게)
+    const gp = this.make.graphics({ add: false });  // 지도 위 소품(나무·벤치·가로등·정자): 도트 그대로
     const { COLS, ROWS, CELL } = this;
     g.fillStyle(0x7ec850).fillRect(0, 0, this.W, this.H);
-    for (let i = 0; i < 2500; i++) g.fillStyle(0x6fb843).fillRect(Math.floor(this.rand() * this.W), Math.floor(this.rand() * this.H), 4, 2);
+    for (let i = 0; i < 5000; i++) this.rand(); // 예전 풀 점무늬가 쓰던 난수 — 나무 배치가 달라지지 않게 같은 만큼 소모
+    // 풀밭 무늬: 점 대신 은은한 타원 얼룩
+    { let a = 4242; const r = () => { a = (a * 16807) % 2147483647; return a / 2147483647; };
+      for (let i = 0; i < 520; i++) g.fillStyle(i % 2 ? 0x72bf46 : 0x8cd45c, 0.2).fillEllipse(r() * this.W, r() * this.H, 30 + r() * 80, 18 + r() * 40); }
     // 물(벡터): 먼저 모래색 테두리, 그 위에 물. 도로(일반) 아래에 모래, 위에 물을 그림
     const pp = (p) => { const o = []; for (let i = 0; i + 1 < p.length; i += 2) o.push({ x: p[i], y: p[i + 1] }); return o; };
     const SAND = 0xe8d9a0, WATER = 0x4a90c8;
@@ -236,8 +246,8 @@ class WalkScene extends Phaser.Scene {
       const pts = pp(isl); let cx = 0, cy = 0; pts.forEach((q) => { cx += q.x / pts.length; cy += q.y / pts.length; });
       g.fillStyle(SAND, 1).fillPoints(pts.map((q) => ({ x: cx + (q.x - cx) * 1.2, y: cy + (q.y - cy) * 1.25 })), true);
       g.fillStyle(0x7ec850, 1).fillPoints(pts, true);
-      [[-8, 2], [8, -3], [0, 6]].slice(0, k === 1 ? 2 : 3).forEach(([dx, dy], i) => { g.fillStyle(i % 2 ? 0x2f8f3f : 0x3fa04f).fillCircle(cx + dx * (k === 1 ? 2 : 1), cy + dy, 6); });
-      if (k === 1) { g.fillStyle(0x8b5a2b).fillRect(cx - 3, cy - 2, 2, 9).fillRect(cx + 7, cy - 2, 2, 9); g.fillStyle(0xb4382e).fillTriangle(cx - 8, cy - 2, cx + 13, cy - 2, cx + 2, cy - 12); }
+      [[-8, 2], [8, -3], [0, 6]].slice(0, k === 1 ? 2 : 3).forEach(([dx, dy], i) => { gp.fillStyle(i % 2 ? 0x2f8f3f : 0x3fa04f).fillCircle(cx + dx * (k === 1 ? 2 : 1), cy + dy, 6); });
+      if (k === 1) { gp.fillStyle(0x8b5a2b).fillRect(cx - 3, cy - 2, 2, 9).fillRect(cx + 7, cy - 2, 2, 9); gp.fillStyle(0xb4382e).fillTriangle(cx - 8, cy - 2, cx + 13, cy - 2, cx + 2, cy - 12); }
     });
     // 다리: 물 위 구간에 난간 → 상판 → 널빤지 순으로 (모든 다리의 난간을 먼저 그려 겹쳐도 깔끔함)
     // 나카스 섬 꾸미기: 두 강 사이의 섬(도로·물을 넘지 않는 땅)을 찾아 잔디밭 공원처럼 나무·벤치·가로등을 놓는다 (충돌 없음, 장식만)
@@ -253,54 +263,83 @@ class WalkScene extends Phaser.Scene {
       let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
       const cells = [];
       for (let r = 1; r < ROWS - 1; r++) for (let c = 1; c < COLS - 1; c++) if (isl[r * COLS + c] && inner(c, r, 1)) cells.push([c, r]);
-      cells.forEach(([c, r]) => { g.fillStyle(0x8ad65a, 1).fillRect(c * CE, r * CE, CE, CE); }); // 잔디밭
+      cells.forEach(([c, r]) => { g.fillStyle(0x8ad65a, 1).fillCircle(c * CE + CE / 2, r * CE + CE / 2, CE * 0.8); }); // 잔디밭: 칸 대신 겹친 원으로 가장자리를 둥글게
       const used = [];
       const free = (x, y, d) => used.every(([ux, uy]) => Math.hypot(ux - x, uy - y) > d);
       const pick = cells.filter(([c, r]) => inner(c, r, 1)).sort(() => rnd() - 0.5);
       // 숨은 포장마차 자리: 섬의 한가운데 가까운, 주변이 넉넉한 칸 (소품과 겹치지 않게 먼저 잡음)
       this.benches = [];
       const mid = cells.filter(([c, r]) => inner(c, r, 2)).sort((p, q) => Math.hypot(p[0] * CE - 2170, p[1] * CE - 590) - Math.hypot(q[0] * CE - 2170, q[1] * CE - 590));
-      if (mid.length) { this.secretPos = { x: mid[0][0] * CE + CE / 2, y: mid[0][1] * CE + CE / 2 }; used.push([this.secretPos.x, this.secretPos.y]); }
+      if (mid.length) { this.secretPos = { x: mid[0][0] * CE + CE / 2, y: mid[0][1] * CE + CE / 2 }; const { x: sx, y: sy } = this.secretPos; [[0, 0], [0, -18], [-18, -6], [18, -6], [0, 16]].forEach(([dx, dy]) => used.push([sx + dx, sy + dy])); } // 포장마차 둘레(등롱·천막)도 소품이 겹치지 않게 비움
       const spot = ([c, r]) => [c * CE + CE / 2 + (rnd() - 0.5) * 6, r * CE + CE / 2 + (rnd() - 0.5) * 6];
       // 1) 가로등(붉은 등롱) 2) 벤치 3) 나무 — 종류별로 따로 놓아 골고루 들어가게 함
       let lamps = 0, benches = 0, trees = 0;
       pick.forEach((cr) => { const [x, y] = spot(cr); if (lamps < 5 && free(x, y, 44)) {
         used.push([x, y]); lamps++;
-        g.fillStyle(0x3a3a3a).fillRect(x - 1, y - 10, 2, 12);
-        g.fillStyle(0xff3b30).fillEllipse(x, y - 12, 7, 8); g.fillStyle(0xffd84a).fillRect(x - 2, y - 15, 4, 1);
+        gp.fillStyle(0x3a3a3a).fillRect(x - 1, y - 10, 2, 12);
+        gp.fillStyle(0xff3b30).fillEllipse(x, y - 12, 7, 8); gp.fillStyle(0xffd84a).fillRect(x - 2, y - 15, 4, 1);
       } });
       pick.forEach((cr) => { const [x, y] = spot(cr); if (benches < 4 && free(x, y, 34)) {
         used.push([x, y]); benches++; this.benches.push({ x, y });
-        g.fillStyle(0x8b5a2b).fillRect(x - 6, y - 2, 12, 3).fillRect(x - 6, y + 1, 2, 3).fillRect(x + 4, y + 1, 2, 3);
+        gp.fillStyle(0x8b5a2b).fillRect(x - 6, y - 2, 12, 3).fillRect(x - 6, y + 1, 2, 3).fillRect(x + 4, y + 1, 2, 3);
       } });
       pick.forEach((cr) => { const [x, y] = spot(cr); if (trees < 16 && free(x, y, 26)) {
         const pink = rnd() < 0.28; used.push([x, y]); trees++;
-        g.fillStyle(0x000000, 0.15).fillEllipse(x, y + 8, 16, 6);
-        g.fillStyle(0x6b4a2b).fillRect(x - 1.5, y, 3, 8);
-        g.fillStyle(pink ? 0xf2a0c0 : 0x2f8f3f).fillCircle(x, y - 3, 8); g.fillStyle(pink ? 0xffd0e0 : 0x4fb050).fillCircle(x - 2, y - 5, 4);
+        gp.fillStyle(0x000000, 0.15).fillEllipse(x, y + 8, 16, 6);
+        gp.fillStyle(0x6b4a2b).fillRect(x - 1.5, y, 3, 8);
+        gp.fillStyle(pink ? 0xf2a0c0 : 0x2f8f3f).fillCircle(x, y - 3, 8); gp.fillStyle(pink ? 0xffd0e0 : 0x4fb050).fillCircle(x - 2, y - 5, 4);
       } });
     }
-    const decks = OSM.decks.map(pp);
-    g.lineStyle(OSM.widths[0] + 12, 0x5b4630, 1); decks.forEach((pts) => g.strokePoints(pts, false, false));
-    g.lineStyle(OSM.widths[0] + 2, 0xcdb48a, 1); decks.forEach((pts) => g.strokePoints(pts, false, false));
-    g.lineStyle(2, 0xa88f66, 1);
-    decks.forEach((pts) => {
-      for (let i = 0; i < pts.length - 1; i++) {
-        const a = pts[i], b = pts[i + 1], len = Math.hypot(b.x - a.x, b.y - a.y) || 1, nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len;
-        for (let t = 0; t < len; t += 7) { const x = a.x + (b.x - a.x) * t / len, y = a.y + (b.y - a.y) * t / len; g.lineBetween(x - nx * 11, y - ny * 11, x + nx * 11, y + ny * 11); }
-      }
-    });
-    PK.bridges.concat([OSM.marizon.pier]).forEach(([ax, ay, bx, by]) => {
-      g.lineStyle(18, 0x5b4630, 1).lineBetween(ax, ay, bx, by);
-      g.lineStyle(13, 0xcdb48a, 1).lineBetween(ax, ay, bx, by);
-      const len = Math.hypot(bx - ax, by - ay), nx = -(by - ay) / len, ny = (bx - ax) / len;
-      g.lineStyle(2, 0xa88f66, 1);
-      for (let t = 0; t < len; t += 6) { const x = ax + (bx - ax) * t / len, y = ay + (by - ay) * t / len; g.lineBetween(x - nx * 6, y - ny * 6, x + nx * 6, y + ny * 6); }
-    });
-    // 캔버스로 그려 가장자리를 안티앨리어싱(강·해안의 계단 모양 완화)하고, 지도 바탕만 부드럽게 확대. 캐릭터와 건물은 또렷하게 유지
+    // 다리: 길 방향으로 곧은 직사각형 하나씩(그림자 → 난간 → 상판 → 널빤지 → 기둥). 세로 다리를 먼저, 가로 다리를 위에 그려 교차해도 깔끔함
+    {
+      const list = OSM.decks.map(pp).map((pts) => ({ a: pts[0], b: pts[pts.length - 1], hw: OSM.widths[0] / 2 }))
+        .concat(PK.bridges.concat([OSM.marizon.pier]).map(([ax, ay, bx, by]) => ({ a: { x: ax, y: ay }, b: { x: bx, y: by }, hw: 6.5 })));
+      const geo = list.map((d) => {
+        const len = Math.hypot(d.b.x - d.a.x, d.b.y - d.a.y) || 1, ux = (d.b.x - d.a.x) / len, uy = (d.b.y - d.a.y) / len;
+        return { ...d, len, ux, uy, nx: -uy, ny: ux, A: { x: d.a.x - ux * 3, y: d.a.y - uy * 3 }, B: { x: d.b.x + ux * 3, y: d.b.y + uy * 3 } };
+      });
+      const quad = (d, hw, off) => g.fillPoints([
+        { x: d.A.x + d.nx * hw + off, y: d.A.y + d.ny * hw + off }, { x: d.B.x + d.nx * hw + off, y: d.B.y + d.ny * hw + off },
+        { x: d.B.x - d.nx * hw + off, y: d.B.y - d.ny * hw + off }, { x: d.A.x - d.nx * hw + off, y: d.A.y - d.ny * hw + off }], true);
+      g.fillStyle(0x16406a, 0.3); geo.forEach((d) => quad(d, d.hw + 3, 3)); // 물 위 그림자
+      geo.sort((p, q) => Math.abs(q.ux) - Math.abs(p.ux)); // 세로(|ux|≈0) 먼저, 가로 나중
+      geo.forEach((d) => {
+        g.fillStyle(0x5b4630, 1); quad(d, d.hw + 3, 0);                 // 난간 바깥(어두운 갈색)
+        g.fillStyle(0xcdb48a, 1); quad(d, d.hw, 0);                      // 상판
+        g.lineStyle(1.5, 0x8b6b45, 1);                                   // 난간 안쪽 선
+        [-1, 1].forEach((sg) => g.lineBetween(d.A.x + d.nx * sg * (d.hw + 1.5), d.A.y + d.ny * sg * (d.hw + 1.5), d.B.x + d.nx * sg * (d.hw + 1.5), d.B.y + d.ny * sg * (d.hw + 1.5)));
+        g.lineStyle(2, 0xa88f66, 1);                                     // 널빤지(길과 직각)
+        for (let t = 5; t < d.len + 1; t += 6) { const x = d.a.x + d.ux * t, y = d.a.y + d.uy * t; g.lineBetween(x - d.nx * d.hw, y - d.ny * d.hw, x + d.nx * d.hw, y + d.ny * d.hw); }
+        g.fillStyle(0x3e2f20, 1);                                        // 양 끝 난간 기둥
+        [d.A, d.B].forEach((P) => [-1, 1].forEach((sg) => g.fillRect(P.x + d.nx * sg * (d.hw + 1.5) - 2, P.y + d.ny * sg * (d.hw + 1.5) - 2, 4, 4)));
+      });
+    }
+    // 지도 바탕은 부드럽게: 2배 해상도 조각(텍스처 크기 한도를 넘지 않게 나눔)을 선형 보간으로 확대.
+    // 멀리 축소했을 때는 깜빡임을 막으려고 1배 한 장으로 바꿔 보여 준다. 소품(gp)·캐릭터·건물은 도트 그대로.
+    const S = 2, TW = 975, TH = 750, PAD = 2, LIN = Phaser.Textures.FilterMode.LINEAR;
+    this.baseHi = [];
+    for (let ty = 0; ty * TH < this.H; ty++) for (let tx = 0; tx * TW < this.W; tx++) {
+      const key = 'basemap_' + tx + '_' + ty;
+      // generateTexture는 그래픽의 위치를 무시하므로, 조각마다 새 그래픽에 이동 명령 + 같은 그리기 명령을 복사해 그린다
+      const gt = this.make.graphics({ add: false }).setScale(S);
+      gt.translateCanvas(-tx * TW, -ty * TH);
+      g.commandBuffer.forEach((v) => gt.commandBuffer.push(v));
+      gt.generateTexture(key, (TW + PAD) * S, (TH + PAD) * S); gt.destroy();
+      this.textures.get(key).setFilter(LIN);
+      this.baseHi.push(this.add.image(tx * TW, ty * TH, key).setOrigin(0).setScale(1 / S).setDepth(0));
+    }
     g.generateTexture('basemap', this.W, this.H); g.destroy();
-    this.textures.get('basemap').setFilter(Phaser.Textures.FilterMode.LINEAR);
-    this.add.image(0, 0, 'basemap').setOrigin(0).setDepth(0);
+    this.textures.get('basemap').setFilter(LIN);
+    this.baseLo = this.add.image(0, 0, 'basemap').setOrigin(0).setDepth(0).setVisible(false);
+    gp.generateTexture('mapprops', this.W, this.H); gp.destroy();
+    this.add.image(0, 0, 'mapprops').setOrigin(0).setDepth(1);
+    this.updateBase();
+  }
+  // 확대해서 볼 때는 2배 해상도 조각, 많이 축소했을 때는 1배 한 장
+  updateBase() {
+    if (!this.baseHi) return;
+    const lo = this.cameras.main.zoom < 1;
+    this.baseHi.forEach((im) => im.setVisible(!lo)); this.baseLo.setVisible(lo);
   }
 
   // 물 칸은 한 줄 런 단위로 충돌 처리 (다리 밑은 이미 비어 있음)
@@ -349,7 +388,7 @@ class WalkScene extends Phaser.Scene {
     const cand = [];
     for (let bx = 0; bx * G.bw + G.x0 < this.W; bx++) for (let by = 0; by * G.bh + G.y0 < this.H; by++) {
       for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) {
-        const x = G.x0 + bx * G.bw + 73 + 92 * c, y = G.y0 + by * G.bh + 63 + 80 * r;
+        const x = G.x0 + bx * G.bw + 81 + 84 * c, y = G.y0 + by * G.bh + 71 + 72 * r;
         if (x > this.W - 40 || y > this.H - 30) continue;
         if (y < 650 || y > 1250) continue; // 북쪽·남쪽 끝 구역의 빈 점포는 두지 않음
         if (this.rectBlocked(x, y, 70, 56, true)) continue;
@@ -375,7 +414,7 @@ class WalkScene extends Phaser.Scene {
       if (!best) return;
       best.taken = true;
       const kind = { hakata: 'ramen', dazaifu: 'mochi', tenjin: 'cafe' }[id] || i;
-      const spr = this.add.image(best.x, best.y, Landmarks.shop(this, kind)).setOrigin(0.5, Landmarks.SHOP_ORIGIN_Y).setDepth(6);
+      const spr = this.add.image(best.x, best.y, Landmarks.shop(this, kind)).setOrigin(0.5, Landmarks.SHOP_ORIGIN_Y).setScale(Landmarks.SHOP_SCALE).setDepth(6);
       if (kind === 'ramen') Landmarks.steam(this, best.x + 24, best.y - 20, 7);
       if (kind === 'cafe') Landmarks.steam(this, best.x - 14, best.y + 4, 7);
       this.wall(best.x, best.y + 6, 56, 34);
@@ -394,9 +433,13 @@ class WalkScene extends Phaser.Scene {
       this.shops.push({ id: 'hidden', x, y, spr, label });
     }
     // 나머지는 입점 가능한 빈 점포
+    let va = 777; const vr = () => { va = (va * 16807) % 2147483647; return va / 2147483647; }; // 점포 모양을 고르는 전용 난수(다른 난수 순서에 영향 없음)
+    const recent = []; // 최근 4개와 같은 업종은 피함
     this.slots.forEach((q) => {
       if (q.taken) return;
-      this.add.image(q.x, q.y, Landmarks.shop(this, 'vacant')).setOrigin(0.5, Landmarks.SHOP_ORIGIN_Y).setDepth(3);
+      let n = 0; for (let t = 0; t < 8; t++) { n = Math.floor(vr() * 1000); if (!recent.includes(n % Landmarks.SHOP_CATS)) break; }
+      recent.push(n % Landmarks.SHOP_CATS); if (recent.length > 4) recent.shift();
+      this.add.image(q.x, q.y, Landmarks.randomShop(this, n)).setOrigin(0.5, Landmarks.SHOP_ORIGIN_Y).setScale(Landmarks.SHOP_SCALE).setDepth(3);
       this.wall(q.x, q.y + 6, 56, 34);
       this.vacant.push({ x: q.x, y: q.y });
     });
@@ -470,7 +513,7 @@ class WalkScene extends Phaser.Scene {
     for (let i = 0; i < 900; i++) {
       const x = Math.floor(this.rand() * this.W), y = Math.floor(this.rand() * this.H);
       if (this.onRoad(x, y, 12, 14) || this.overlaps(x, y, 12, 14, 18) || this.isBld(x, y) || this.isBld(x - 8, y) || this.isBld(x + 8, y) || this.isBld(x, y + 8)) continue;
-      this.add.image(x, y, 'tree').setDepth(3 + y / 10000);
+      this.add.image(x, y, 'tree').setScale(1 / 3).setDepth(3 + y / 10000);
       this.placed.push({ x, y, w: 12, h: 14 });
     }
   }

@@ -38,9 +38,9 @@ window.UI = (function () {
   Object.assign(T.en, { secretTitle: 'Hidden spots', secretGot: 'Hidden spot found!', secretUnknown: 'Not found yet', hintBench: 'E · Rest on the bench', rested: 'You rested on the bench for a moment. Phew~ 🍃' });
   const GAMES = { marizon: 'fishing', canal: 'crane', hakata: 'cats' }; // 명소 → 미니게임
   const GAME_BTN = { fishing: 'playFishing', crane: 'playCrane', cats: 'playCats' };
-  Object.assign(T.ko, { myCoins: '보유', menuTitle: '동전으로 받는 메뉴', menuHave: '받음 ✔', menuEarn: '🎣 낚시로 동전을 벌어 보세요', notEnough: '동전이 부족해요', menuBought: '메뉴 쿠폰을 받았어요! (하루 동안 유효)', playFishing: '🎣 낚시하기', playCrane: '🧸 인형 알바 하기', playCats: '🐱 고양이 잡기' });
-  Object.assign(T.ja, { myCoins: '所持', menuTitle: 'コインでもらうメニュー', menuHave: 'もらった ✔', menuEarn: '🎣 釣りでコインを稼ごう', notEnough: 'コインが足りません', menuBought: 'メニュークーポンをゲット！（1日有効）', playFishing: '🎣 釣りをする', playCrane: '🧸 ぬいぐるみバイトをする', playCats: '🐱 ねこをつかまえる' });
-  Object.assign(T.en, { myCoins: 'Coins', menuTitle: 'Menu for coins', menuHave: 'Got it ✔', menuEarn: '🎣 Earn coins by fishing', notEnough: 'Not enough coins', menuBought: 'Menu coupon received! (valid for a day)', playFishing: '🎣 Go fishing', playCrane: '🧸 Work the plush job', playCats: '🐱 Catch the cats' });
+  Object.assign(T.ko, { myCoins: '보유', menuTitle: '동전으로 받는 메뉴', menuHave: '받음 ✔', menuEarn: '🎣 모모치(마리존)에서 낚시로 동전을 벌어 보세요', notEnough: '동전이 부족해요', menuBought: '메뉴 쿠폰을 받았어요! (하루 동안 유효)', playFishing: '🎣 낚시하기', playCrane: '🧸 인형 알바 하기', playCats: '🐱 고양이 잡기' });
+  Object.assign(T.ja, { myCoins: '所持', menuTitle: 'コインでもらうメニュー', menuHave: 'もらった ✔', menuEarn: '🎣 ももち（マリゾン）で釣りをしてコインを稼ごう', notEnough: 'コインが足りません', menuBought: 'メニュークーポンをゲット！（1日有効）', playFishing: '🎣 釣りをする', playCrane: '🧸 ぬいぐるみバイトをする', playCats: '🐱 ねこをつかまえる' });
+  Object.assign(T.en, { myCoins: 'Coins', menuTitle: 'Menu for coins', menuHave: 'Got it ✔', menuEarn: '🎣 Earn coins fishing at Momochi (Marizon)', notEnough: 'Not enough coins', menuBought: 'Menu coupon received! (valid for a day)', playFishing: '🎣 Go fishing', playCrane: '🧸 Work the plush job', playCats: '🐱 Catch the cats' });
   const $ = (id) => document.getElementById(id);
   const lang = () => Store.get().lang;
   const t = (k) => T[lang()][k];

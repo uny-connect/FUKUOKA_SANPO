@@ -262,7 +262,9 @@ window.Landmarks = (function () {
       g.fillStyle(0xcfd6dc).fillRect(0, H - 40, W, 40);
       g.fillStyle(s.color).fillRect(W * 0.2, H - 128, W * 0.6, 100);
       g.fillStyle(0x000000, 0.14).fillRect(W * 0.2, H - 128, W * 0.6, 8);
-      win(g, W * 0.2 + 8, H - 118, 9, 9, 5, 7, 4, 0xe6f4ff, 0.85);
+      // 창문 격자는 건물 폭 안에서 가운데 맞춤 (칸 수·줄 수는 몸체 크기에서 계산)
+      const bodyW = Math.round(W * 0.6), cols = Math.max(2, Math.floor((bodyW - 12 + 4) / 13)), rows = 6;
+      win(g, Math.round(W * 0.2 + (bodyW - (cols * 13 - 4)) / 2), H - 118, 9, 9, cols, rows, 4, 0xe6f4ff, 0.85);
       g.fillStyle(0x4a3220).fillRect(W / 2 - 10, H - 28, 20, 28);
     },
     // 마린메세: 파도 모양 지붕의 대형 홀
@@ -363,8 +365,9 @@ window.Landmarks = (function () {
   const SHOP_ORIGIN_Y = 40 / SH; // 몸체 중심이 (x,y)에 오도록
   const KINDS = ['ramen', 'mochi', 'cafe', 'izakaya', 'gift'];
   const px = (g, x, y, w, h, c) => g.fillStyle(c).fillRect(x, y, w, h); // 짧게 쓰는 사각형
-  // 가짜 글씨(간판의 가타카나 느낌): 작은 블록 몇 개
-  const glyphs = (g, x, y, n, c) => { g.fillStyle(c); for (let i = 0; i < n; i++) { g.fillRect(x + i * 5, y, 3, 1); g.fillRect(x + i * 5 + 1, y, 1, 4); g.fillRect(x + i * 5, y + 3, 3, 1); if (i % 2) g.fillRect(x + i * 5 + 2, y + 1, 1, 2); } };
+  const shade = (c, f) => { const ch = (v) => Math.max(0, Math.min(255, Math.round(v * f))); return (ch((c >> 16) & 255) << 16) | (ch((c >> 8) & 255) << 8) | ch(c & 255); };
+  const css = (c) => '#' + c.toString(16).padStart(6, '0');
+  const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
   const lantern = (g, x, y, h, c) => {
     g.lineStyle(1, 0x3a2a1a).lineBetween(x, y - 4, x, y);
     px(g, x - 3, y, 6, 1, 0x3a2a1a);
@@ -388,23 +391,23 @@ window.Landmarks = (function () {
   };
   const SHOP = {
     // 라멘집: 짙은 기와, 붉은 등롱, 감색 노렌, 김이 나는 그릇 간판
-    ramen(g) {
+    ramen(g, T) {
       tileRoof(g, 0x4a4a5c, 0x66667c, 12);
       px(g, 24, 2, 24, 11, 0x2a2a35); px(g, 25, 3, 22, 9, 0xd9423a);
-      glyphs(g, 28, 5, 4, 0xffffff);
+      T.push({ s: 'ラーメン', x: 36, y: 7.6, w: 20, size: 7.5, color: '#ffffff' });
       px(g, 4, 31, 64, 29, 0x7a4a2a); g.fillStyle(0x5e3820); for (let x = 7; x < 68; x += 6) g.fillRect(x, 31, 1, 29);
       px(g, 4, 31, 64, 2, 0x5e3820);
       px(g, 8, 42, 14, 11, 0x2a2018); px(g, 9, 43, 12, 9, 0xffd98a); px(g, 15, 43, 1, 9, 0xb98a3a); px(g, 9, 47, 12, 1, 0xb98a3a);
       px(g, 50, 42, 14, 11, 0x2a2018); px(g, 51, 43, 12, 9, 0xffd98a); px(g, 57, 43, 1, 9, 0xb98a3a); px(g, 51, 47, 12, 1, 0xb98a3a);
       px(g, 26, 34, 20, 26, 0x2a1a10);
       px(g, 25, 33, 22, 14, 0x1f3a6e); g.fillStyle(0x14284d); g.fillRect(30, 34, 1, 13).fillRect(36, 34, 1, 13).fillRect(41, 34, 1, 13);
-      g.fillStyle(0xffffff).fillCircle(36, 39, 3); px(g, 35, 38, 2, 2, 0x1f3a6e);
+      T.push({ s: '麺', x: 36, y: 40, w: 10, size: 10, color: '#ffffff' });
       px(g, 25, 47, 22, 1, 0x0e1c38);
       lantern(g, 13, 33, 9, 0xd9423a); lantern(g, 59, 33, 9, 0xd9423a);
       px(g, 0, 60, SW, 4, 0xcfc7b8); px(g, 0, 60, SW, 1, 0xa89f8c);
     },
     // 모찌 가게: 크림색 벽, 보라 노렌, 유리 진열대, 매화 가지, 석등
-    mochi(g) {
+    mochi(g, T) {
       tileRoof(g, 0x6c7b8a, 0x8798a8, 12);
       px(g, 30, 8, 12, 4, 0xf4f1e8); // 용마루
       px(g, 4, 31, 64, 29, 0xf6ebd0); px(g, 4, 31, 64, 2, 0xe3d3ae); px(g, 4, 52, 64, 8, 0x8b5a2b); px(g, 4, 52, 64, 1, 0x6b4220);
@@ -414,9 +417,9 @@ window.Landmarks = (function () {
       g.fillStyle(0xffffff, 0.5).fillRect(9, 41, 1, 7);
       px(g, 29, 34, 20, 26, 0x4a2a1a); px(g, 30, 36, 18, 24, 0x6b4220);
       px(g, 28, 33, 22, 13, 0x8f3f7a); g.fillStyle(0x6e2e5c); g.fillRect(33, 34, 1, 12).fillRect(39, 34, 1, 12).fillRect(44, 34, 1, 12);
-      g.fillStyle(0xffffff).fillCircle(39, 39, 3); px(g, 38, 38, 2, 2, 0xf4b6c8);
+      T.push({ s: '菓', x: 39, y: 40, w: 10, size: 10, color: '#ffffff' });
       // 세로 깃발
-      px(g, 55, 32, 1, 26, 0x6b4220); px(g, 56, 33, 9, 20, 0xd9423a); glyphs(g, 58, 36, 1, 0xffffff); glyphs(g, 58, 43, 1, 0xffffff); px(g, 56, 53, 9, 1, 0x9a2a22);
+      px(g, 55, 32, 1, 26, 0x6b4220); px(g, 56, 33, 9, 20, 0xd9423a); T.push({ s: '梅', x: 60.5, y: 39.5, w: 8, size: 8, color: '#ffffff' }, { s: '餅', x: 60.5, y: 47.5, w: 8, size: 8, color: '#ffffff' }); px(g, 56, 53, 9, 1, 0x9a2a22);
       // 매화 가지
       g.lineStyle(2, 0x5e3820).lineBetween(4, 30, 12, 20); g.lineBetween(9, 24, 17, 22);
       g.fillStyle(0xf4a6c0); [[12, 19], [16, 21], [8, 24], [5, 28], [19, 22]].forEach(([x, y]) => g.fillCircle(x, y, 2));
@@ -426,12 +429,13 @@ window.Landmarks = (function () {
       px(g, 66, 54, 5, 6, 0x9aa099); px(g, 65, 52, 7, 2, 0x8a9088); px(g, 67, 50, 3, 2, 0xffe08a);
     },
     // 카페: 민트색 벽, 물방울 차양, 큰 유리창, 컵 간판, 화분
-    cafe(g) {
+    cafe(g, T) {
       px(g, 2, 22, 68, 6, 0xf4f1e8); px(g, 2, 22, 68, 1, 0xffffff); px(g, 2, 27, 68, 1, 0xcfc7b8);
       // 컵 간판
-      px(g, 27, 4, 18, 14, 0x6b4a2b); px(g, 28, 5, 16, 12, 0xf3e6c8);
-      px(g, 32, 8, 8, 6, 0xffffff); px(g, 32, 8, 8, 1, 0xcfc7b8); g.lineStyle(1, 0x6b4a2b).strokeCircle(41, 11, 2);
-      px(g, 31, 14, 10, 1, 0x6b4a2b);
+      px(g, 21, 4, 30, 14, 0x6b4a2b); px(g, 22, 5, 28, 12, 0xf3e6c8);
+      px(g, 25, 8, 8, 6, 0xffffff); px(g, 25, 8, 8, 1, 0xcfc7b8); g.lineStyle(1, 0x6b4a2b).strokeCircle(34, 11, 2);
+      px(g, 24, 14, 10, 1, 0x6b4a2b);
+      T.push({ s: '喫茶', x: 42, y: 11.5, w: 14, size: 8.5, color: '#6b4a2b' });
       px(g, 4, 28, 64, 32, 0xbfe3d4); px(g, 4, 54, 64, 6, 0x8fc0ae);
       // 줄무늬 차양(아랫단 물결)
       for (let k = 0; k < 8; k++) px(g, 3 + k * 8, 28, 8, 9, k % 2 ? 0xffffff : 0x3c9a8a);
@@ -453,7 +457,7 @@ window.Landmarks = (function () {
       px(g, 0, 60, SW, 4, 0xcfc7b8); px(g, 0, 60, SW, 1, 0xa89f8c);
     },
     // 이자카야: 짙은 녹색 벽, 큼직한 붉은 등롱, 줄무늬 노렌
-    izakaya(g) {
+    izakaya(g, T) {
       tileRoof(g, 0x3e5a4a, 0x587a66, 12);
       px(g, 4, 31, 64, 29, 0x2e4a3c); px(g, 4, 31, 64, 2, 0x203a2c);
       px(g, 8, 40, 16, 14, 0x1a2a20); px(g, 9, 41, 14, 12, 0xffc86a); g.fillStyle(0x8a5a2a); g.fillRect(14, 41, 1, 12).fillRect(18, 41, 1, 12); g.fillRect(9, 46, 14, 1);
@@ -461,14 +465,17 @@ window.Landmarks = (function () {
       px(g, 27, 34, 18, 26, 0x241810);
       for (let k = 0; k < 6; k++) px(g, 27 + k * 3, 33, 3, 14, k % 2 ? 0xffffff : 0xd9423a);
       g.fillStyle(0x000000, 0.25).fillRect(27, 46, 18, 1);
-      lantern(g, 36, 12, 16, 0xe84a3a); glyphs(g, 34, 19, 1, 0x3a1a10);
+      px(g, 22, 2, 28, 10, 0x1a1a1a); px(g, 23, 3, 26, 8, 0xe8c04a);
+      T.push({ s: '居酒屋', x: 36, y: 7.4, w: 24, size: 7.5, color: '#2a1a10' });
+      lantern(g, 36, 15, 14, 0xe84a3a);
+      T.push({ s: '酒', x: 36, y: 23, w: 7, size: 8, color: '#3a1a10' });
       px(g, 4, 58, 64, 2, 0x6b4a2b);
       px(g, 0, 60, SW, 4, 0xcfc7b8); px(g, 0, 60, SW, 1, 0xa89f8c);
     },
     // 잡화점: 분홍 벽, 주황 차양, 선반에 알록달록한 물건
-    gift(g) {
+    gift(g, T) {
       px(g, 2, 8, 68, 8, 0xf4f1e8); px(g, 2, 8, 68, 1, 0xffffff); px(g, 2, 15, 68, 1, 0xd8cfc0);
-      glyphs(g, 20, 11, 6, 0xe8863a);
+      T.push({ s: 'お土産', x: 36, y: 12, w: 40, size: 8, color: '#e8863a' });
       px(g, 4, 16, 64, 44, 0xf8d6dc); px(g, 4, 54, 64, 6, 0xdca2b0);
       for (let k = 0; k < 8; k++) px(g, 3 + k * 8, 16, 8, 9, k % 2 ? 0xffffff : 0xe8863a);
       for (let k = 0; k < 8; k++) g.fillStyle(k % 2 ? 0xffffff : 0xe8863a).fillCircle(7 + k * 8, 25, 4);
@@ -480,16 +487,6 @@ window.Landmarks = (function () {
       px(g, 42, 36, 20, 24, 0x5e4a38); px(g, 44, 38, 16, 10, 0xbfe3f0); px(g, 44, 49, 16, 11, 0x8b5a2b); px(g, 57, 53, 2, 2, 0xffd84a);
       g.fillStyle(0xe8453c).fillCircle(66, 40, 4).fillCircle(64, 46, 3); g.fillStyle(0xf5c630).fillCircle(69, 45, 3); // 풍선
       g.lineStyle(1, 0x888888).lineBetween(66, 44, 65, 54).lineBetween(64, 49, 65, 54).lineBetween(69, 48, 65, 54);
-      px(g, 0, 60, SW, 4, 0xcfc7b8); px(g, 0, 60, SW, 1, 0xa89f8c);
-    },
-    // 빈 점포: 셔터를 내린 회색 가게와 '임대' 팻말
-    vacant(g) {
-      px(g, 2, 14, 68, 8, 0xc4c4cc); px(g, 2, 14, 68, 1, 0xdcdce2); px(g, 2, 21, 68, 1, 0x9a9aa6);
-      px(g, 4, 22, 64, 38, 0xdcdcdc);
-      px(g, 8, 28, 56, 32, 0x8e8e9a); g.fillStyle(0x7a7a86); for (let y = 31; y < 60; y += 3) g.fillRect(8, y, 56, 1);
-      px(g, 8, 28, 56, 2, 0x6a6a76); px(g, 33, 54, 6, 3, 0x5a5a66);
-      px(g, 22, 4, 28, 14, 0xf4f1e8); px(g, 22, 4, 28, 14, 0xf4f1e8); px(g, 22, 4, 28, 2, 0xd8483a); px(g, 22, 16, 28, 2, 0xd8483a); px(g, 22, 4, 2, 14, 0xd8483a); px(g, 48, 4, 2, 14, 0xd8483a);
-      glyphs(g, 27, 8, 4, 0xd8483a);
       px(g, 0, 60, SW, 4, 0xcfc7b8); px(g, 0, 60, SW, 1, 0xa89f8c);
     },
   };
@@ -527,17 +524,99 @@ window.Landmarks = (function () {
     return key;
   }
 
-  // kind: 업종 이름('ramen'…'vacant') 또는 숫자(순서대로 업종을 돌려 씀)
+  // ---- 랜덤 점포: 업종 14가지 × 색·배치·소품을 섞은 일본식 가게 (간판은 일본어) ----
+  const CATS = [
+    { text: ['ラーメン', '博多ラーメン', '麺屋', '豚骨'], roof: 'tile', wall: [0x7a4a2a, 0x6b4a2b, 0x5a3a28], sign: [[0xd9423a, 0xffffff], [0x1f1f2a, 0xffd84a]], noren: [0x1f3a6e, 0xb0302a], nchar: '麺', lantern: 0xd9423a },
+    { text: ['うどん', '手打ちうどん', 'そば処'], roof: 'tile', wall: [0xe9dcc0, 0xd8c9a8], sign: [[0x2f5f9a, 0xffffff], [0x3a3a3a, 0xf4f1e8]], noren: [0x2f5f9a, 0x3a7f5a], nchar: '麺' },
+    { text: ['寿司', '回転寿司', '鮨'], roof: 'flat', wall: [0xf4f1e8, 0xe8dcc6], sign: [[0x1a1a1a, 0xf4f1e8], [0xb4382e, 0xffffff]], awning: [[0x1a1a1a, 0xf4f1e8]] },
+    { text: ['焼き鳥', 'やきとり', '串焼き'], roof: 'tile', wall: [0x4a3a30, 0x3e2e2a], sign: [[0xd9423a, 0xffd84a]], noren: [0xd9423a], nchar: '串', lantern: 0xe84a3a },
+    { text: ['居酒屋', '酒処', 'もつ鍋'], roof: 'tile', wall: [0x2e4a3c, 0x3a3a50], sign: [[0x1a1a1a, 0xffd84a]], noren: [0xb4382e], nchar: '酒', lantern: 0xff3b30, lights: true },
+    { text: ['カフェ', '喫茶', '珈琲'], roof: 'flat', wall: [0xbfe3d4, 0xf8d6dc, 0xf0e0c0], sign: [[0x6b4a2b, 0xf3e6c8]], awning: [[0x3c9a8a, 0xffffff], [0xd8483a, 0xffffff], [0x8f5bb5, 0xffffff]], lights: true },
+    { text: ['パン', 'ベーカリー', 'パン工房'], roof: 'flat', wall: [0xf6e2b8, 0xf3d0a0], sign: [[0x8b5a2b, 0xfff0c0]], awning: [[0xe8863a, 0xffffff], [0xc8503a, 0xfff0c0]] },
+    { text: ['和菓子', 'たい焼き', 'お団子', '茶屋'], roof: 'tile', wall: [0xf6ebd0, 0xf2e0e6], sign: [[0x8f3f7a, 0xffffff], [0xd9423a, 0xffffff]], noren: [0x8f3f7a, 0x3a7f5a], nchar: '菓' },
+    { text: ['お土産', '福岡みやげ', '明太子', '博多名物'], roof: 'flat', wall: [0xf8d6dc, 0xffe6a8], sign: [[0xd9423a, 0xffffff], [0x3c78c4, 0xffffff]], awning: [[0xe8863a, 0xffffff], [0x3c78c4, 0xffffff]] },
+    { text: ['本屋', '書店', '古書'], roof: 'flat', wall: [0xcbb89a, 0xb0c0d0], sign: [[0x3a5a7a, 0xffffff]] },
+    { text: ['花屋', 'フラワー', '植木'], roof: 'flat', wall: [0xdff0d8, 0xffe6ee], sign: [[0x4aa04a, 0xffffff]], awning: [[0x4aa04a, 0xffffff], [0xe8688a, 0xffffff]] },
+    { text: ['薬局', 'ドラッグ', 'クリニック'], roof: 'flat', wall: [0xf4f4f4, 0xe6f0f4], sign: [[0x2f8f6a, 0xffffff]] },
+    { text: ['コンビニ', '24時間', 'マート'], roof: 'flat', wall: [0xf4f4f4], sign: [[0x2f8f6a, 0xffffff], [0xe8863a, 0xffffff]], awning: [[0x2f8f6a, 0xffffff], [0xe8863a, 0xffffff]] },
+    { text: ['たこ焼き', 'お好み焼き', '餃子', '天ぷら'], roof: 'flat', wall: [0xf4e0c0, 0xe8d0a8], sign: [[0xe8863a, 0xffffff], [0xd9423a, 0xffffff]], awning: [[0xd9423a, 0xffffff]], lantern: 0xff3b30 },
+  ];
+  const POOL = CATS.length * 5; // 업종마다 변형 5개씩 (같은 간판이 이웃해 겹치지 않게)
+  const RF = [[0x4a4a5c, 0x66667c], [0x6c7b8a, 0x8798a8], [0x3e5a4a, 0x587a66], [0x7a4a3a, 0x9a6a58]];
+  function makeSpec(n) {
+    const r = rng(n * 7919 + 101), cat = CATS[n % CATS.length], pick = (a) => a[Math.floor(r() * a.length)];
+    const [sbg, sfg] = pick(cat.sign);
+    return { wall: pick(cat.wall), sbg, sfg, text: pick(cat.text), awning: cat.awning ? pick(cat.awning) : null, noren: cat.noren ? pick(cat.noren) : null, nchar: cat.nchar, lantern: cat.lantern || null,
+      roof: cat.roof, rf: pick(RF), door: pick([0x5e4a38, 0x4a2a1a, 0x3a3a46, 0x6b4220]), pd: Math.floor(r() * 3), pot: r() < 0.7, pot2: r() < 0.5, lights: !!cat.lights && r() < 0.85,
+      glow: r() < 0.6, items: pick([[0xd8483a, 0x3c78c4, 0xf5c630, 0x4aa04a], [0xf4b6c8, 0xffffff, 0xf5de6a, 0xc9a56a], [0x8f5bb5, 0xe8863a, 0xffffff, 0x3c9a8a]]), leaf: pick([0x4aa04a, 0x5cb85c, 0x3a9a5a]) };
+  }
+  function drawGeneric(g, T, sp) {
+    const tile = sp.roof === 'tile', top = tile ? 31 : 24;
+    if (tile) tileRoof(g, sp.rf[0], sp.rf[1], 12);
+    else { px(g, 2, 15, 68, 9, 0xf4f1e8); px(g, 2, 15, 68, 1, 0xffffff); px(g, 2, 23, 68, 1, 0xcfc7b8); }
+    px(g, 4, top, 64, 60 - top, sp.wall); px(g, 4, top, 64, 2, shade(sp.wall, 0.82));
+    px(g, 4, 54, 64, 6, shade(sp.wall, 0.86)); px(g, 4, 54, 64, 1, shade(sp.wall, 0.7));
+    if (!tile && sp.awning) { // 줄무늬 차양 + 아랫단 물결
+      for (let k = 0; k < 8; k++) px(g, 3 + k * 8, 24, 8, 9, k % 2 ? sp.awning[1] : sp.awning[0]);
+      for (let k = 0; k < 8; k++) g.fillStyle(k % 2 ? sp.awning[1] : sp.awning[0]).fillCircle(7 + k * 8, 33, 4);
+      g.fillStyle(0x000000, 0.1).fillRect(4, 37, 64, 3);
+    }
+    // 간판 (일본어)
+    const len = [...sp.text].length, bw = Math.min(52, len * 9 + 10), bx = Math.round(36 - bw / 2);
+    px(g, bx - 1, 2, bw + 2, 12, shade(sp.sbg, 0.55)); px(g, bx, 3, bw, 10, sp.sbg); px(g, bx, 3, bw, 1, shade(sp.sbg, 1.25));
+    T.push({ s: sp.text, x: 36, y: 8.4, w: bw - 4, size: 8, color: css(sp.sfg) });
+    // 문
+    const dw = 14, dx = [29, 9, 49][sp.pd], dt = 38;
+    px(g, dx - 1, dt - 1, dw + 2, 23, shade(sp.door, 0.6)); px(g, dx, dt, dw, 22, sp.door);
+    px(g, dx + 2, dt + 2, dw - 4, 9, 0xbfe3f0); px(g, dx + 2, dt + 2, dw - 4, 1, 0xffffff); px(g, dx + dw - 4, dt + 13, 2, 2, 0xffd84a);
+    if (sp.noren) { // 노렌: 가게 이름의 한 글자
+      px(g, dx - 2, dt - 5, dw + 4, 1, 0x3a2a1a); px(g, dx - 1, dt - 4, dw + 2, 12, sp.noren);
+      g.fillStyle(shade(sp.noren, 0.65)); g.fillRect(dx + 4, dt + 3, 1, 5).fillRect(dx + 9, dt + 3, 1, 5);
+      T.push({ s: sp.nchar || '店', x: dx + dw / 2, y: dt - 0.5, w: 9, size: 8.5, color: '#ffffff' });
+    }
+    // 창문: 문 위치에 따라 남는 자리에
+    (sp.pd === 0 ? [[8, 16], [48, 16]] : sp.pd === 1 ? [[30, 34]] : [[8, 34]]).forEach(([wx, ww]) => {
+      const wy = 41, wh = 13;
+      px(g, wx - 1, wy - 1, ww + 2, wh + 2, 0x3a2a1a); px(g, wx, wy, ww, wh, sp.glow ? 0xffd98a : 0x8fd0f0);
+      if (ww > 20) px(g, wx + (ww >> 1), wy, 1, wh, 0x3a2a1a);
+      g.fillStyle(0xffffff, 0.35).fillRect(wx + 1, wy + 1, 3, wh - 2);
+      for (let k = 0; k < Math.floor(ww / 6); k++) px(g, wx + 2 + k * 6, wy + wh - 5, 4, 4, sp.items[k % 4]); // 진열품
+      px(g, wx - 2, wy + wh + 1, ww + 4, 2, shade(sp.wall, 0.6));
+    });
+    if (sp.lantern) { lantern(g, dx - 3, top + 4, 8, sp.lantern); lantern(g, dx + dw + 3, top + 4, 8, sp.lantern); }
+    if (sp.lights) for (let x = 8, k = 0; x < 66; x += 7, k++) px(g, x, tile ? top + 3 : 40, 2, 2, k % 2 ? 0xffd84a : 0xff6a6a);
+    if (sp.pot) pot(g, 5, 55, sp.leaf);
+    if (sp.pot2) pot(g, 67, 55, sp.leaf);
+    px(g, 0, 60, SW, 4, 0xcfc7b8); px(g, 0, 60, SW, 1, 0xa89f8c);
+  }
+
+  // 점포 텍스처는 3배 해상도로 그려 부드럽게 줄여 쓰고, 일본어 간판 글씨는 캔버스에 직접 쓴다.
+  const SS = 3, JFONT = '"Noto Sans JP","Noto Sans KR","Malgun Gothic",sans-serif';
+  function bake(scene, key, draw) {
+    if (scene.textures.exists(key)) return key;
+    const g = roundGfx(scene.make.graphics({ add: false })).setScale(SS), T = [];
+    draw(g, T);
+    g.generateTexture(key, SW * SS, SH * SS); g.destroy();
+    const tex = scene.textures.get(key), ctx = tex.getSourceImage().getContext('2d');
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    T.forEach((t) => {
+      let fs = t.size * SS; ctx.font = '700 ' + fs + 'px ' + JFONT;
+      while (ctx.measureText(t.s).width > t.w * SS && fs > 8) { fs -= 1; ctx.font = '700 ' + fs + 'px ' + JFONT; } // 칸에 맞게 줄임
+      ctx.fillStyle = t.color; ctx.fillText(t.s, t.x * SS, t.y * SS);
+    });
+    if (tex.refresh) tex.refresh(); else if (tex.source && tex.source[0] && tex.source[0].update) tex.source[0].update();
+    tex.setFilter(Phaser.Textures.FilterMode.LINEAR);
+    return key;
+  }
+  // kind: 업종 이름('ramen'…'gift') 또는 숫자(순서대로 업종을 돌려 씀)
   function shop(scene, kind) {
     const k = typeof kind === 'number' ? KINDS[kind % KINDS.length] : (SHOP[kind] ? kind : 'gift');
-    const key = 'shop_' + k;
-    if (!scene.textures.exists(key)) {
-      const g = roundGfx(scene.make.graphics({ add: false }));
-      SHOP[k](g);
-      g.generateTexture(key, SW, SH); g.destroy();
-      crisp(scene, key);
-    }
-    return key;
+    return bake(scene, 'shop_' + k, SHOP[k]);
+  }
+  // 장식용 랜덤 점포: n 에 따라 업종·색·배치가 정해지고 같은 n 은 같은 모양
+  function randomShop(scene, n) {
+    const i = Math.abs(n) % POOL;
+    return bake(scene, 'shopr_' + i, (g, T) => drawGeneric(g, T, makeSpec(i)));
   }
 
   // 굴뚝/솥에서 올라오는 김: 점포 위에 몇 개 띄운다
@@ -552,5 +631,5 @@ window.Landmarks = (function () {
     }
   }
 
-  return { make, shop, yatai, steam, SHOP_ORIGIN_Y, YATAI_ORIGIN_Y, EXTRA };
+  return { make, shop, randomShop, yatai, steam, SHOP_ORIGIN_Y, SHOP_SCALE: 1 / SS, SHOP_CATS: CATS.length, YATAI_ORIGIN_Y, EXTRA };
 })();

@@ -16,6 +16,8 @@ Phaser 3(CDN, 빌드 없음) 정적 웹게임: 실제 후쿠오카 지도(OSM)�
 ## 함정
 - 파일 수정: 셸에서 `node -e`/heredoc에 따옴표가 섞이면 깨진다 → `tools/_pN.js`를 Write로 만들고 실행 후 삭제. 교체는 `must(s, 옛, 새)`처럼 정확 일치를 검사.
 - 랜드마크 그림(`landmarks.js`): 좌표는 정수(`roundGfx`), 가장자리는 `crisp()`가 정리. 그림이 `EXTRA[종류]` 높이를 넘으면 위쪽이 잘린다. 이름표는 실제 그려진 높이에 붙는다.
+- 지도 그림(`drawMap`): 바탕(`g`: 땅·강·도로·다리)은 2배 해상도 조각 8장(`basemap_x_y`, LINEAR)이고, 축소(zoom<1) 때만 1배 한 장(`basemap`)으로 바뀐다. 나무·벤치·가로등·정자는 `gp` → 1배 `mapprops`(도트). `generateTexture`는 그래픽의 위치를 무시하므로 조각은 `translateCanvas` + `commandBuffer` 복사로 만든다. 소품은 `gp`, 바탕은 `g`에 그릴 것.
+- 점포(`landmarks.js`): 쿠폰 가게 3곳은 손그림 `SHOP.ramen/mochi/cafe`, 나머지 빈 점포는 `randomShop(n)`이 업종 14종(`CATS`)×변형 5개로 만든 일본식 가게다. 텍스처는 3배 해상도(LINEAR)로 구워 `SHOP_SCALE`(1/3)로 줄여 쓰고, 간판 글씨는 `bake()`가 캔버스에 직접 쓴다(Noto Sans JP). 다리는 `drawMap`에서 길 방향 직사각형으로 하나씩 그린다.
 - 배치: `placeSpots`가 물·도로·다른 명소를 피해 옮긴다(`overlapsSpots`는 솟은 높이까지 계산). 위치를 못 박으려면 `FIX`. 빈 점포는 `layoutSlots`에서 y<650, y>1250, 오호리 공원 구간을 제외.
 - 도달성 검사는 `walls`를 4px 격자로 막고 BFS(여유 5px, 건물 가장자리 26px 이내 접근만 인정). 강 건너편을 인정하면 오탐이 난다.
 - 스크린샷용: 안개 `RenderTexture(3900폭)`를 숨기고 `#hud`를 감춘다. 임시로 그린 디버그 표시는 새로고침하면 사라진다. 시험 뒤 `localStorage.clear()`.
