@@ -138,16 +138,16 @@ window.Life = (function () {
     { e: '✈️', t: { ko: '후쿠오카 공항에 도착했어요', ja: '福岡空港に到着しました', en: 'Landed at Fukuoka Airport' }, d: { ko: '1년짜리 워킹홀리데이 비자와 캐리어 하나, 그리고 두근거리는 마음. 오늘부터 후쿠오카가 내 집이에요.', ja: '1年間のワーキングホリデービザとスーツケース一つ、そしてドキドキする気持ち。今日から福岡が私の家です。', en: 'A one-year working holiday visa, one suitcase, and a racing heart. From today Fukuoka is home.' } },
     { e: '🔑', from: SENDERS[5], t: { ko: '', ja: '', en: '' }, d: { ko: '후쿠오카에 오신 걸 환영해요. 열쇠는 봉투에 있어요. 먼저 화면 아래 📍을 따라 공항 주변을 둘러보세요. — 다나베', ja: '福岡へようこそ。鍵は封筒の中です。まず画面下の📍を目印に空港のまわりを歩いてみてください。— 田辺', en: 'Welcome to Fukuoka. Your key is in the envelope. Follow the 📍 at the bottom to look around the airport first. — Tanabe' } },
   ];
-  Object.assign(TX.ko, { tutGo: '텃밭 보러 가기', tutGoal: '딸기를 심고, 물을 주고, 수확해요', tutDone: '텃밭 가꾸기를 익혔어요!', tutTitle: '텃밭 가꾸는 법', tut1: '딸기 모종 심기', tut1d: '아래 빈 밭을 눌러 심어요. 무료 모종은 1분 10초면 자라요.', tut2: '물 주기', tut2d: '💧 버튼을 누르면 동전을 내고 자라는 시간이 줄어요. (딸기는 1분 단축 · 첫 번째는 공짜!)', tut3: '기다렸다 수확하기', tut3d: '다 자라면 눌러서 수확해요. 물을 주면 거의 바로 돼요.', jobLock: '🔒 일본어 학원에 등록하면 알바를 소개받아요', goal: '현재 목표', goalNone: '새 문자를 기다리는 중이에요. 한두 주 뒤에 소식이 와요 ✉️', goalAll: '후쿠오카의 명소를 모두 돌아봤어요!', gotIt: '알겠어요, 가 볼게요!', introNext: '다음', introStart: '시작하기', letters: '받은 문자', newMsg: '새 메시지가 도착했어요', questDone: '목표 달성!', noLetters: '아직 받은 문자가 없어요', goLook: '지도 아래 📍을 따라가요', tutWaterOk: '좋아요! 다 자라면 수확해 봐요', tgPlant: '여기를 눌러 심어요', tgWater: '💧를 눌러 물을 줘요', tgHarvest: '다 자랐어요! 수확해요', tgSkip: '건너뛰기', planLock: '일정은 일본어 학원에 등록하면 알려 줄게요.', planNext: '이번 주 일정은 🧳 버튼 → 이번 주 탭에서 칸 3개를 골라요. 수업·알바·휴식·관광 중에서요. 한 칸은 실제 4시간이에요.', planGo: '일정 선택하기', tgSlot: '칸을 눌러 활동을 골라요', tgGo: '다 정했으면 시작해요', freeTitle: '이제부터는 내 일본 생활이에요', freeText: '일정은 마음대로. 공부하고, 일하고, 놀고, 텃밭도 가꿔요. 어떤 후쿠오카를 만들지는 내게 달렸어요.', freeStart: '시작하기' });
-  Object.assign(TX.ja, { tutGo: '畑を見に行く', tutGoal: '苗を植えて、水をやって、収穫しよう', tutDone: '畑の世話を覚えました！', tutTitle: '畑の世話のしかた', tut1: 'いちごの苗を植える', tut1d: '下の空の畑をタップして植えます。無料の苗は1分10秒で育ちます。', tut2: '水やり', tut2d: '💧ボタンでコインを払うと、育つ時間が縮まります。（いちごは1分短縮・最初の1回は無料！）', tut3: '待って収穫する', tut3d: '育ったらタップして収穫。水をやるとほぼすぐです。', jobLock: '🔒 日本語学校に登録するとバイトを紹介してもらえます', goal: '今の目標', goalNone: '新しいメッセージを待っています。1〜2週間後に届きます ✉️', goalAll: '福岡の名所をすべて巡りました！', gotIt: '了解、行ってみます！', introNext: '次へ', introStart: 'はじめる', letters: '届いたメッセージ', newMsg: '新しいメッセージが届きました', questDone: '目標達成！', noLetters: 'まだメッセージはありません', goLook: '画面下の📍を目指そう', tutWaterOk: 'いいね！育ったら収穫しよう', tgPlant: 'ここをタップして植えよう', tgWater: '💧をタップして水やり', tgHarvest: '育ったよ！収穫しよう', tgSkip: 'スキップ', planLock: '予定は日本語学校に登録したら教えるね。', planNext: '今週の予定は🧳ボタン→今週タブで3マス選びます。授業・バイト・休み・観光から。1マスは実時間で4時間です。', planGo: '予定を選ぶ', tgSlot: 'マスをタップして活動を選ぼう', tgGo: '決まったらスタート', freeTitle: 'ここからはあなたの日本生活', freeText: '予定は自由。勉強して、働いて、遊んで、畑も育てて。どんな福岡にするかはあなた次第です。', freeStart: 'はじめる' });
-  Object.assign(TX.en, { tutGo: 'Go see the garden', tutGoal: 'Plant, water, and harvest strawberries', tutDone: 'You learned the garden basics!', tutTitle: 'How to tend the garden', tut1: 'Plant a strawberry seedling', tut1d: 'Tap an empty plot below. The free seedlings grow in 1 min 10 sec.', tut2: 'Water it', tut2d: 'Tap 💧 to pay coins and shorten the growing time. (Strawberry: −1 min; the first one is free!)', tut3: 'Wait, then harvest', tut3d: 'When it is ready, tap to harvest. Watering makes it almost instant.', jobLock: '🔒 Enroll at the language school to get a job introduction', goal: 'Current goal', goalNone: 'Waiting for a new text. News arrives in a week or two ✉️', goalAll: "You've visited every landmark in Fukuoka!", gotIt: "Got it, I'll go!", introNext: 'Next', introStart: 'Start', letters: 'Messages', newMsg: 'You got a new message', questDone: 'Goal reached!', noLetters: 'No messages yet', goLook: 'Follow the 📍 at the bottom', tutWaterOk: 'Nice! Harvest it when it is ready', tgPlant: 'Tap here to plant', tgWater: 'Tap 💧 to water', tgHarvest: 'Ready! Harvest it', tgSkip: 'Skip', planLock: 'Your weekly plan unlocks after you enroll at the language school.', planNext: 'Plan your week: tap 🧳 → This week and pick 3 slots: class, job, rest or sightseeing. Each slot takes 4 real hours.', planGo: 'Choose my plan', tgSlot: 'Tap a slot to pick an activity', tgGo: 'Ready? Start the week', freeTitle: 'Your life in Japan starts now', freeText: 'Plan as you like: study, work, play, tend the garden. What kind of Fukuoka you build is up to you.', freeStart: 'Start' });
+  Object.assign(TX.ko, { tutGo: '텃밭 보러 가기', tutGoal: '딸기를 심고, 물을 주고, 수확해요', tutDone: '텃밭 가꾸기를 익혔어요!', tutTitle: '텃밭 가꾸는 법', tut1: '딸기 모종 심기', tut1d: '아래 빈 밭을 눌러 심어요. 무료 모종은 1분 10초면 자라요.', tut2: '물 주기', tut2d: '💧 버튼을 누르면 동전을 내고 자라는 시간이 줄어요. (딸기는 1분 단축 · 첫 번째는 공짜!)', tut3: '기다렸다 수확하기', tut3d: '다 자라면 눌러서 수확해요. 물을 주면 거의 바로 돼요.', jobLock: '🔒 일본어 학원에 등록하면 알바를 소개받아요', goal: '현재 목표', goalNone: '새 문자를 기다리는 중이에요. 한두 주 뒤에 소식이 와요 ✉️', goalAll: '후쿠오카의 명소를 모두 돌아봤어요!', gotIt: '알겠어요, 가 볼게요!', introNext: '다음', introStart: '시작하기', letters: '받은 문자', newMsg: '새 메시지가 도착했어요', questDone: '목표 달성!', noLetters: '아직 받은 문자가 없어요', goLook: '지도 아래 📍을 따라가요', tutWaterOk: '좋아요! 다 자라면 수확해 봐요', tgPlant: '여기를 눌러 심어요', tgWater: '💧를 눌러 물을 줘요', tgHarvest: '다 자랐어요! 수확해요', tgSkip: '건너뛰기', planLock: '일정은 일본어 학원에 등록하면 알려 줄게요.', planNext: '이번 주 일정은 🧳 버튼 → 이번 주 탭에서 칸 3개를 골라요. 수업·알바·휴식·관광 중에서요. 한 칸은 실제 4시간이에요.', planGo: '일정 선택하기', tgSlot: '{n}번째 칸을 눌러 활동을 골라요', tgGo: '다 정했으면 시작해요', freeTitle: '이제부터는 내 일본 생활이에요', freeText: '일정은 마음대로. 공부하고, 일하고, 놀고, 텃밭도 가꿔요. 어떤 후쿠오카를 만들지는 내게 달렸어요.', freeStart: '시작하기' });
+  Object.assign(TX.ja, { tutGo: '畑を見に行く', tutGoal: '苗を植えて、水をやって、収穫しよう', tutDone: '畑の世話を覚えました！', tutTitle: '畑の世話のしかた', tut1: 'いちごの苗を植える', tut1d: '下の空の畑をタップして植えます。無料の苗は1分10秒で育ちます。', tut2: '水やり', tut2d: '💧ボタンでコインを払うと、育つ時間が縮まります。（いちごは1分短縮・最初の1回は無料！）', tut3: '待って収穫する', tut3d: '育ったらタップして収穫。水をやるとほぼすぐです。', jobLock: '🔒 日本語学校に登録するとバイトを紹介してもらえます', goal: '今の目標', goalNone: '新しいメッセージを待っています。1〜2週間後に届きます ✉️', goalAll: '福岡の名所をすべて巡りました！', gotIt: '了解、行ってみます！', introNext: '次へ', introStart: 'はじめる', letters: '届いたメッセージ', newMsg: '新しいメッセージが届きました', questDone: '目標達成！', noLetters: 'まだメッセージはありません', goLook: '画面下の📍を目指そう', tutWaterOk: 'いいね！育ったら収穫しよう', tgPlant: 'ここをタップして植えよう', tgWater: '💧をタップして水やり', tgHarvest: '育ったよ！収穫しよう', tgSkip: 'スキップ', planLock: '予定は日本語学校に登録したら教えるね。', planNext: '今週の予定は🧳ボタン→今週タブで3マス選びます。授業・バイト・休み・観光から。1マスは実時間で4時間です。', planGo: '予定を選ぶ', tgSlot: '{n}番目のマスをタップして活動を選ぼう', tgGo: '決まったらスタート', freeTitle: 'ここからはあなたの日本生活', freeText: '予定は自由。勉強して、働いて、遊んで、畑も育てて。どんな福岡にするかはあなた次第です。', freeStart: 'はじめる' });
+  Object.assign(TX.en, { tutGo: 'Go see the garden', tutGoal: 'Plant, water, and harvest strawberries', tutDone: 'You learned the garden basics!', tutTitle: 'How to tend the garden', tut1: 'Plant a strawberry seedling', tut1d: 'Tap an empty plot below. The free seedlings grow in 1 min 10 sec.', tut2: 'Water it', tut2d: 'Tap 💧 to pay coins and shorten the growing time. (Strawberry: −1 min; the first one is free!)', tut3: 'Wait, then harvest', tut3d: 'When it is ready, tap to harvest. Watering makes it almost instant.', jobLock: '🔒 Enroll at the language school to get a job introduction', goal: 'Current goal', goalNone: 'Waiting for a new text. News arrives in a week or two ✉️', goalAll: "You've visited every landmark in Fukuoka!", gotIt: "Got it, I'll go!", introNext: 'Next', introStart: 'Start', letters: 'Messages', newMsg: 'You got a new message', questDone: 'Goal reached!', noLetters: 'No messages yet', goLook: 'Follow the 📍 at the bottom', tutWaterOk: 'Nice! Harvest it when it is ready', tgPlant: 'Tap here to plant', tgWater: 'Tap 💧 to water', tgHarvest: 'Ready! Harvest it', tgSkip: 'Skip', planLock: 'Your weekly plan unlocks after you enroll at the language school.', planNext: 'Plan your week: tap 🧳 → This week and pick 3 slots: class, job, rest or sightseeing. Each slot takes 4 real hours.', planGo: 'Choose my plan', tgSlot: 'Tap slot {n} to pick an activity', tgGo: 'Ready? Start the week', freeTitle: 'Your life in Japan starts now', freeText: 'Plan as you like: study, work, play, tend the garden. What kind of Fukuoka you build is up to you.', freeStart: 'Start' });
 
   let tab = 'week';
 
   // ---- 저장 ----
   function st() {
     const S = Store.get();
-    if (!S.life) S.life = { year: 1, week: 1, stats: { jp: 5, sta: 50, svc: 5, chm: 5 }, fat: 10, hs: 10, lastDay: '', plan: ['class', 'job:crane', 'rest'], pantry: {}, endings: [], ev: null, last: null, end: null, daily: { date: '', earned: 0 } };
+    if (!S.life) S.life = { year: 1, week: 1, stats: { jp: 5, sta: 50, svc: 5, chm: 5 }, fat: 10, hs: 10, lastDay: '', plan: ['class', 'tour', 'rest'], pantry: {}, endings: [], ev: null, last: null, end: null, daily: { date: '', earned: 0 } };
     const l = S.life;
     if (!l.daily || l.daily.date !== today()) l.daily = { date: today(), earned: 0 };
     if (!l.story) { // 예전 저장(이미 명소를 돌아본 사람)은 서문을 건너뛰고, 다녀온 곳은 열린 채로 이어간다
@@ -341,8 +341,8 @@ window.Life = (function () {
       const m = misSync(k), allClaimed = m.ids.every((x) => m.c[x]);
       h += '<h3>' + esc(tr(MT[k])) + '</h3><div class="lList">' + m.ids.map((id) => {
         const d = misDef(k, id), p = Math.min(m.p[d.ev] || 0, d.n), ok = p >= d.n, got = !!m.c[id];
-        return '<div class="fRow2"><span class="ic">' + (got ? '✅' : d.e) + '</span><div class="tx"><b>' + esc(tr(d.t).replace('{n}', d.n)) + '</b><small>+' + d.r + ' 🪙 · ' + p + ' / ' + d.n + '</small><div class="fBar"><i style="width:' + Math.round(p / d.n * 100) + '%"></i></div></div>' +
-          (got ? '<span class="chev">' + esc(tr(MT.done)) + '</span>' : ok ? '<button class="btnS btnP" data-act="mclaim" data-k="' + k + '" data-id="' + id + '">' + esc(tr(MT.claim)) + '</button>' : '') + '</div>';
+        return '<div class="fRow2"><span class="ic' + (got ? ' misGray' : '') + '">' + d.e + '</span><div class="tx"><b>' + esc(tr(d.t).replace('{n}', d.n)) + '</b><small>+' + d.r + ' 🪙 · ' + p + ' / ' + d.n + '</small><div class="fBar"><i style="width:' + Math.round(p / d.n * 100) + '%"></i></div></div>' +
+          (got ? '<span class="misDoneTx">' + esc(tr(MT.done)) + '</span>' : ok ? '<button class="btnS btnP" data-act="mclaim" data-k="' + k + '" data-id="' + id + '">' + esc(tr(MT.claim)) + '</button>' : '') + '</div>';
       }).join('') + '</div><p class="fHint">' + esc(tr(MT.all)) + ' +' + MISS[k].bonus + ' 🪙' + (allClaimed ? ' · ✅' : '') + '</p>';
     });
     return h + '<p class="fHint">' + esc(tr(MT.hint)) + '</p>';
@@ -535,8 +535,8 @@ window.Life = (function () {
     const el = e.target.closest('[data-act]'); if (!el) return; e.stopPropagation();
     const a = el.dataset.act;
     if (a === 'tab') { tab = el.dataset.t; render(); }
-    else if (a === 'slot') { cycle(+el.dataset.i); const s0 = st().story; if (s0.pt === 1) { s0.pt = 2; save(); } }
-    else if (a === 'go') { const s0 = st().story, fin = s0.pt === 2; if (fin) { s0.pt = 0; save(); } startWeek(); if (fin) setTimeout(() => showSchoolGuide(2), 700); }
+    else if (a === 'slot') { cycle(+el.dataset.i); const s0 = st().story; if (s0.pt >= 1 && s0.pt <= SLOTS && +el.dataset.i === s0.pt - 1) { s0.pt++; save(); } }
+    else if (a === 'go') { const s0 = st().story, fin = s0.pt === SLOTS + 1; if (fin) { s0.pt = 0; save(); } startWeek(); if (fin) setTimeout(() => showSchoolGuide(2), 700); }
     else if (a === 'ev') choose(+el.dataset.i);
     else if (a === 'next') nextYear();
     else if (a === 'play') play(el.dataset.g);
@@ -544,7 +544,7 @@ window.Life = (function () {
     else if (a === 'close') UI.closeModal();
     else if (a === 'intro') introStep(+el.dataset.p);
     else if (a === 'storyok') UI.closeModal();
-    else if (a === 'splan') { const s0 = st().story; s0.plan = true; s0.pt = 1; save(); tab = 'week'; render(); }
+    else if (a === 'splan') { const l0 = st(), s0 = l0.story; s0.plan = true; s0.pt = 1; l0.plan = ['class', 'tour', 'rest']; /* 칸마다 한 번씩 누르면 편의점 알바·수업·관광이 되는 시작 값 */ save(); tab = 'week'; render(); }
     else if (a === 'sfree') { tab = 'week'; render(); }
     else if (a === 'tutgo') open('farm');
     else if (a === 'letter') { const lt = letterOf(el.dataset.id), t = T(); showModalStory(letterHtml(lt.from, tr(lt.from.n), lt.text, '', 'close')); }
@@ -566,7 +566,7 @@ window.Life = (function () {
     if (!UI.isOpen()) return off();
     let sel = '', tipKey = '';
     if (s.garden && !s.tutDone && document.querySelector('#modalBody .lTut')) { sel = !s.tut.plant ? '[data-act="plant"]' : !s.tut.water ? '[data-act="water"].pulse' : !s.tut.harvest ? '[data-act="harvest"]' : ''; tipKey = !s.tut.plant ? 'tgPlant' : !s.tut.water ? 'tgWater' : 'tgHarvest'; }
-    else if (s.pt) { sel = s.pt === 1 ? '[data-act="slot"]' : '[data-act="go"]'; tipKey = s.pt === 1 ? 'tgSlot' : 'tgGo'; } // 일정 짜기 안내: 칸을 눌러 활동을 고르고 → 시작
+    else if (s.pt) { sel = s.pt <= SLOTS ? '[data-act="slot"][data-i="' + (s.pt - 1) + '"]' : '[data-act="go"]'; tipKey = s.pt <= SLOTS ? 'tgSlot' : 'tgGo'; } // 일정 짜기 안내: 칸을 눌러 활동을 고르고 → 시작
     const el = sel && document.querySelector('#modalBody ' + sel); if (!el) return off();
     if (tgKey !== sel) { tgKey = sel; el.scrollIntoView({ block: 'center' }); }
     if (!lay) {
@@ -579,7 +579,7 @@ window.Life = (function () {
     box(0, 0, 0, W, y0); box(1, 0, y1, W, H - y1); box(2, 0, y0, x0, y1 - y0); box(3, x1, y0, W - x1, y1 - y0);
     const ring = lay.querySelector('.tgRing').style; ring.left = x0 + 'px'; ring.top = y0 + 'px'; ring.width = (x1 - x0) + 'px'; ring.height = (y1 - y0) + 'px';
     const t = T(), tip = lay.querySelector('.tgTip'), below = y1 + 56 < H;
-    tip.textContent = (below ? '▲ ' : '▼ ') + t[tipKey];
+    tip.textContent = (below ? '▲ ' : '▼ ') + String(t[tipKey]).replace('{n}', s.pt);
     tip.style.left = Math.min(W - 90, Math.max(90, (x0 + x1) / 2)) + 'px'; tip.style.top = (below ? y1 + 10 : y0 - 46) + 'px';
     lay.querySelector('.tgSkip').textContent = t.tgSkip; lay.style.display = 'block';
   }
