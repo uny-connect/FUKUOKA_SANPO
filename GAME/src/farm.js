@@ -58,7 +58,7 @@ window.Farm = (function () {
     const f = st(), c = crop(f.sel); if (!c || f.plots[i] || !isOpen(c, f)) return; let fw = false;
     if (c.id === 'strawberry' && (f.free || 0) > 0) { f.free--; fw = true; } // 집주인이 준 모종은 공짜(그 밭의 첫 물주기도 한 번 공짜)
     else if (!Store.spend(c.cost)) { UI.toast(L().notEnough); return; }
-    f.plots[i] = { c: c.id, t0: Date.now(), cut: 0 }; if (fw) { f.plots[i].fw = 1; f.plots[i].mn = 2; } save(); sfx(520, 0.06); UI.refresh(); if (window.Life) Life.onFarm('plant'); render();
+    f.plots[i] = { c: c.id, t0: Date.now(), cut: 0 }; if (fw) { f.plots[i].fw = 1; f.plots[i].mn = 70 / 60; } save(); sfx(520, 0.06); UI.refresh(); if (window.Life) Life.onFarm('plant'); render();
   }
   // 물주기: 동전을 내면 작물마다 정해진 분(wm)만큼 남은 시간이 줄어든다(몇 번이든 가능, 남은 시간이 바닥나면 수확)
   function water(i, quiet) {

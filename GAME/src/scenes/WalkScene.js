@@ -580,7 +580,7 @@ class WalkScene extends Phaser.Scene {
   }
 
   makePlayer() {
-    const s = SPOTS.find((q) => q.id === 'hakata');
+    const s = SPOTS.find((q) => q.id === (Store.has('airport') ? 'hakata' : 'airport')); // 처음엔 공항 근처에서 시작
     const p = this.freeSpot(s.x, s.y);
     this.player = this.physics.add.sprite(p.x, p.y, 'hero_down_0').setDepth(10);
     this.player.setCollideWorldBounds(true);
