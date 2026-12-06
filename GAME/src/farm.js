@@ -3,20 +3,20 @@
 // 저장: Store.get().farm = { plots:[null|{c,t0,w}], harvested:{id:n}, total, sel, daily:{date,earned,harvest,claimed} }
 window.Farm = (function () {
   const CROPS = [
-    { id: 'strawberry', e: '🍓', cost: 5, sell: 12, min: 10, need: 0, n: { ko: '아마오우 딸기', ja: 'あまおう', en: 'Amaou strawberry' } },
-    { id: 'plum', e: '🍑', cost: 10, sell: 26, min: 30, need: 5, n: { ko: '매실(우메)', ja: '梅', en: 'Ume plum' } },
-    { id: 'mentai', e: '🐟', cost: 20, sell: 55, min: 120, need: 12, n: { ko: '명란(멘타이코)', ja: '明太子', en: 'Mentaiko' } },
-    { id: 'tea', e: '🍵', cost: 40, sell: 120, min: 360, need: 25, n: { ko: '야메차', ja: '八女茶', en: 'Yame tea' } },
-    { id: 'noodle', e: '🍜', cost: 70, sell: 230, min: 720, need: 40, n: { ko: '하카타 면(밀)', ja: '博多麺（小麦）', en: 'Hakata noodles' } },
+    { id: 'strawberry', e: '🍓', cost: 5, sell: 12, min: 10, wm: 2, wc: 2, need: 0, n: { ko: '아마오우 딸기', ja: 'あまおう', en: 'Amaou strawberry' } },
+    { id: 'plum', e: '🍑', cost: 10, sell: 26, min: 30, wm: 5, wc: 3, need: 5, n: { ko: '매실(우메)', ja: '梅', en: 'Ume plum' } },
+    { id: 'mentai', e: '🐟', cost: 20, sell: 55, min: 120, wm: 20, wc: 6, need: 12, n: { ko: '명란(멘타이코)', ja: '明太子', en: 'Mentaiko' } },
+    { id: 'tea', e: '🍵', cost: 40, sell: 120, min: 360, wm: 60, wc: 15, need: 25, n: { ko: '야메차', ja: '八女茶', en: 'Yame tea' } },
+    { id: 'noodle', e: '🍜', cost: 70, sell: 230, min: 720, wm: 120, wc: 25, need: 40, n: { ko: '하카타 면(밀)', ja: '博多麺（小麦）', en: 'Hakata noodles' } },
   ];
-  const START = 2, MAXP = 8, PLOT_COST = [30, 60, 100, 150, 220, 320], DAILY_CAP = 200, WATER_MAX = 2, WATER_CUT = 0.15, MISSION = 3, MISSION_COINS = 15, FIRST_BONUS = 10;
+  const START = 2, MAXP = 8, PLOT_COST = [30, 60, 100, 150, 220, 320], DAILY_CAP = 200, MISSION = 3, MISSION_COINS = 15, FIRST_BONUS = 10;
   const TX = {
-    ko: { title: '🌱 하카타 명물 농장', hint: '씨앗을 고른 뒤 빈 밭을 눌러 심어요. 시간이 지나면 자라요!', seeds: '씨앗', empty: '빈 밭', ready: '수확 가능!', left: '남은 시간', water: '💧 물주기', waterAll: '💧 모두 물주기', harvest: '수확', harvestAll: '모두 수확',
-          locked: '🔒 수확 {n}회', buyPlot: '밭 늘리기', cap: '오늘 수확 수입', mission: '오늘의 임무: {n}개 수확', done: '완료!', lvl: '농부', bonus: '첫 수확 보너스', capHit: '오늘 수확 수입 한도예요. 내일 또 와요!', notEnough: '동전이 부족해요', ready2: '수확할 작물이 {n}개 있어요 🌱', close: '닫기', watered: '물을 줬어요! 빨리 자라요', gained: '+{n} 🪙', dex: '수확 기록', coin: '동전' },
-    ja: { title: '🌱 博多名物ファーム', hint: '種を選んで空の畑をタップして植えよう。時間がたつと育ちます！', seeds: '種', empty: '空の畑', ready: '収穫できる！', left: '残り', water: '💧 水やり', waterAll: '💧 全部水やり', harvest: '収穫', harvestAll: '全部収穫',
-          locked: '🔒 収穫{n}回', buyPlot: '畑を増やす', cap: '今日の収穫収入', mission: '今日のミッション：{n}個収穫', done: '達成！', lvl: '農家', bonus: '初収穫ボーナス', capHit: '今日の収穫収入の上限です。また明日！', notEnough: 'コインが足りません', ready2: '収穫できる作物が{n}個あります 🌱', close: '閉じる', watered: '水をあげました！早く育ちます', gained: '+{n} 🪙', dex: '収穫記録', coin: 'コイン' },
-    en: { title: '🌱 Hakata Specialty Farm', hint: 'Pick a seed, then tap an empty plot to plant it. Crops grow over time!', seeds: 'Seeds', empty: 'Empty plot', ready: 'Ready!', left: 'Time left', water: '💧 Water', waterAll: '💧 Water all', harvest: 'Harvest', harvestAll: 'Harvest all',
-          locked: '🔒 {n} harvests', buyPlot: 'Add a plot', cap: "Today's harvest income", mission: 'Daily task: harvest {n}', done: 'Done!', lvl: 'Farmer', bonus: 'First-harvest bonus', capHit: "Today's harvest income limit reached. Come back tomorrow!", notEnough: 'Not enough coins', ready2: '{n} crops are ready to harvest 🌱', close: 'Close', watered: 'Watered! It grows faster', gained: '+{n} 🪙', dex: 'Harvest log', coin: 'coins' },
+    ko: { title: '🌱 하카타 명물 농장', mu: '분', hint: '씨앗을 고른 뒤 빈 밭을 눌러 심어요. 물을 주면(동전) 자라는 시간이 줄어요!', seeds: '씨앗', empty: '빈 밭', ready: '수확 가능!', left: '남은 시간', water: '💧 물주기', waterAll: '💧 모두 물주기', harvest: '수확', harvestAll: '모두 수확',
+          locked: '🔒 수확 {n}회', buyPlot: '밭 늘리기', cap: '오늘 수확 수입', mission: '오늘의 임무: {n}개 수확', done: '완료!', lvl: '농부', bonus: '첫 수확 보너스', capHit: '오늘 수확 수입 한도예요. 내일 또 와요!', notEnough: '동전이 부족해요', ready2: '수확할 작물이 {n}개 있어요 🌱', close: '닫기', watered: '물을 줬어요! 시간이 줄었어요', gained: '+{n} 🪙', dex: '수확 기록', coin: '동전' },
+    ja: { title: '🌱 博多名物ファーム', mu: '分', hint: '種を選んで空の畑をタップして植えよう。水やり（コイン）で育つ時間が縮まります！', seeds: '種', empty: '空の畑', ready: '収穫できる！', left: '残り', water: '💧 水やり', waterAll: '💧 全部水やり', harvest: '収穫', harvestAll: '全部収穫',
+          locked: '🔒 収穫{n}回', buyPlot: '畑を増やす', cap: '今日の収穫収入', mission: '今日のミッション：{n}個収穫', done: '達成！', lvl: '農家', bonus: '初収穫ボーナス', capHit: '今日の収穫収入の上限です。また明日！', notEnough: 'コインが足りません', ready2: '収穫できる作物が{n}個あります 🌱', close: '閉じる', watered: '水をあげました！時間が縮まりました', gained: '+{n} 🪙', dex: '収穫記録', coin: 'コイン' },
+    en: { title: '🌱 Hakata Specialty Farm', mu: 'm', hint: 'Pick a seed, then tap an empty plot to plant it. Watering (coins) shortens the wait!', seeds: 'Seeds', empty: 'Empty plot', ready: 'Ready!', left: 'Time left', water: '💧 Water', waterAll: '💧 Water all', harvest: 'Harvest', harvestAll: 'Harvest all',
+          locked: '🔒 {n} harvests', buyPlot: 'Add a plot', cap: "Today's harvest income", mission: 'Daily task: harvest {n}', done: 'Done!', lvl: 'Farmer', bonus: 'First-harvest bonus', capHit: "Today's harvest income limit reached. Come back tomorrow!", notEnough: 'Not enough coins', ready2: '{n} crops are ready to harvest 🌱', close: 'Close', watered: 'Watered! Time reduced', gained: '+{n} 🪙', dex: 'Harvest log', coin: 'coins' },
   };
   const $ = (id) => document.getElementById(id);
   const L = () => TX[Store.get().lang] || TX.ko;
@@ -35,7 +35,8 @@ window.Farm = (function () {
     return f;
   }
   const save = () => Store.set('farm', Store.get().farm);
-  const readyAt = (p) => { const c = crop(p.c); return p.t0 + c.min * 60000 * (1 - WATER_CUT * (p.w || 0)); };
+  const cutOf = (p) => (p.cut != null ? p.cut : (p.w || 0) * 0.15 * crop(p.c).min * 60000); // 예전 저장(퍼센트식)도 이어서 읽음
+  const readyAt = (p) => { const c = crop(p.c); return p.t0 + Math.max(60000, c.min * 60000 - cutOf(p)); };
   const state = (p) => (!p ? 'empty' : Date.now() >= readyAt(p) ? 'ready' : 'grow');
   const progress = (p) => { const c = crop(p.c), tot = readyAt(p) - p.t0; return Math.max(0, Math.min(1, (Date.now() - p.t0) / tot)); };
   const readyCount = () => st().plots.filter((p) => state(p) === 'ready').length;
@@ -50,13 +51,21 @@ window.Farm = (function () {
   function plant(i) {
     const f = st(), c = crop(f.sel); if (!c || f.plots[i] || (f.total || 0) < c.need) return;
     if (!Store.spend(c.cost)) { UI.toast(L().notEnough); return; }
-    f.plots[i] = { c: c.id, t0: Date.now(), w: 0 }; save(); sfx(520, 0.06); UI.refresh(); render();
+    f.plots[i] = { c: c.id, t0: Date.now(), cut: 0 }; save(); sfx(520, 0.06); UI.refresh(); render();
   }
+  // 물주기: 동전을 내면 작물마다 정해진 분(wm)만큼 남은 시간이 줄어든다(몇 번이든 가능, 남은 시간이 바닥나면 수확)
   function water(i, quiet) {
-    const f = st(), p = f.plots[i]; if (!p || state(p) !== 'grow' || (p.w || 0) >= WATER_MAX) return false;
-    p.w = (p.w || 0) + 1; save(); sfx(600, 0.05); if (!quiet) { UI.toast(L().watered); render(); } return true;
+    const f = st(), p = f.plots[i]; if (!p || state(p) !== 'grow') return false;
+    const c = crop(p.c); if (!Store.spend(c.wc)) { if (!quiet) UI.toast(L().notEnough); return false; }
+    p.cut = cutOf(p) + Math.min(c.wm * 60000, Math.max(0, readyAt(p) - Date.now())); save(); sfx(600, 0.05); UI.refresh();
+    if (!quiet) { UI.toast(L().watered); render(); } return true;
   }
-  function waterAll() { let n = 0; st().plots.forEach((p, i) => { if (water(i, true)) n++; }); if (n) { UI.toast(L().watered); render(); } }
+  function waterAll() {
+    let n = 0, poor = false;
+    st().plots.forEach((p, i) => { if (!p || state(p) !== 'grow') return; if (Store.coins() < crop(p.c).wc) { poor = true; return; } if (water(i, true)) n++; });
+    if (n) UI.toast(L().watered); else if (poor) UI.toast(L().notEnough);
+    render();
+  }
   function harvest(i, quiet) {
     const f = st(), p = f.plots[i]; if (!p || state(p) !== 'ready') return 0;
     const c = crop(p.c), room = DAILY_CAP - f.daily.earned;
@@ -86,7 +95,7 @@ window.Farm = (function () {
 
   // ---- 화면 ----
   let sig = '';
-  const signature = () => st().plots.map((p) => (p ? p.c + ':' + state(p) + ':' + (p.w || 0) : '-')).join(',') + '|' + st().sel;
+  const signature = () => st().plots.map((p) => (p ? p.c + ':' + state(p) : '-')).join(',') + '|' + st().sel;
   function plotHtml(p, i) {
     const l = lang(), T = L();
     if (!p) return '<div class="fPlot empty" data-act="plant" data-i="' + i + '"><div class="fArt">🟫</div><small>' + esc(T.empty) + '</small></div>';
@@ -94,7 +103,7 @@ window.Farm = (function () {
     if (s === 'ready') return '<div class="fPlot ready" data-act="harvest" data-i="' + i + '"><div class="fArt bounce">' + c.e + '</div><b>' + esc(c.n[l]) + '</b><small>' + esc(T.ready) + '</small><button data-act="harvest" data-i="' + i + '">' + esc(T.harvest) + ' +' + c.sell + '</button></div>';
     const pr = progress(p), art = pr < 0.34 ? '🌱' : '🌿';
     return '<div class="fPlot grow" data-i="' + i + '"><div class="fArt">' + art + '</div><b>' + esc(c.n[l]) + '</b><div class="fBar"><i style="width:' + Math.round(pr * 100) + '%" data-bar="' + i + '"></i></div><small>' + esc(T.left) + ' <span data-left="' + i + '">' + fmt(readyAt(p) - Date.now()) + '</span></small>' +
-      ((p.w || 0) < WATER_MAX ? '<button class="wbtn" data-act="water" data-i="' + i + '">' + esc(T.water) + ' (' + (WATER_MAX - (p.w || 0)) + ')</button>' : '') + '</div>';
+      '<button class="wbtn" data-act="water" data-i="' + i + '">💧 −' + c.wm + esc(T.mu) + ' · 🪙' + c.wc + '</button></div>';
   }
   function render() {
     const f = st(), T = L(), l = lang();
@@ -104,7 +113,7 @@ window.Farm = (function () {
     h += '<div class="fGrid">' + f.plots.map(plotHtml).join('');
     if (f.plots.length < MAXP) h += '<div class="fPlot buy" data-act="buy"><div class="fArt">➕</div><small>' + esc(T.buyPlot) + '</small><b>🪙 ' + PLOT_COST[f.plots.length - START] + '</b></div>';
     h += '</div>';
-    const anyReady = f.plots.some((p) => state(p) === 'ready'), anyWater = f.plots.some((p) => p && state(p) === 'grow' && (p.w || 0) < WATER_MAX);
+    const anyReady = f.plots.some((p) => state(p) === 'ready'), anyWater = f.plots.some((p) => p && state(p) === 'grow');
     h += '<div class="row fRow">' + (anyWater ? '<button class="fBtn" data-act="waterAll">' + esc(T.waterAll) + '</button>' : '') + (anyReady ? '<button class="fBtn primary" data-act="harvestAll">🧺 ' + esc(T.harvestAll) + '</button>' : '') + '</div>';
     h += '<h3>' + esc(T.seeds) + '</h3><div class="fSeeds">';
     CROPS.forEach((c) => {

@@ -197,25 +197,6 @@ window.UI = (function () {
 
   function hint(msg) { const el = $('hint'); el.textContent = msg || ''; el.style.display = msg ? 'block' : 'none'; }
 
-  function initJoystick() {
-    const joy = $('joy'), knob = $('knob');
-    const R = 40; let id = null;
-    function move(e) {
-      const r = joy.getBoundingClientRect();
-      let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
-      const d = Math.hypot(dx, dy);
-      if (d > R) { dx = dx / d * R; dy = dy / d * R; }
-      knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-      INPUT.x = Math.abs(dx) / R > 0.25 ? dx / R : 0;
-      INPUT.y = Math.abs(dy) / R > 0.25 ? dy / R : 0;
-    }
-    function end() { id = null; knob.style.transform = ''; INPUT.x = 0; INPUT.y = 0; }
-    joy.addEventListener('pointerdown', (e) => { id = e.pointerId; joy.setPointerCapture(id); move(e); });
-    joy.addEventListener('pointermove', (e) => { if (e.pointerId === id) move(e); });
-    joy.addEventListener('pointerup', end);
-    joy.addEventListener('pointercancel', end);
-  }
-
   function init() {
     $('btnDex').onclick = openDex;
     $('btnMap').onclick = () => window.toggleMap && window.toggleMap();
@@ -223,7 +204,6 @@ window.UI = (function () {
     $('btnSnd').onclick = () => { Store.set('sound', !Store.get().sound); refresh(); };
     $('btnAct').onclick = () => window.doAction && window.doAction();
     $('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); });
-    initJoystick();
     refresh();
   }
 

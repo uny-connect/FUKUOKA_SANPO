@@ -46,6 +46,11 @@ class WalkScene extends Phaser.Scene {
     // 마우스 휠 / 두 손가락 핀치로 확대·축소
     this.input.on('wheel', (p, objs, dx, dy) => { if (!this.mapMode) this.setZoomLevel(this.zoomLevel * (dy > 0 ? 0.88 : 1.14)); });
     this.input.addPointer(1);
+    // 터치/클릭 이동: 누르거나 끌면 그 지점으로 걷고, 떼도 도착할 때까지 계속 걷는다
+    this.dest = null;
+    const aim = (p) => { if (this.mapMode || UI.isOpen() || window.MINIGAME_OPEN || this.input.pointer2.isDown) return; const w = this.cameras.main.getWorldPoint(p.x, p.y); this.dest = { x: w.x, y: w.y }; };
+    this.input.on('pointerdown', aim);
+    this.input.on('pointermove', (p) => { if (p.isDown) aim(p); });
     this.pinch = 0;
     this.events.once('shutdown', () => this.scale.off('resize', onResize));
   }
@@ -642,8 +647,12 @@ class WalkScene extends Phaser.Scene {
     if (!UI.isOpen() && !window.MINIGAME_OPEN) {
       vx = (k.D.isDown || k.RIGHT.isDown ? 1 : 0) - (k.A.isDown || k.LEFT.isDown ? 1 : 0);
       vy = (k.S.isDown || k.DOWN.isDown ? 1 : 0) - (k.W.isDown || k.UP.isDown ? 1 : 0);
-      if (!vx && !vy) { vx = INPUT.x; vy = INPUT.y; }
-    }
+      if (vx || vy) this.dest = null;
+      else if (this.dest) {
+        const dx = this.dest.x - this.player.x, dy = this.dest.y - this.player.y, d = Math.hypot(dx, dy);
+        if (d < 6) this.dest = null; else { vx = dx / d; vy = dy / d; }
+      }
+    } else this.dest = null;
     const len = Math.hypot(vx, vy);
     const speed = k.SHIFT.isDown ? 140 : 260; // 달리기가 기본, Shift는 천천히
     let mx = 0, my = 0;
@@ -656,6 +665,7 @@ class WalkScene extends Phaser.Scene {
       if (mx && this.feetBlocked(px + sx, py)) mx = 0;
       if (my && this.feetBlocked(px + (mx ? sx : 0), py + sy)) my = 0;
     }
+    if (this.dest) { this.stuck = (mx || my) ? 0 : (this.stuck || 0) + dt; if (this.stuck > 0.25) { this.dest = null; this.stuck = 0; } }
     this.player.setVelocity(mx, my);
     // 방향(옆/앞/뒤)과 걷기 애니메이션: 움직이면 걷고, 멈추면 그 방향의 서 있는 그림
     if (vx || vy) {
