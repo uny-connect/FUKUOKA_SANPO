@@ -2,7 +2,7 @@
 // 실제 건물의 특징(후쿠오카 타워의 삼각 거울, 다자이후의 도리이 등)을 단순화한 일러스트입니다.
 window.Landmarks = (function () {
   // 건물 바닥(충돌 영역)의 아래쪽이 텍스처 맨 아래에 오도록 그립니다. extra = 충돌 영역보다 위로 솟는 높이
-  const EXTRA = { hakata: 60, canal: 60, tenjin: 80, tower: 100, nakasu: 14, maizuru: 46, ohori: 26, dazaifu: 36, marina: 40, dome: 56, museum: 36, ruins: 24, stadium: 30, shrine: 40, civic: 64, hall: 36, porttower: 120, terminal: 66, cmuseum: 56, akarenga: 60, riverain: 70, pagoda: 84, zoo: 48, library: 40 };
+  const EXTRA = { hakata: 28, canal: 60, tenjin: 80, tower: 100, nakasu: 14, maizuru: 46, ohori: 26, dazaifu: 60, marina: 40, dome: 56, museum: 36, ruins: 24, stadium: 30, shrine: 40, civic: 64, hall: 36, porttower: 120, terminal: 66, cmuseum: 56, akarenga: 60, riverain: 70, pagoda: 84, zoo: 48, library: 40 };
 
   const win = (g, x, y, w, h, cols, rows, gap, color = 0xfff6c8, a = 0.9) => {
     g.fillStyle(color, a);
@@ -31,28 +31,43 @@ window.Landmarks = (function () {
   };
 
   const ART = {
-    // 하카타역: 유리 파사드와 가운데 시계탑
+    // 하카타역(사진 참고): 흰 세로 루버 외벽의 긴 건물, 어두운 금속 지붕, 가운데 유리면과 검은 기둥, 오른쪽 앞의 곡선 철골 캐노피, 양끝의 붉은 현수막
     hakata(g, W, H) {
-      // 광장 바닥과 계단
-      g.fillStyle(0xcfc7b8).fillRect(0, H - 10, W, 10);
-      g.fillStyle(0xb9b09f); for (let i = 0; i < 6; i++) g.fillRect(W / 2 - 24 + i * 8, H - 10, 1, 10);
-      // 본관: 크림색 벽 + 큰 유리 커튼월
-      g.fillStyle(0xe8dcc6).fillRect(0, H - 84, W, 74);
-      g.fillStyle(0xd8c9a8).fillRect(0, H - 84, 18, 74).fillRect(W - 18, H - 84, 18, 74);
-      g.fillStyle(0x7fb4d6).fillRect(22, H - 76, W - 44, 52);
-      g.fillStyle(0xffffff, 0.45); for (let x = 28; x < W - 24; x += 12) g.fillRect(x, H - 76, 2, 52);
-      g.lineStyle(1, 0xffffff, 0.4); for (let y = H - 66; y < H - 26; y += 12) g.lineBetween(22, y, W - 22, y);
-      // 갈색 지붕 띠와 붉은 간판
-      g.fillStyle(0xb5683a).fillRect(0, H - 92, W, 8);
-      g.fillStyle(0x8f4f2a).fillRect(0, H - 86, W, 2);
-      g.fillStyle(0xd8483a).fillRect(W / 2 - 30, H - 22, 60, 8);
-      // 가운데 시계탑
-      g.fillStyle(0xf3ead8).fillRect(W / 2 - 18, H - 132, 36, 42);
-      g.fillStyle(0x5f7f9f).fillTriangle(W / 2 - 22, H - 132, W / 2 + 22, H - 132, W / 2, H - 150);
-      g.fillStyle(0xffffff).fillCircle(W / 2, H - 114, 11);
-      g.lineStyle(2, 0x333333).strokeCircle(W / 2, H - 114, 11).lineBetween(W / 2, H - 114, W / 2, H - 122).lineBetween(W / 2, H - 114, W / 2 + 6, H - 114);
-      // 출입구
-      archWin(g, W / 2 - 14, H - 40, 28, 30, 0x3a2a20);
+      const R = Math.round, base = H - 10, top = base - 74;
+      // 광장과 횡단보도
+      g.fillStyle(0xd6d2c8).fillRect(0, base, W, 10);
+      g.fillStyle(0xffffff); for (let x = 4; x < W - 6; x += 10) g.fillRect(x, base + 4, 6, 3);
+      // 본관: 흰 세로 루버(줄무늬)
+      g.fillStyle(0xe6e8ec).fillRect(0, top, W, 74);
+      g.fillStyle(0xb4bac4); for (let x = 1; x < W; x += 3) g.fillRect(x, top, 1, 74);
+      g.fillStyle(0xf4f6f8); for (let x = 2; x < W; x += 6) g.fillRect(x, top, 1, 74);
+      // 지붕: 어두운 금속 띠가 양쪽으로 살짝 튀어나옴
+      g.fillStyle(0x4a4f58).fillRect(-2, top - 6, W + 4, 6); g.fillStyle(0x7c828c).fillRect(-2, top - 6, W + 4, 1); g.fillStyle(0xcfd4da).fillRect(0, top, W, 2);
+      // 가운데 유리면(푸른 커튼월)과 검은 기둥
+      const gx = R(W * 0.36), gw = R(W * 0.26);
+      g.fillStyle(0x4a7aa8).fillRect(gx, top + 8, gw, 44); g.fillStyle(0xffffff, 0.35);
+      for (let x = gx + 5; x < gx + gw; x += 7) g.fillRect(x, top + 8, 1, 44); for (let y = top + 18; y < top + 52; y += 9) g.fillRect(gx, y, gw, 1);
+
+      // 왼쪽 푸른 유리 띠와 오른쪽 가로 유리 띠
+      g.fillStyle(0x6a98c0).fillRect(R(W * 0.12), top + 14, R(W * 0.16), 30); g.fillStyle(0xffffff, 0.3); for (let x = R(W * 0.12) + 4; x < R(W * 0.28); x += 6) g.fillRect(x, top + 14, 1, 30);
+      g.fillStyle(0x5a8cba).fillRect(R(W * 0.66), top + 12, R(W * 0.3), 12); g.fillStyle(0xffffff, 0.3).fillRect(R(W * 0.66), top + 17, R(W * 0.3), 1);
+      // 붉은 간판·현수막 (양끝)
+      [[3, 0xd8483a], [W - 9, 0xd8483a]].forEach(([x, c]) => { g.fillStyle(c).fillRect(x, top + 10, 6, 34); g.fillStyle(0xffffff).fillRect(x + 2, top + 14, 2, 8); });
+      g.fillStyle(0x8a5a2a).fillRect(R(W * 0.66), top + 30, 18, 5); g.fillStyle(0xe8b04a).fillRect(R(W * 0.66) + 2, top + 31, 14, 3); // 한자 간판
+      // 1층: 어두운 유리 상가
+      g.fillStyle(0x55606c).fillRect(0, base - 22, W, 22); g.fillStyle(0xcfe0ee, 0.55); for (let x = 4; x < W - 4; x += 9) g.fillRect(x, base - 19, 6, 12);
+      // 둥근 시계(왼쪽)
+      g.fillStyle(0x3a9a5a).fillCircle(R(W * 0.2), base - 30, 6); g.fillStyle(0xffffff).fillCircle(R(W * 0.2), base - 30, 4.4);
+      g.lineStyle(1, 0x333333).lineBetween(R(W * 0.2), base - 30, R(W * 0.2), base - 33).lineBetween(R(W * 0.2), base - 30, R(W * 0.2) + 2, base - 30);
+      // 오른쪽 앞 곡선 철골 캐노피: 흰 아치형 지붕 + 가는 기둥
+      const cx = R(W * 0.72), cw = R(W * 0.5);
+      g.fillStyle(0x8a929e).fillRect(cx - 14, base - 22, 2, 22).fillRect(cx + 14, base - 22, 2, 22).fillRect(cx - cw / 2 + 6, base - 18, 2, 18).fillRect(cx + cw / 2 - 8, base - 18, 2, 18);
+      g.fillStyle(0xdde2e8).fillEllipse(cx, base - 26, cw, 18); g.fillStyle(0xf8fafc).fillEllipse(cx, base - 29, cw - 8, 10);
+      g.lineStyle(1, 0x8a929e).strokeEllipse(cx, base - 26, cw, 18); g.lineBetween(cx - cw / 2 + 4, base - 25, cx, base - 36).lineBetween(cx + cw / 2 - 4, base - 25, cx, base - 36);
+      g.fillStyle(0x2a3038, 0.55).fillRect(cx - cw / 2 + 8, base - 18, cw - 16, 4); // 캐노피 아래 그림자
+      // 가로수와 사람들
+      [[R(W * 0.1), 0], [R(W * 0.42), 0]].forEach(([x]) => { g.fillStyle(0x6b4a2b).fillRect(x, base - 12, 2, 12); g.fillStyle(0x4aa04a).fillCircle(x + 1, base - 16, 6); g.fillStyle(0x6cc060).fillCircle(x - 1, base - 18, 3); });
+      [[R(W * 0.55), 0xd8483a], [R(W * 0.6), 0x3c78c4], [R(W * 0.85), 0x2a2a30], [R(W * 0.9), 0xf5c630]].forEach(([x, c]) => { g.fillStyle(c).fillRect(x, base + 1, 2, 5); g.fillStyle(0xf0c8a0).fillRect(x, base - 1, 2, 2); });
     },
     // 캐널시티 하카타: 가운데 운하 광장을 감싸는 곡선 건물 — 왼쪽 크림색 상가, 오른쪽 높은 유리 건물
     canal(g, W, H) {
@@ -163,7 +178,67 @@ window.Landmarks = (function () {
       g.fillStyle(0x8b5a2b).fillRect(W * 0.62, H - 20, 26, 4).fillRect(W * 0.62 + 2, H - 16, 3, 6).fillRect(W * 0.62 + 21, H - 16, 3, 6);
     },
     // 다자이후 텐만구: 도리이
-    dazaifu(g, W, H) { torii(g, W, H, 1.5); },
+    dazaifu(g, W, H) {
+      const R = Math.round, base = H - 8, cx = R(W / 2);
+      // 뒤쪽 큰 나무
+      g.fillStyle(0x9ab040).fillCircle(22, base - 74, 24).fillCircle(34, base - 90, 16); g.fillStyle(0x4a9a50).fillCircle(W - 24, base - 82, 26).fillCircle(W - 40, base - 98, 14);
+      // 광장 바닥
+      g.fillStyle(0xd8d0c0).fillRect(0, base, W, 8); g.fillStyle(0xc4bba8); for (let x = 6; x < W; x += 14) g.fillRect(x, base + 3, 8, 1);
+      // 본전: 어두운 내부 + 금빛 휘장 + 붉은 기둥
+      const hx = 24, hw = W - 48;
+      g.fillStyle(0x34261e).fillRect(hx, base - 38, hw, 26);
+      g.fillStyle(0xe8c060).fillRect(hx, base - 36, hw, 5); g.fillStyle(0xb8903a); for (let x = hx + 2; x < hx + hw; x += 5) g.fillRect(x, base - 36, 1, 5);
+      for (let x = hx + 2; x < hx + hw; x += 15) { g.fillStyle(0xb4322a).fillRect(x, base - 36, 4, 24); g.fillStyle(0x8a2420).fillRect(x + 3, base - 36, 1, 24); }
+      g.fillStyle(0xc8402e).fillRect(hx - 2, base - 16, hw + 4, 3); g.fillStyle(0x8a2420).fillRect(hx - 2, base - 13, hw + 4, 1);
+      g.fillStyle(0xf0eee8).fillRect(hx + 6, base - 10, hw - 12, 2); g.fillStyle(0xcfcdc6); for (let x = hx + 8; x < hx + hw - 6; x += 5) g.fillRect(x, base - 10, 1, 4);
+      // 초가(노송 껍질) 지붕: 두껍게 겹친 2단 지붕, 처마 끝이 살짝 올라감
+      // 아래 단(넓은 처마)
+      g.fillStyle(0x6b4a34).fillPoints([{ x: 0, y: base - 36 }, { x: W, y: base - 36 }, { x: W - 8, y: base - 54 }, { x: W - 24, y: base - 68 }, { x: 24, y: base - 68 }, { x: 8, y: base - 54 }], true);
+      g.fillStyle(0x58391f); for (let y = base - 66; y < base - 38; y += 4) g.fillRect(Math.round(10 - (y - (base - 66)) * 0.2), y, W - 2 * Math.round(10 - (y - (base - 66)) * 0.2), 1);
+      g.fillStyle(0x8a6444).fillRect(0, base - 40, W, 4); g.fillStyle(0x4a2f20).fillRect(0, base - 37, W, 2);
+      g.fillStyle(0x6b4a34).fillTriangle(0, base - 40, 7, base - 40, 0, base - 46).fillTriangle(W, base - 40, W - 7, base - 40, W, base - 46);
+      // 위 단(높은 몸통 지붕)
+      g.fillStyle(0x7a5640).fillPoints([{ x: 22, y: base - 66 }, { x: W - 22, y: base - 66 }, { x: W - 40, y: base - 92 }, { x: 40, y: base - 92 }], true);
+      g.fillStyle(0x58391f); for (let y = base - 90; y < base - 66; y += 4) g.fillRect(26 + Math.round((y - (base - 90)) * -0.7) + 14, y, W - 2 * (26 + Math.round((y - (base - 90)) * -0.7) + 14), 1);
+      g.fillStyle(0x9a7450, 0.6); for (let x = 46; x < W - 46; x += 10) g.fillRect(x, base - 90, 2, 22);
+      g.fillStyle(0x2f2620).fillRect(36, base - 96, W - 72, 5); g.fillStyle(0xe8c060); for (let x = 44; x < W - 44; x += 12) g.fillRect(x, base - 95, 3, 2);
+      g.fillStyle(0x2f2620).fillRect(32, base - 99, 6, 5).fillRect(W - 38, base - 99, 6, 5);
+      // 가라하후(곡선 박공): 지붕 앞쪽 가운데로 튀어나온 곡선 지붕
+      g.fillStyle(0x4a2f20).fillEllipse(cx, base - 52, 70, 36).fillRect(cx - 35, base - 52, 70, 16);
+      g.fillStyle(0x7a5640).fillEllipse(cx, base - 52, 64, 30).fillRect(cx - 32, base - 52, 64, 14);
+      g.fillStyle(0xe8d9a8).fillEllipse(cx, base - 50, 50, 22).fillRect(cx - 25, base - 50, 50, 12);
+      g.fillStyle(0xb4322a).fillRect(cx - 25, base - 40, 50, 3);
+      g.fillStyle(0x2f9a8a).fillRect(cx - 14, base - 52, 28, 7); g.fillStyle(0xe8c060).fillCircle(cx, base - 49, 3).fillRect(cx - 11, base - 48, 4, 2).fillRect(cx + 7, base - 48, 4, 2);
+      g.fillStyle(0x34261e).fillRect(cx - 3, base - 70, 6, 5).fillCircle(cx, base - 71, 3); g.fillStyle(0xe8c060).fillCircle(cx, base - 71, 1);
+      // 석등(양쪽)
+      [10, W - 10].forEach((x) => {
+        g.fillStyle(0xb8c0b8).fillRect(x - 6, base - 6, 12, 6); g.fillStyle(0x8aa098).fillRect(x - 2, base - 22, 4, 16).fillRect(x - 5, base - 28, 10, 7).fillRect(x - 7, base - 31, 14, 3);
+        g.fillStyle(0x6a8078).fillTriangle(x - 8, base - 31, x + 8, base - 31, x, base - 40); g.fillStyle(0xffe08a).fillRect(x - 2, base - 26, 4, 3);
+      });
+      // 매화나무: 왼쪽 분홍, 오른쪽 흰빛
+      g.fillStyle(0x4a3030).fillRect(34, base - 22, 3, 22).fillRect(W - 42, base - 22, 3, 22);
+      g.fillStyle(0xf0a0c0).fillCircle(30, base - 28, 12).fillCircle(42, base - 24, 9).fillCircle(24, base - 20, 7); g.fillStyle(0xf8c8dc).fillCircle(28, base - 32, 5).fillCircle(40, base - 28, 4);
+      g.fillStyle(0xf6eaf0).fillCircle(W - 40, base - 28, 12).fillCircle(W - 52, base - 24, 8).fillCircle(W - 30, base - 22, 8); g.fillStyle(0xe8c8d8).fillCircle(W - 42, base - 24, 3).fillCircle(W - 34, base - 28, 2);
+      // 청동 소(헌우): 석대 위에 엎드려 앞을 보는 모습(왼쪽을 향함)
+      const ox = W - 58;
+      g.fillStyle(0xcfcfca).fillRect(ox - 22, base - 11, 44, 3); g.fillStyle(0xb4b4b0).fillRect(ox - 20, base - 8, 40, 9); g.fillStyle(0x9a9a96).fillRect(ox - 20, base - 2, 40, 3);
+      // 몸통과 등 하이라이트
+      g.fillStyle(0x6a4a22).fillEllipse(ox + 3, base - 18, 34, 14);
+      g.fillStyle(0x8a6a34).fillEllipse(ox + 1, base - 20, 30, 10);
+      g.fillStyle(0xb8944c).fillEllipse(ox - 1, base - 23, 20, 4);
+      g.fillStyle(0x7a5a2c).fillEllipse(ox - 9, base - 21, 11, 10); // 어깨 혹
+      // 접은 앞다리
+      g.fillStyle(0x7a5a2c).fillRect(ox - 20, base - 14, 16, 4); g.fillStyle(0xa88444).fillRect(ox - 20, base - 14, 16, 1);
+      // 머리와 주둥이
+      g.fillStyle(0x8a6a34).fillEllipse(ox - 18, base - 19, 12, 10);
+      g.fillStyle(0xa88444).fillEllipse(ox - 23, base - 16, 8, 7);
+      g.fillStyle(0x2a1a0e).fillRect(ox - 26, base - 16, 2, 2); g.fillRect(ox - 20, base - 21, 2, 2);
+      // 뿔과 귀
+      g.fillStyle(0xe8d9a8).fillTriangle(ox - 21, base - 23, ox - 18, base - 23, ox - 24, base - 30).fillTriangle(ox - 15, base - 23, ox - 12, base - 23, ox - 12, base - 30);
+      g.fillStyle(0x6a4a22).fillRect(ox - 14, base - 22, 4, 2);
+      // 꼬리
+      g.fillStyle(0x4a3418).fillRect(ox + 19, base - 20, 2, 9).fillRect(ox + 18, base - 12, 4, 3);
+    },
 
     // 마리존: 바다 위 말뚝 위의 지중해풍 건물 — 크림색 벽, 주황 기와지붕, 아치 회랑, 청록 돔 탑
     marina(g, W, H) {
@@ -804,6 +879,42 @@ window.Landmarks = (function () {
     px(g, 56, 44, 1, 16, 0x6b4220); px(g, 64, 44, 1, 16, 0x6b4220); px(g, 55, 43, 11, 2, 0x8a5a2a); px(g, 56, 52, 9, 1, 0x6b4220);
     px(g, 0, 60, SW, 4, 0xcfc7b8); px(g, 0, 60, SW, 1, 0xa89f8c);
   }
+  // 다자이후 말차 카페: 어두운 나무 천장, 진초록 가로 현수막, 흰 등롱, 초록 포스터, 열린 카운터(상호 없이 일반 문구)
+  function drawMatcha(g, T) {
+    px(g, 0, 0, SW, 60, 0xf2f0ea); px(g, 0, 0, SW, 3, 0x2e2622); px(g, 0, 3, SW, 1, 0xd8d4ca);
+    g.fillStyle(0xfff3b0); [16, 34, 52].forEach((x) => g.fillRect(x, 1, 3, 1));
+    // 진초록 현수막: 규슈 모양 흰 실루엣 + 영문 + 세로 글자
+    px(g, 6, 4, 62, 9, 0x1f4a3a); px(g, 6, 4, 62, 1, 0x2d6350); px(g, 6, 12, 62, 1, 0x143428);
+    g.fillStyle(0xf4f1e6).fillPoints([{ x: 9, y: 6 }, { x: 11, y: 5.5 }, { x: 12, y: 7 }, { x: 13.5, y: 7.5 }, { x: 12.5, y: 9.5 }, { x: 13, y: 11 }, { x: 11, y: 11 }, { x: 10, y: 9.5 }, { x: 8.5, y: 9 }], true);
+    T.push({ s: 'JAPAN cafe', x: 37, y: 9.3, w: 34, size: 6.2, color: '#f4f1e6' }, { s: '抹', x: 63, y: 7.3, w: 4, size: 3.6, color: '#f4f1e6' }, { s: '茶', x: 63, y: 10.6, w: 4, size: 3.6, color: '#f4f1e6' });
+    // 왼쪽 흰 종이 등롱
+    px(g, 0, 11, 1, 40, 0xe8e2d6); g.fillStyle(0xfdfbf4).fillEllipse(3.5, 24, 7, 17); g.fillStyle(0xd8d2c4).fillRect(0, 15, 7, 1).fillRect(0, 32, 7, 1); px(g, 1, 14, 5, 1, 0x4a4036); px(g, 1, 33, 5, 1, 0x4a4036);
+    g.fillStyle(0x2f7a5a).fillRect(3, 18, 1, 3).fillRect(3, 22, 1, 3).fillRect(3, 26, 1, 3);
+    // 진초록 No.1 포스터(금 테두리)
+    px(g, 9, 15, 20, 32, 0x2a2a22); px(g, 10, 16, 18, 30, 0x1a4034); px(g, 10, 16, 18, 1, 0x9a8a3a); px(g, 10, 45, 18, 1, 0x9a8a3a); px(g, 10, 16, 1, 30, 0x9a8a3a); px(g, 27, 16, 1, 30, 0x9a8a3a);
+    g.fillStyle(0xe8c860).fillTriangle(15, 22, 23, 22, 19, 18).fillRect(14, 22, 10, 1);
+    T.push({ s: 'No.1', x: 19, y: 24.6, w: 10, size: 3.8, color: '#e8c860' }, { s: '八女', x: 19, y: 31, w: 9, size: 6, color: '#f4f1e6' }, { s: '抹茶', x: 19, y: 38, w: 9, size: 6, color: '#f4f1e6' });
+    px(g, 17, 41, 4, 3, 0x2a5a48); px(g, 18, 42, 2, 1, 0x9a8a3a);
+    // 나무 기둥, 열린 실내: 어두운 천장 + 따뜻한 펜던트 + 오른쪽 선반
+    px(g, 30, 15, 38, 31, 0x3a2a22); px(g, 31, 16, 36, 4, 0x2e2622); px(g, 30, 15, 38, 1, 0x4a3a30);
+    px(g, 31, 20, 36, 26, 0xe8dcc2); px(g, 31, 20, 36, 1, 0x6a4a30);
+    px(g, 44, 18, 1, 6, 0x6a5a48); px(g, 56, 18, 1, 4, 0x6a5a48);
+    g.fillStyle(0xfff6d8).fillRect(42, 24, 5, 6).fillRect(54, 22, 5, 6); g.fillStyle(0xffe08a, 0.28).fillTriangle(40, 30, 49, 30, 44.5, 42).fillTriangle(52, 28, 61, 28, 56.5, 40);
+    px(g, 48, 18, 2, 28, 0x6a4a2a); px(g, 48, 18, 2, 28, 0x7a5532); // 나무 기둥
+    px(g, 59, 22, 8, 22, 0x9a7048); px(g, 60, 23, 6, 20, 0xc8a066); g.fillStyle(0x7a5532).fillRect(60, 29, 6, 1).fillRect(60, 36, 6, 1);
+    [[61, 26], [64, 26], [61, 33], [64, 33], [62, 40]].forEach(([x, y]) => { g.fillStyle(0xf4f1e6).fillRect(x, y, 2, 3); g.fillStyle(0x2f7a5a).fillRect(x, y + 2, 2, 1); });
+    // 점원: 베이지 옷 + 말차 기계
+    px(g, 33, 33, 8, 8, 0xf4f4f0); px(g, 33, 33, 8, 1, 0xcfcfc8);
+    g.fillStyle(0xf0c8a0).fillCircle(46, 33, 3); g.fillStyle(0x5a3a2a).fillEllipse(46, 30.5, 7, 3.6).fillRect(43, 30, 2, 6);
+    g.fillStyle(0xc9b79a).fillRect(42, 36, 8, 10); g.fillStyle(0x222222).fillRect(45, 32, 1, 1).fillRect(48, 32, 1, 1);
+    // 나무 카운터 + 흰 앞판, 입간판
+    px(g, 2, 46, 66, 3, 0xd9b27a); px(g, 2, 46, 66, 1, 0xf0d09a); px(g, 2, 49, 66, 1, 0xa98250);
+    px(g, 3, 50, 64, 10, 0xe6ebe8); px(g, 36, 50, 1, 10, 0xc4cac6);
+    px(g, 8, 52, 12, 8, 0x1a1a1a); px(g, 9, 53, 10, 6, 0xfdfcf4); g.fillStyle(0x2f9a5a).fillRect(10, 56, 2, 3).fillRect(14, 56, 2, 3);
+    T.push({ s: 'MATCHA', x: 14, y: 54.6, w: 9, size: 3.2, color: '#2a2a2a' });
+    g.fillStyle(0x5aa05a).fillRect(48, 43, 3, 3).fillRect(53, 43, 3, 3); px(g, 48, 43, 3, 1, 0xf4f1e6); px(g, 53, 43, 3, 1, 0xf4f1e6);
+    px(g, 0, 60, SW, 4, 0xcfc7b8); px(g, 0, 60, SW, 1, 0xa89f8c);
+  }
   // 텐진의 검은 벽돌 건물 해산물덮밥집(사진 참고, 상호 대신 일반 문구)
   const MAGURO_H = 96;
   function drawMaguro(g, T) {
@@ -840,10 +951,11 @@ window.Landmarks = (function () {
     // 보도: 연한 회색 + 초록 자전거 줄
     px(g, 0, 90, 72, 6, 0xcfc7b8); px(g, 0, 90, 72, 1, 0xa89f8c); px(g, 0, 93, 72, 3, 0x57c47a); px(g, 0, 93, 72, 1, 0x7ee09a);
   }
-  const SPECIAL = { tower: [TOWER_ORIGIN_Y], kiosk: [KIOSK_ORIGIN_Y], burger: [KIOSK_ORIGIN_Y], maguro: [(MAGURO_H - 24) / MAGURO_H] };
+  const SPECIAL = { tower: [TOWER_ORIGIN_Y], kiosk: [KIOSK_ORIGIN_Y], burger: [KIOSK_ORIGIN_Y], matcha: [KIOSK_ORIGIN_Y], maguro: [(MAGURO_H - 24) / MAGURO_H] };
   function special(scene, which) {
     if (which === 'tower') return bake(scene, 'shop_tower', drawTower, TOWER_W, TOWER_H);
     if (which === 'burger') return bake(scene, 'shop_burger', drawBurger);
+    if (which === 'matcha') return bake(scene, 'shop_matcha', drawMatcha);
     if (which === 'maguro') return bake(scene, 'shop_maguro', drawMaguro, SW, MAGURO_H);
     return bake(scene, 'shop_kiosk', drawKiosk);
   }

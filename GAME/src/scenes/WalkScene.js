@@ -439,7 +439,7 @@ class WalkScene extends Phaser.Scene {
       this.shops.push({ id, x: best.x, y: best.y, spr, label });
     });
     // 사진을 보고 그린 특별 점포: 나카스의 등롱 라멘 빌딩, 하카타 옆 크루아상 가판(쿠폰 없는 장식)
-    [['nakasu', 'tower'], ['hakata', 'kiosk'], ['hakata', 'burger'], ['tenjin', 'maguro']].forEach(([id, which]) => {
+    [['nakasu', 'tower'], ['hakata', 'kiosk'], ['hakata', 'burger'], ['tenjin', 'maguro'], ['dazaifu', 'matcha']].forEach(([id, which]) => {
       const s = SPOTS.find((q) => q.id === id); if (!s) return;
       let best = null, bd = 1e9;
       this.slots.forEach((q) => { if (q.taken) return; const d = Math.hypot(q.x - s.x, q.y - s.y); if (d < bd) { bd = d; best = q; } });
@@ -509,8 +509,6 @@ class WalkScene extends Phaser.Scene {
     };
     const sea = GEO.xy(33.6040, 130.3600);
     add(sea.x, sea.y, { ko: '하카타만', ja: '博多湾', en: 'Hakata Bay' });
-    const nk = GEO.xy(33.5880, 130.4040);
-    add(nk.x - 40, nk.y, { ko: '나카강', ja: '那珂川', en: 'Naka River' });
     this.refreshLabels();
   }
 
