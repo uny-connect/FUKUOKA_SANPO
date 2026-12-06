@@ -126,7 +126,7 @@ window.Farm = (function () {
       const lock = !isOpen(c, f);
       h += '<button class="fChip' + (f.sel === c.id ? ' sel' : '') + (lock ? ' lock' : '') + '" data-act="sel" data-id="' + c.id + '">' + (lock ? '🔒' : c.e) + ' ' + esc(c.n[l]) + '</button>';
     });
-    h += '</div><p class="fSeedInfo">' + esc(sc.n[l]) + ' · ' + neg(sc.cost, 1) + ' → +' + sc.sell + ' · ⏱ ' + (sc.min >= 60 ? (sc.min / 60) + 'h' : sc.min + esc(T.mu)) + (f.harvested[sc.id] ? ' · ×' + f.harvested[sc.id] : '') + '</p>';
+    h += '</div><p class="fSeedInfo">' + esc(sc.n[l]) + ' · ' + neg(sc.cost, 1) + ' → +' + sc.sell + ' · ⏱ ' + (sc.min >= 60 ? (sc.min / 60) + 'h' : sc.min + esc(T.mu)) + (f.harvested[sc.id] ? ' · ' + ({ ko: '수확 ', ja: '収穫 ', en: 'Harvested ' })[l] + f.harvested[sc.id] + ({ ko: '번', ja: '回', en: 'x' })[l] : '') + '</p>';
     h += '<p class="fHint">' + esc(T.hint) + '</p><div class="fBtns">' +
       (anyReady ? '<button class="btnBig p" data-act="harvestAll">' + esc(T.harvestAll) + '</button>' : '') +
       (anyWater ? '<button class="btnBig s" data-act="waterAll">' + esc(T.waterAll) + '</button>' : '') +
