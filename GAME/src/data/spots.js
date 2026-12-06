@@ -63,11 +63,27 @@ window.SPOTS = [
   add({ id: 'airport', art: 'terminal', color: 0x90a4b8, x: 0, y: 0, w: 170, h: 90,
     name: { ko: '후쿠오카 공항', ja: '福岡空港', en: 'Fukuoka Airport' },
     desc: { ko: '시내에서 지하철로 몇 분이면 닿는 도심형 공항입니다.', ja: '市街地から地下鉄で数分の都市型空港。', en: 'A city airport just minutes from downtown by subway.' } });
+  // 일러스트 관광 지도(PDF)에 나오는 랜드마크
+  add({ id: 'akarenga', art: 'akarenga', color: 0xb5543a, x: 0, y: 0, w: 120, h: 76,
+    name: { ko: '아카렌가 문화관', ja: '赤煉瓦文化館', en: 'Akarenga Cultural Center' },
+    desc: { ko: '메이지 시대에 지은 붉은 벽돌 건물로, 지금은 후쿠오카시 문학관으로 쓰입니다. 도쿄역을 설계한 다쓰노 긴고가 참여했어요.', ja: '明治時代の赤煉瓦の建物で、今は福岡市文学館。東京駅を設計した辰野金吾が手がけました。', en: 'A Meiji-era red-brick building, now the city literature museum. Tatsuno Kingo, who designed Tokyo Station, was involved.' } });
+  add({ id: 'riverain', art: 'riverain', color: 0x6fa3cf, x: 0, y: 0, w: 130, h: 80,
+    name: { ko: '하카타 리버레인', ja: '博多リバレイン', en: 'Hakata Riverain' },
+    desc: { ko: '나카스 강변의 복합시설. 호텔과 쇼핑몰, 하카타자 극장이 모여 있습니다.', ja: '中洲の川沿いにある複合施設。ホテルやショッピング、博多座が集まります。', en: 'A riverside complex with a hotel, shops and the Hakataza theater.' } });
+  add({ id: 'tochoji', art: 'pagoda', color: 0xd9523a, x: 0, y: 0, w: 90, h: 70,
+    name: { ko: '도초지', ja: '東長寺', en: 'Tochoji Temple' },
+    desc: { ko: '오층탑과 일본 최대급 목조 좌불상(후쿠오카 대불)으로 알려진 오래된 절입니다.', ja: '五重塔と、日本最大級の木造坐像（福岡大仏）で知られる古いお寺。', en: 'An old temple known for its five-story pagoda and one of the largest wooden seated Buddhas in Japan.' } });
+  add({ id: 'zoo', art: 'zoo', color: 0x4aa04a, x: 0, y: 0, w: 130, h: 70,
+    name: { ko: '후쿠오카시 동식물원', ja: '福岡市動植物園', en: 'Fukuoka City Zoo & Botanical Garden' },
+    desc: { ko: '시내 남쪽 언덕에 있는 동물원과 식물원입니다. 코끼리와 사자를 만날 수 있어요.', ja: '市街地南の丘にある動物園と植物園。ゾウやライオンに会えます。', en: 'A zoo and botanical garden on a hill south of downtown, home to elephants and lions.' } });
+  add({ id: 'library', art: 'library', color: 0xf4f1e8, x: 0, y: 0, w: 120, h: 70,
+    name: { ko: '후쿠오카시 종합도서관', ja: '福岡市総合図書館', en: 'Fukuoka City General Library' },
+    desc: { ko: '모모치 해변 가까이에 있는 도서관으로, 아시아 영화 자료실이 유명합니다.', ja: 'ももち浜に近い図書館。アジア映画の資料室が有名です。', en: 'A library near Momochi Beach, famous for its Asian cinema archive.' } });
 })();
 
 // 발견하면 얻는 엠블럼(배지)
 (function () {
-  const EMB = { hakata: '🚉', canal: '⛲', tenjin: '🛍️', tower: '🗼', nakasu: '🏮', maizuru: '🏯', ohori: '🦆', dazaifu: '⛩️', marizon: '⛵', hawks: '⚾', museum: '🏛️', fam: '🖼️', stadium: '🏟️', kenbi: '🎨', kushida: '🔔', cityhall: '🏢', marinemesse: '🎪', porttower: '🗼', airport: '✈️' };
+  const EMB = { hakata: '🚉', canal: '⛲', tenjin: '🛍️', tower: '🗼', nakasu: '🏮', maizuru: '🏯', ohori: '🦆', dazaifu: '⛩️', marizon: '⛵', hawks: '⚾', museum: '🏛️', fam: '🖼️', stadium: '🏟️', kenbi: '🎨', kushida: '🔔', cityhall: '🏢', marinemesse: '🎪', porttower: '🗼', airport: '✈️', akarenga: '🧱', riverain: '🏨', tochoji: '🛕', zoo: '🐘', library: '📚' };
   window.SPOTS.forEach((s) => { s.emblem = EMB[s.id] || '⭐'; });
 })();
 
@@ -109,7 +125,8 @@ window.GEO = {
       // 실제 위치 관계(나카스는 캐널시티 북서쪽, 마리존은 타워 북서쪽 바다 위 섬)에 맞춰 직접 배치
       nakasu: [2370, 733], canal: [2359, 880], kushida: [2380, 585], kenbi: [1906, 560], cityhall: [2042, 747], tenjin: [1894, 744], porttower: [1800, 252], marizon: [95, 425],
       // 일러스트 관광 지도(PDF)의 상대 위치를 따름: 돔은 타워 동쪽(오호리 북서쪽), 박물관은 타워 바로 아래, 포트타워는 현립미술관·시청보다 서쪽, 마린메세는 나카스보다 동쪽
-      hawks: [880, 515], museum: [310, 660], marinemesse: [2490, 84] };
+      hawks: [880, 515], museum: [310, 660], marinemesse: [2490, 84],
+      akarenga: [2000, 450], riverain: [2490, 480], tochoji: [2540, 870], zoo: [1560, 1330], library: [110, 800] };
     if (FIX[s.id]) { s.x = FIX[s.id][0]; s.y = FIX[s.id][1]; }
     if (s.id === 'dazaifu') { s.lat = 33.5215; s.lng = 130.5349; s.x = 3050; s.y = 1300; s.w = 150; s.h = 100; } // 실제로는 동남쪽 약 13km: 열차로 이동하는 설정
   });

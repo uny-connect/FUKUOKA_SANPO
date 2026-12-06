@@ -165,7 +165,7 @@ class WalkScene extends Phaser.Scene {
   // 명소 건물이 물/도로 위에 놓이지 않도록 실제 좌표 근처의 빈 자리로 보정
   placeSpots() {
     SPOTS.forEach((s) => {
-      if (s.id === 'dazaifu' || s.noArt) { s.placedOk = true; return; }
+      if (s.id === 'dazaifu' || s.id === 'marizon' || s.noArt) { s.placedOk = true; return; }
       for (let rad = 0; rad <= 560; rad += 12) {
         const n = rad === 0 ? 1 : Math.ceil(rad / 8);
         for (let k = 0; k < n; k++) {
@@ -235,19 +235,30 @@ class WalkScene extends Phaser.Scene {
     g.fillStyle(WATER, 1).fillPoints(seaPoly, true);
     OSM.lakes.forEach((l) => g.fillPoints(pp(l), true));
     OSM.rivers.forEach((r) => line(pp(r.p), r.w, WATER));
-    // 마리존 인공섬: 모래 둘레 + 잔디
+    // 마리존: 바다 위 말뚝 위에 지은 하얀 플랫폼 + 뒤쪽 방파제
     {
-      const pts = pp(OSM.marizon.island), cx = 100, cy = 425;
-      g.fillStyle(SAND, 1).fillPoints(pts.map((q) => ({ x: cx + (q.x - cx) * 1.06, y: cy + (q.y - cy) * 1.1 })), true);
-      g.fillStyle(0x7ec850, 1).fillPoints(pts.map((q) => ({ x: cx + (q.x - cx) * 0.97, y: cy + (q.y - cy) * 0.96 })), true);
+      const pts = pp(OSM.marizon.island), cx = 92, cy = 430;
+      g.fillStyle(0x16406a, 0.28).fillPoints(pts.map((q) => ({ x: cx + (q.x - cx) * 1.04 + 3, y: cy + (q.y - cy) * 1.06 + 5 })), true);
+      g.fillStyle(0xb9a77d, 1).fillPoints(pts.map((q) => ({ x: cx + (q.x - cx) * 1.03, y: cy + (q.y - cy) * 1.04 })), true);
+      g.fillStyle(0xeee4c8, 1).fillPoints(pts, true);
+      g.fillStyle(0xd9cba6, 0.8); for (let y = cy - 36; y < cy + 40; y += 12) g.fillRect(cx - 62, y, 124, 1);
+      g.fillStyle(0xaeb3ba, 1).fillRect(cx - 150, cy - 96, 300, 7); g.fillStyle(0x848a93, 1).fillRect(cx - 150, cy - 91, 300, 2); // 방파제
     }
     // 오호리의 섬들: 모래 둘레 + 잔디 + 나무, 가운데 섬에는 정자
     PK.islands.forEach((isl, k) => {
       const pts = pp(isl); let cx = 0, cy = 0; pts.forEach((q) => { cx += q.x / pts.length; cy += q.y / pts.length; });
       g.fillStyle(SAND, 1).fillPoints(pts.map((q) => ({ x: cx + (q.x - cx) * 1.2, y: cy + (q.y - cy) * 1.25 })), true);
       g.fillStyle(0x7ec850, 1).fillPoints(pts, true);
-      [[-8, 2], [8, -3], [0, 6]].slice(0, k === 1 ? 2 : 3).forEach(([dx, dy], i) => { gp.fillStyle(i % 2 ? 0x2f8f3f : 0x3fa04f).fillCircle(cx + dx * (k === 1 ? 2 : 1), cy + dy, 6); });
-      if (k === 1) { gp.fillStyle(0x8b5a2b).fillRect(cx - 3, cy - 2, 2, 9).fillRect(cx + 7, cy - 2, 2, 9); gp.fillStyle(0xb4382e).fillTriangle(cx - 8, cy - 2, cx + 13, cy - 2, cx + 2, cy - 12); }
+      // 작은 정자: 돌 기단 + 기둥 4개 + 팔각 느낌의 붉은 지붕과 꼭대기 장식
+      cx = Math.round(cx); cy = Math.round(cy);
+      gp.fillStyle(0x000000, 0.18).fillEllipse(cx, cy + 9, 34, 8);
+      gp.fillStyle(0xb8b2a2).fillRect(cx - 14, cy + 2, 28, 6); gp.fillStyle(0x9a9484).fillRect(cx - 14, cy + 6, 28, 2);
+      gp.fillStyle(0x8b4a2b).fillRect(cx - 12, cy - 9, 3, 12).fillRect(cx + 9, cy - 9, 3, 12).fillRect(cx - 5, cy - 9, 2, 12).fillRect(cx + 3, cy - 9, 2, 12);
+      gp.fillStyle(0xe7dcc0).fillRect(cx - 12, cy - 3, 24, 2);
+      gp.fillStyle(0xa8322a).fillTriangle(cx - 19, cy - 8, cx + 19, cy - 8, cx, cy - 22);
+      gp.fillStyle(0xc9483a).fillTriangle(cx - 12, cy - 8, cx + 12, cy - 8, cx, cy - 20);
+      gp.fillStyle(0x6b2018).fillRect(cx - 19, cy - 9, 38, 2);
+      gp.fillStyle(0xf2c14e).fillRect(cx - 1, cy - 26, 2, 5);
     });
     // 다리: 물 위 구간에 난간 → 상판 → 널빤지 순으로 (모든 다리의 난간을 먼저 그려 겹쳐도 깔끔함)
     // 나카스 섬 꾸미기: 두 강 사이의 섬(도로·물을 넘지 않는 땅)을 찾아 잔디밭 공원처럼 나무·벤치·가로등을 놓는다 (충돌 없음, 장식만)

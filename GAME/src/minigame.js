@@ -442,3 +442,228 @@ window.Cats = (function () {
   }
   return { start, state: () => (cur ? cur() : null) };
 })();
+
+// 미니게임: 헤이와다이 허들 높이 뛰기. 달려가는 선수가 허들 앞에서 한 번 눌러 뛴다.
+// 누르는 순간의 게이지가 점프 높이, 누르는 위치(허들까지의 거리)가 포물선의 어느 지점에서 허들을 넘는지를 정한다. 5개 허들, 갈수록 높아짐.
+window.Hurdle = (function () {
+  const ROUNDS = 5, HEIGHTS = [26, 40, 54, 68, 82], MAXH = 112, RUN = 120, T = 0.8, GROUND = 330, HX = 250, X0 = 28;
+  const TX = {
+    ko: { title: '🏃 헤이와다이 허들 높이 뛰기', ready: '화면을 눌러 달리기 시작!', go: '게이지가 높을 때, 허들 앞에서 눌러요!', clear: '허들 통과!', perfect: '아슬아슬!', hit: '허들에 걸렸어요…', low: '점프가 낮았어요', gain: '동전', power: '점프력',
+          round: '{i} / {n}', end: '오늘의 기록', done: '넘은 허들', earned: '이번에 번 동전', left: '오늘 더 벌 수 있는 동전', cap: '오늘의 동전 한도에 도달했어요', again: '다시 뛰기', close: '닫기' },
+    ja: { title: '🏃 平和台 ハードル高跳び', ready: '画面をタップしてスタート！', go: 'ゲージが高い時、ハードルの前でタップ！', clear: 'クリア！', perfect: 'ギリギリ！', hit: 'ハードルに当たった…', low: 'ジャンプが低い', gain: 'コイン', power: 'ジャンプ力',
+          round: '{i} / {n}', end: '今日の記録', done: '越えたハードル', earned: '今回のコイン', left: '今日あと稼げるコイン', cap: '今日のコイン上限に達しました', again: 'もう一度', close: '閉じる' },
+    en: { title: '🏃 Heiwadai Hurdle Jump', ready: 'Tap to start running!', go: 'Tap when the gauge is high, near the hurdle!', clear: 'Cleared!', perfect: 'Just made it!', hit: 'Hit the hurdle…', low: 'Jump too low', gain: 'coins', power: 'Power',
+          round: '{i} / {n}', end: "Today's record", done: 'Cleared', earned: 'Coins earned', left: 'Coins you can still earn today', cap: "You've hit today's coin limit", again: 'Run again', close: 'Close' },
+  };
+  let cur = null;
+  function start() {
+    if (document.getElementById('fish')) return;
+    const L = TX[Store.get().lang] || TX.ko;
+    const ov = document.createElement('div'); ov.id = 'fish';
+    ov.innerHTML = '<div class="fishWrap"><canvas id="fishCv" width="320" height="480"></canvas><button id="fishX" aria-label="close">✕</button><div id="fishBtns" hidden><button id="fishAgain" class="primary"></button><button id="fishClose"></button></div></div>';
+    document.body.appendChild(ov);
+    window.MINIGAME_OPEN = true;
+    const cv = document.getElementById('fishCv'), ctx = cv.getContext('2d'); window.fitCanvas(cv, ctx);
+    const sfx = (f, d) => { if (window.sfx) window.sfx(f, d); };
+    const buzz = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* 지원 안 하면 무시 */ } };
+    const FONT = '"Noto Sans KR","Noto Sans JP","Noto Sans",sans-serif';
+    let S, raf = 0, last = 0, closed = false;
+    const gauge = () => 0.5 - 0.5 * Math.cos(S.time * 5.2); // 0~1 왕복
+    function newRound() { S.phase = 'ready'; S.t = 0; S.x = X0; S.air = -1; S.H = 0; S.res = null; S.minClear = 1e9; S.hitDone = false; S.fall = 0; }
+    function reset() { S = { round: 1, earned: 0, done: 0, capHit: false, time: 0 }; newRound(); document.getElementById('fishBtns').hidden = true; }
+    reset(); cur = () => S;
+    const hurdleH = () => HEIGHTS[Math.min(S.round, ROUNDS) - 1];
+    const lift = () => (S.air >= 0 ? S.H * 4 * (S.air / T) * (1 - S.air / T) : 0); // 발이 땅에서 뜬 높이
+    function onTap() {
+      if (S.phase === 'ready' && S.t > 0.25) { S.phase = 'run'; S.t = 0; sfx(440, 0.05); }
+      else if (S.phase === 'run' && S.air < 0) { S.H = 20 + gauge() * (MAXH - 20); S.air = 0; sfx(523, 0.08); }
+      else if (S.phase === 'result' && S.t > 0.6) next();
+    }
+    function next() { S.round++; if (S.round > ROUNDS) { S.phase = 'end'; document.getElementById('fishBtns').hidden = false; } else newRound(); }
+    function finish(kind) {
+      S.phase = 'result'; S.t = 0;
+      if (kind === 'clear') {
+        const margin = S.minClear - hurdleH(); const perfect = margin <= 6;
+        const coins = 3 + S.round + (perfect ? 2 : 0), granted = Store.addCoins(coins, 'hurdle');
+        if (granted < coins) S.capHit = true;
+        S.earned += granted; S.done++; UI.refresh(); S.res = { kind: perfect ? 'perfect' : 'clear', coins: granted };
+        sfx(659, 0.12); setTimeout(() => sfx(988, 0.16), 120); buzz(40);
+      } else { S.res = { kind, coins: 0 }; sfx(196, 0.2); buzz(80); }
+    }
+    function update(dt) {
+      S.time += dt; S.t += dt;
+      if (S.phase !== 'run') return;
+      S.x += RUN * dt;
+      if (S.air >= 0) { S.air += dt; if (S.air >= T) S.air = -2; } // -2: 착지 후
+      const hx = HX, h = hurdleH();
+      // 허들 위를 지날 때 발 높이 검사(몸 폭 ±7)
+      if (!S.hitDone && S.x + 7 >= hx - 4 && S.x - 7 <= hx + 4) {
+        const y = S.air >= 0 ? lift() : 0;
+        if (y < h) { S.hitDone = true; S.hit = true; finish(S.air >= 0 ? 'hit' : 'low'); return; }
+        S.minClear = Math.min(S.minClear, y);
+      }
+      if (S.x - 7 > hx + 4 && !S.hitDone) { S.hitDone = true; finish('clear'); return; }
+      if (S.x > 300 && !S.hitDone) { S.hitDone = true; finish('low'); }
+    }
+    function txt(s, x, y, size, color, align) { ctx.font = '700 ' + size + 'px ' + FONT; ctx.textAlign = align || 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#143050'; ctx.strokeText(s, x, y); ctx.fillStyle = color || '#fff'; ctx.fillText(s, x, y); }
+    function draw() {
+      // 하늘·스탠드·트랙
+      ctx.fillStyle = '#8fd0f0'; ctx.fillRect(0, 0, 320, 480);
+      ctx.fillStyle = '#b9c2cc'; ctx.fillRect(0, 150, 320, 110); ctx.fillStyle = '#9aa4b0'; for (let x = 0; x < 320; x += 16) ctx.fillRect(x, 150, 2, 110);
+      for (let i = 0; i < 40; i++) { ctx.fillStyle = ['#e85a5a', '#f2c14e', '#5aa8e8', '#fff'][i % 4]; ctx.fillRect((i * 37) % 316, 160 + ((i * 53) % 90), 4, 5); } // 관중
+      ctx.fillStyle = '#6fb36a'; ctx.fillRect(0, 260, 320, 70); ctx.fillStyle = '#d9663c'; ctx.fillRect(0, GROUND, 320, 60);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, GROUND + 24, 320, 2);
+      // 허들
+      const h = hurdleH();
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(HX - 4, GROUND - h, 8, 4); ctx.fillStyle = '#e03a3a'; ctx.fillRect(HX - 3, GROUND - h + 4, 6, h - 4);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(HX - 14, GROUND - 4, 28, 4);
+      // 선수 (몸 + 머리)
+      const y = S.phase === 'result' && S.res && S.res.kind !== 'clear' && S.res.kind !== 'perfect' ? 0 : lift();
+      const px = Math.min(S.x, 300), py = GROUND - y;
+      ctx.font = '34px ' + FONT; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText(y > 4 ? '🤸' : '🏃', px, py - 2);
+      // 헤더
+      txt(L.title, 160, 30, 16); txt(L.round.replace('{i}', Math.min(S.round, ROUNDS)).replace('{n}', ROUNDS), 24, 58, 14, '#ffe9a8', 'left'); txt('🪙 ' + Store.coins(), 296, 58, 14, '#ffe9a8', 'right');
+      // 게이지
+      const gx = 40, gy = 410, gw = 240, gh = 22;
+      ctx.fillStyle = '#143050'; ctx.fillRect(gx - 3, gy - 3, gw + 6, gh + 6); ctx.fillStyle = '#2b4a6a'; ctx.fillRect(gx, gy, gw, gh);
+      const need = Math.min(1, (h - 20 + 14) / (MAXH - 20)); // 이 높이를 넘으려면 대략 필요한 게이지
+      ctx.fillStyle = '#4fd05a'; ctx.fillRect(gx + gw * need, gy, gw * (1 - need), gh);
+      const gv = S.phase === 'run' && S.air >= 0 || S.phase === 'result' ? (S.H - 20) / (MAXH - 20) : gauge();
+      ctx.fillStyle = '#ffd84a'; ctx.fillRect(gx + gw * Math.max(0, Math.min(1, gv)) - 2, gy - 6, 4, gh + 12);
+      txt(L.power, 160, gy - 12, 12, '#cfe8ff');
+      ctx.font = '700 12px ' + FONT; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#143050'; ctx.lineWidth = 3;
+      if (S.phase === 'ready') txt(L.ready, 160, 120, 16, '#fff'); else if (S.phase === 'run') txt(L.go, 160, 120, 12, '#ffe9a8');
+      if (S.phase === 'result' && S.res) {
+        ctx.fillStyle = '#000a'; ctx.fillRect(40, 170, 240, 100);
+        if (S.res.kind === 'clear' || S.res.kind === 'perfect') { txt(L[S.res.kind], 160, 212, 20, '#ffd84a'); txt('+' + S.res.coins + ' 🪙 ' + L.gain, 160, 244, 17, '#ffe9a8'); }
+        else txt(L[S.res.kind], 160, 228, 19, '#ffb0a0');
+      }
+      if (S.phase === 'end') {
+        ctx.fillStyle = '#d9663c'; ctx.fillRect(0, 384, 320, 96);
+        ctx.fillStyle = '#000b'; ctx.fillRect(20, 100, 280, 250);
+        txt(L.end, 160, 140, 19, '#ffd84a'); txt(L.done + ': ' + S.done + ' / ' + ROUNDS, 160, 192, 17); txt(L.earned + ': +' + S.earned + ' 🪙', 160, 226, 16);
+        txt(L.left + ': ' + Store.dailyLeft(), 160, 258, 13, '#ffe9a8');
+        if (S.capHit || Store.dailyLeft() <= 0) txt(L.cap, 160, 286, 13, '#ffb0a0');
+      }
+    }
+    function frame(ts) { if (closed) return; const dt = Math.min(0.05, (ts - (last || ts)) / 1000); last = ts; update(dt); draw(); raf = requestAnimationFrame(frame); }
+    function close() { if (closed) return; closed = true; cur = null; cancelAnimationFrame(raf); window.removeEventListener('keydown', onKey); window.MINIGAME_OPEN = false; ov.remove(); UI.refresh(); }
+    function onKey(e) { if (e.key === 'Escape') close(); else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); onTap(); } }
+    cv.addEventListener('pointerdown', (e) => { e.preventDefault(); onTap(); });
+    window.addEventListener('keydown', onKey);
+    document.getElementById('fishX').onclick = close;
+    document.getElementById('fishClose').textContent = L.close; document.getElementById('fishClose').onclick = close;
+    document.getElementById('fishAgain').textContent = L.again; document.getElementById('fishAgain').onclick = reset;
+    raf = requestAnimationFrame(frame);
+  }
+  return { start, state: () => (cur ? cur() : null) };
+})();
+
+// 미니게임: 동식물원 동물 목욕. 비누 거품을 묻힌 스펀지로 동물 몸의 진흙을 문질러 씻긴다(드래그 또는 연타). 동물마다 제한 시간이 있고 빨리 끝낼수록 동전이 늘어남.
+window.Wash = (function () {
+  const ANIMALS = [
+    { e: '🐘', n: { ko: '코끼리', ja: 'ゾウ', en: 'Elephant' }, spots: 7, time: 16 }, { e: '🦒', n: { ko: '기린', ja: 'キリン', en: 'Giraffe' }, spots: 7, time: 16 },
+    { e: '🐼', n: { ko: '판다', ja: 'パンダ', en: 'Panda' }, spots: 6, time: 14 }, { e: '🦁', n: { ko: '사자', ja: 'ライオン', en: 'Lion' }, spots: 6, time: 14 },
+    { e: '🐧', n: { ko: '펭귄', ja: 'ペンギン', en: 'Penguin' }, spots: 5, time: 12 },
+  ];
+  const ROUNDS = 4, R = 22;
+  const TX = {
+    ko: { title: '🛁 동물 목욕 시키기', ready: '{n}가 진흙투성이예요! 화면을 눌러 시작', go: '스펀지로 진흙을 문질러요!', clean: '깨끗해졌어요!', late: '시간 초과…', gain: '동전', left2: '남은 시간',
+          round: '{i} / {n}', end: '오늘의 목욕 결과', done: '씻긴 동물', earned: '이번에 번 동전', left: '오늘 더 벌 수 있는 동전', cap: '오늘의 동전 한도에 도달했어요', again: '다시 씻기기', close: '닫기' },
+    ja: { title: '🛁 どうぶつお風呂', ready: '{n}が泥だらけ！タップでスタート', go: 'スポンジで泥をこすろう！', clean: 'きれいになった！', late: 'タイムアップ…', gain: 'コイン', left2: '残り時間',
+          round: '{i} / {n}', end: '今日のお風呂結果', done: '洗った動物', earned: '今回のコイン', left: '今日あと稼げるコイン', cap: '今日のコイン上限に達しました', again: 'もう一度', close: '閉じる' },
+    en: { title: '🛁 Animal Bath Time', ready: 'The {n} is muddy! Tap to start', go: 'Scrub the mud with the sponge!', clean: 'All clean!', late: "Time's up…", gain: 'coins', left2: 'Time left',
+          round: '{i} / {n}', end: "Today's baths", done: 'Washed', earned: 'Coins earned', left: 'Coins you can still earn today', cap: "You've hit today's coin limit", again: 'Wash again', close: 'Close' },
+  };
+  let cur = null;
+  function start() {
+    if (document.getElementById('fish')) return;
+    const lang = Store.get().lang, L = TX[lang] || TX.ko;
+    const ov = document.createElement('div'); ov.id = 'fish';
+    ov.innerHTML = '<div class="fishWrap"><canvas id="fishCv" width="320" height="480"></canvas><button id="fishX" aria-label="close">✕</button><div id="fishBtns" hidden><button id="fishAgain" class="primary"></button><button id="fishClose"></button></div></div>';
+    document.body.appendChild(ov);
+    window.MINIGAME_OPEN = true;
+    const cv = document.getElementById('fishCv'), ctx = cv.getContext('2d'); window.fitCanvas(cv, ctx);
+    const sfx = (f, d) => { if (window.sfx) window.sfx(f, d); };
+    const buzz = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* 지원 안 하면 무시 */ } };
+    const FONT = '"Noto Sans KR","Noto Sans JP","Noto Sans",sans-serif';
+    let S, raf = 0, last = 0, closed = false, down = false, px = 160, py = 240, hasPtr = false, bubbles = [];
+    const order = () => { const a = ANIMALS.map((_, i) => i); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, ROUNDS); };
+    function newRound() {
+      const A = ANIMALS[S.seq[S.round - 1]]; S.A = A; S.phase = 'ready'; S.t = 0; S.left = A.time; S.res = null;
+      S.spots = Array.from({ length: A.spots }, (_, i) => { const a = i / A.spots * Math.PI * 2 + Math.random() * 0.6, r = 14 + Math.random() * 34; return { x: 160 + Math.cos(a) * r * 1.2, y: 236 + Math.sin(a) * r, p: 0 }; });
+    }
+    function reset() { S = { round: 1, earned: 0, done: 0, capHit: false, time: 0, seq: order() }; newRound(); bubbles = []; document.getElementById('fishBtns').hidden = true; }
+    reset(); cur = () => S;
+    const pos = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 320, (e.clientY - r.top) / r.height * 480]; };
+    function scrub(x, y, amt) {
+      S.spots.forEach((s) => { if (s.p < 1 && Math.hypot(s.x - x, s.y - y) <= R) { s.p = Math.min(1, s.p + amt); if (s.p >= 1) { sfx(740, 0.05); for (let i = 0; i < 5; i++) bubbles.push({ x: s.x, y: s.y, vx: (Math.random() - 0.5) * 40, vy: -20 - Math.random() * 30, t: 0 }); } } });
+      if (S.spots.every((s) => s.p >= 1)) win();
+    }
+    function win() {
+      if (S.phase !== 'play') return;
+      const coins = 4 + Math.round(4 * S.left / S.A.time), granted = Store.addCoins(coins, 'wash');
+      if (granted < coins) S.capHit = true;
+      S.earned += granted; S.done++; UI.refresh(); S.phase = 'result'; S.t = 0; S.res = { kind: 'clean', coins: granted };
+      sfx(659, 0.12); setTimeout(() => sfx(988, 0.16), 120); buzz(40);
+    }
+    function next() { S.round++; if (S.round > ROUNDS) { S.phase = 'end'; document.getElementById('fishBtns').hidden = false; } else newRound(); }
+    cv.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); const [x, y] = pos(e); px = x; py = y; hasPtr = true; down = true; try { cv.setPointerCapture(e.pointerId); } catch (er) { /* 무시 */ }
+      if (S.phase === 'ready' && S.t > 0.25) { S.phase = 'play'; S.t = 0; sfx(440, 0.05); }
+      else if (S.phase === 'result' && S.t > 0.6) next();
+      else if (S.phase === 'play') { scrub(x, y, 0.34); bubbles.push({ x, y, vx: 0, vy: -24, t: 0 }); }
+    });
+    cv.addEventListener('pointermove', (e) => {
+      const [x, y] = pos(e); const d = Math.hypot(x - px, y - py); px = x; py = y; hasPtr = true;
+      if (down && S.phase === 'play' && d > 0) { scrub(x, y, d / 90); if (Math.random() < 0.5) bubbles.push({ x, y, vx: (Math.random() - 0.5) * 30, vy: -20, t: 0 }); }
+    });
+    const up = () => { down = false; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    function update(dt) {
+      S.time += dt; S.t += dt;
+      bubbles.forEach((b) => { b.t += dt; b.x += b.vx * dt; b.y += b.vy * dt; }); bubbles = bubbles.filter((b) => b.t < 0.8);
+      if (S.phase === 'play') { S.left -= dt; if (S.left <= 0) { S.left = 0; S.phase = 'result'; S.t = 0; S.res = { kind: 'late', coins: 0 }; sfx(196, 0.2); } }
+      else if (S.phase === 'result' && S.t > 1.9) next();
+    }
+    function txt(s, x, y, size, color, align) { ctx.font = '700 ' + size + 'px ' + FONT; ctx.textAlign = align || 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#0f3a4a'; ctx.strokeText(s, x, y); ctx.fillStyle = color || '#fff'; ctx.fillText(s, x, y); }
+    function draw() {
+      // 욕조 타일 배경
+      ctx.fillStyle = '#bfe9f2'; ctx.fillRect(0, 0, 320, 480); ctx.fillStyle = '#a8dbe8'; for (let y = 0; y < 480; y += 40) for (let x = (y / 40 % 2) * 20; x < 320; x += 40) ctx.fillRect(x, y, 20, 20);
+      ctx.fillStyle = '#6fc3dc'; ctx.fillRect(20, 120, 280, 250); ctx.fillStyle = '#8fd6ea'; ctx.fillRect(28, 128, 264, 234);
+      ctx.fillStyle = '#ffffff55'; for (let i = 0; i < 6; i++) ctx.fillRect(40 + i * 44 + Math.sin(S.time * 2 + i) * 4, 140 + (i % 3) * 70, 24, 3);
+      txt(L.title, 160, 30, 17); txt(L.round.replace('{i}', Math.min(S.round, ROUNDS)).replace('{n}', ROUNDS), 24, 58, 14, '#ffe9a8', 'left'); txt('🪙 ' + Store.coins(), 296, 58, 14, '#ffe9a8', 'right');
+      // 동물과 진흙
+      ctx.font = '120px ' + FONT; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText(S.A.e, 160, 270);
+      S.spots.forEach((s) => { if (s.p < 1) { ctx.fillStyle = 'rgba(110,72,40,' + (0.95 - s.p * 0.6) + ')'; ctx.beginPath(); ctx.arc(s.x, s.y, 15 * (1 - s.p * 0.55), 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(80,48,24,.7)'; ctx.fillRect(s.x - 3, s.y - 2, 4, 3); } });
+      bubbles.forEach((b) => { ctx.strokeStyle = 'rgba(255,255,255,' + (1 - b.t / 0.8) + ')'; ctx.fillStyle = 'rgba(255,255,255,' + 0.4 * (1 - b.t / 0.8) + ')'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(b.x, b.y, 4 + b.t * 6, 0, 7); ctx.fill(); ctx.stroke(); });
+      // 시간 막대
+      const tw = 240 * (S.phase === 'ready' ? 1 : S.left / S.A.time);
+      ctx.fillStyle = '#0f3a4a'; ctx.fillRect(37, 394, 246, 18); ctx.fillStyle = S.left < 4 && S.phase === 'play' ? '#e85a5a' : '#4fd05a'; ctx.fillRect(40, 397, tw, 12);
+      txt(L.left2, 160, 430, 12, '#e8fbff');
+      const name = S.A.n[lang] || S.A.n.ko;
+      if (S.phase === 'ready') { ctx.fillStyle = '#000a'; ctx.fillRect(30, 170, 260, 80); txt(L.ready.replace('{n}', name), 160, 216, 14, '#ffe9a8'); }
+      else if (S.phase === 'play') txt(L.go, 160, 108, 14, '#ffe9a8');
+      if (hasPtr && (S.phase === 'play' || S.phase === 'ready')) { ctx.font = '34px ' + FONT; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText('🧽', px, py + 10); }
+      if (S.phase === 'result' && S.res) {
+        ctx.fillStyle = '#000a'; ctx.fillRect(40, 170, 240, 100);
+        if (S.res.kind === 'clean') { txt(L.clean, 160, 212, 20, '#ffd84a'); txt('+' + S.res.coins + ' 🪙 ' + L.gain, 160, 244, 17, '#ffe9a8'); } else txt(L.late, 160, 228, 19, '#ffb0a0');
+      }
+      if (S.phase === 'end') {
+        ctx.fillStyle = '#bfe9f2'; ctx.fillRect(0, 384, 320, 96);
+        ctx.fillStyle = '#000b'; ctx.fillRect(20, 100, 280, 250);
+        txt(L.end, 160, 140, 19, '#ffd84a'); txt(L.done + ': ' + S.done + ' / ' + ROUNDS, 160, 192, 17); txt(L.earned + ': +' + S.earned + ' 🪙', 160, 226, 16);
+        txt(L.left + ': ' + Store.dailyLeft(), 160, 258, 13, '#ffe9a8');
+        if (S.capHit || Store.dailyLeft() <= 0) txt(L.cap, 160, 286, 13, '#ffb0a0');
+      }
+    }
+    function frame(ts) { if (closed) return; const dt = Math.min(0.05, (ts - (last || ts)) / 1000); last = ts; update(dt); draw(); raf = requestAnimationFrame(frame); }
+    function close() { if (closed) return; closed = true; cur = null; cancelAnimationFrame(raf); window.removeEventListener('keydown', onKey); window.MINIGAME_OPEN = false; ov.remove(); UI.refresh(); }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    window.addEventListener('keydown', onKey);
+    document.getElementById('fishX').onclick = close;
+    document.getElementById('fishClose').textContent = L.close; document.getElementById('fishClose').onclick = close;
+    document.getElementById('fishAgain').textContent = L.again; document.getElementById('fishAgain').onclick = reset;
+    raf = requestAnimationFrame(frame);
+  }
+  return { start, state: () => (cur ? cur() : null) };
+})();

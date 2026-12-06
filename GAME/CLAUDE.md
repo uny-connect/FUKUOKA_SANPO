@@ -8,10 +8,10 @@ Phaser 3(CDN, 빌드 없음) 정적 웹게임: 실제 후쿠오카 지도(OSM)�
 
 ## 구조
 - `index.html` 스크립트 순서가 곧 의존 순서: spots → ads → storage → api → ui → minigame → map → landmarks → WalkScene → main.
-- `src/data/spots.js`: 명소(위경도→GEO 좌표, `FIX`로 수동 좌표/크기 고정(일러스트 관광 지도 PDF의 상대 위치를 참고하되 오호리 연못·강 같은 실제 지형은 못 옮김), `noArt`=그림 없는 명소(오호리 연못), `SECRETS`=숨은 곳). `ads.js`: 쿠폰 가게(키=명소 id, `hidden`=나카스 섬 포장마차, `menus`→`id#m0` 동전 메뉴 쿠폰 자동 생성).
-- 지도 지오메트리는 대부분 `tools/build-map.js` 안: 직선 격자 도로, 다리, 오호리 연못(`PARK`), 마리존 섬, `STRAY`(지울 샛강), 자투리 정리(막다른 짧은 샛강 `STUB_*`, 작은·가는 연못 `LAKE_MIN`/`LAKE_MIN_WIDTH`), `bulge`(하카타강 확장).
+- `src/data/spots.js`: 명소(위경도→GEO 좌표, `FIX`로 수동 좌표/크기 고정(일러스트 관광 지도 PDF의 상대 위치를 참고하되 오호리 연못·강 같은 실제 지형은 못 옮김; 지도에서 가져온 아카렌가·리버레인·도초지·동식물원·도서관 포함, 도초지·도서관은 placeSpots가 물을 피해 밀어냄), `noArt`=그림 없는 명소(오호리 연못), `SECRETS`=숨은 곳). `ads.js`: 쿠폰 가게(키=명소 id, `hidden`=나카스 섬 포장마차, `menus`→`id#m0` 동전 메뉴 쿠폰 자동 생성).
+- 지도 지오메트리는 대부분 `tools/build-map.js` 안: 직선 격자 도로, 다리, 오호리 연못(`PARK`), 마리존 섬, `STRAY`(지울 샛강), 자투리 정리(막다른 짧은 샛강 `STUB_*`, 작은·가는 연못 `LAKE_MIN`/`LAKE_MIN_WIDTH`), `bulge`(하카타강 확장), 막다른 꼬리 정리(격자 도로 끝이 다른 도로와 안 만나면 마지막 교차점까지 자름), 오호리 연못 가운데 정자 섬(`PK.islands`, 들어갈 수 없음), 마리존 플랫폼(`MZ`)과 부두.
 - `storage.js`(`Store`, localStorage `fukuoka8bit.v1`): 쿠폰은 "누구나 사용"(사용 완료 없음, 기간은 가게 설정 `until`/`validDays`), 동전·하루 한도(`DAILY_CAP`=100)·숨은 곳. (현지 GPS 방문 인증·배지는 없앴다.) 쿠폰 서버는 `api.js`의 `USE_COUPON_SERVER=false`로 꺼 둠.
-- 미니게임(`minigame.js`: Fishing/Crane/Cats)은 공통 오버레이 `#fish`/`#fishCv`와 `window.MINIGAME_OPEN`을 쓰고 `state()`를 노출한다. 입구는 `ui.js`의 `GAMES` 표.
+- 미니게임(`minigame.js`: Fishing/Crane/Cats)은 공통 오버레이 `#fish`/`#fishCv`와 `window.MINIGAME_OPEN`을 쓰고 `state()`를 노출한다. 입구는 `ui.js`의 `GAMES` 표(마리존 낚시, 캐널시티 인형, 하카타역 고양이, 헤이와다이 허들 `Hurdle`, 동식물원 동물 목욕 `Wash`).
 
 ## 함정
 - 파일 수정: 셸에서 `node -e`/heredoc에 따옴표가 섞이면 깨진다 → `tools/_pN.js`를 Write로 만들고 실행 후 삭제. 교체는 `must(s, 옛, 새)`처럼 정확 일치를 검사.
